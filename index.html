@@ -181,6 +181,7 @@ form button{margin-top:10px;width:100%}
 .sme-assistant-compose{display:flex;gap:7px;padding:10px;border-top:1px solid #514b3e;background:#19211e}
 .sme-assistant-compose input{min-width:0;flex:1;background:#273630;border:1px solid #746346;border-radius:10px;color:#f1e6d3;padding:11px;font:14px inherit}
 .sme-assistant-compose button{width:43px;flex:0 0 43px;border:0;border-radius:10px;background:#c6a16a;color:#20251f;font-size:18px;font-weight:800}
+.sme-assistant-compose button.sme-assistant-mic{background:#2c4039;border:1px solid #8d7652;color:#e5c58f;font-size:17px}.sme-assistant-compose button.sme-assistant-mic[aria-pressed="true"]{background:#8d392e;color:#fff}.sme-assistant-voice-status{padding:0 12px 9px;background:#19211e;color:#d9c69f;font-size:11px;line-height:1.4}.sme-assistant-voice-status[hidden]{display:none}
 @media(max-width:520px){#smeAssistantLauncher{right:10px;bottom:calc(72px + env(safe-area-inset-bottom))}#smeAssistantPanel{right:8px;bottom:calc(128px + env(safe-area-inset-bottom));width:calc(100vw - 16px);max-height:70vh}}
 
 #smeHelpButton{margin-left:auto;flex:0 0 auto;padding:5px;border:1px solid #786548;border-radius:50%;width:40px;height:40px;background:#163438;color:#e6c68e;font-size:18px}.sme-info-overlay{position:fixed;inset:0;z-index:12000;background:#0009;display:flex;align-items:center;justify-content:center;padding:18px}.sme-info-dialog{width:min(100%,430px);max-height:82vh;overflow:auto;background:#222925;color:#eee4d1;border:1px solid #806b49;border-radius:17px;padding:21px;box-shadow:0 16px 50px #0008}.sme-info-dialog h2{font:600 24px Georgia,serif;color:#e5c58f;margin:0 0 10px}.sme-info-dialog p{font-size:14px;line-height:1.55;color:#d0c6b4}.sme-info-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.sme-info-actions button{flex:1}
@@ -260,7 +261,7 @@ form button{margin-top:10px;width:100%}
  <div class="sme-assistant-head"><span class="sme-assistant-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-8.5 8.5v4.5A2.5 2.5 0 0 0 6 19h1.5v-6H6a2.5 2.5 0 0 0-2.5 2.5M12 3.5a8.5 8.5 0 0 1 8.5 8.5v4.5A2.5 2.5 0 0 1 18 19h-1.5v-6H18a2.5 2.5 0 0 1 2.5 2.5M9 21h6"/></svg></span><span class="sme-assistant-head-copy"><strong>Asistente SME</strong><small>Ayuda operativa dentro del taller</small></span><button type="button" class="sme-assistant-close" id="smeAssistantClose" aria-label="Cerrar">×</button></div>
  <div class="sme-assistant-messages" id="smeAssistantMessages" aria-live="polite"></div>
  <div class="sme-assistant-actions" id="smeAssistantSuggestions"></div>
- <form class="sme-assistant-compose" id="smeAssistantForm"><input id="smeAssistantInput" type="text" autocomplete="off" placeholder="¿Qué necesitás hacer?" aria-label="Escribí tu consulta"><button type="submit" aria-label="Enviar">➜</button></form>
+ <form class="sme-assistant-compose" id="smeAssistantForm"><button type="button" id="smeAssistantMic" class="sme-assistant-mic" aria-label="Hablarle al asistente" title="Dictar consulta">🎙</button><input id="smeAssistantInput" type="text" autocomplete="off" placeholder="Escribí o hablá con el asistente…" aria-label="Escribí tu consulta"><button type="submit" aria-label="Enviar">➜</button></form><div id="smeAssistantVoiceStatus" class="sme-assistant-voice-status" role="status" aria-live="polite" hidden></div>
 </section>
 <script type="module">
 import { openSMEStorage } from './src/storage/sqlite-store.js';
@@ -3102,10 +3103,43 @@ function smeAssistantRefreshIndicator(){
  launcher.setAttribute('aria-label',count?'Abrir Asistente SME. '+count+' asuntos para revisar':'Abrir Asistente SME');
  launcher.title=count?'Asistente SME: '+count+' asuntos para revisar':'Asistente SME';
 }
+let smeAssistantRecognition=null,smeAssistantListening=false;
+function smeAssistantVoiceMessage(message){const status=document.getElementById('smeAssistantVoiceStatus');if(!status)return;status.textContent=message;status.hidden=!message}
+function smeAssistantStopVoice(){
+ if(smeAssistantRecognition){try{smeAssistantRecognition.stop()}catch(_){}}
+ smeAssistantListening=false;
+ const mic=document.getElementById('smeAssistantMic');if(mic){mic.setAttribute('aria-pressed','false');mic.title='Dictar consulta'}
+}
+function smeAssistantStartVoice(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const input=document.getElementById('smeAssistantInput');
+ if(!input)return;
+ if(!SpeechRecognition){
+  smeAssistantVoiceMessage('El reconocimiento de voz directo no está disponible en este dispositivo. Tocá el campo de texto y usá el micrófono del teclado de Android para dictar; después podés corregir el texto antes de enviarlo.');
+  input.focus();return;
+ }
+ if(smeAssistantListening){smeAssistantStopVoice();smeAssistantVoiceMessage('Dictado detenido. Podés corregir el texto y enviarlo.');return}
+ try{
+  const recognition=new SpeechRecognition();smeAssistantRecognition=recognition;
+  recognition.lang='es-AR';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
+  const previous=input.value.trim();
+  recognition.onstart=()=>{smeAssistantListening=true;const mic=document.getElementById('smeAssistantMic');if(mic){mic.setAttribute('aria-pressed','true');mic.title='Detener dictado'}smeAssistantVoiceMessage('Te escucho… Hablá con naturalidad. El texto aparecerá para que lo revises antes de enviarlo.')};
+  recognition.onresult=event=>{
+   let finalText='',interimText='';
+   for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i];if(result.isFinal)finalText+=result[0].transcript;else interimText+=result[0].transcript}
+   const transcript=(finalText||interimText).trim();
+   if(transcript)input.value=(previous?previous+' ':'')+transcript;
+  };
+  recognition.onerror=event=>{smeAssistantListening=false;const mic=document.getElementById('smeAssistantMic');if(mic)mic.setAttribute('aria-pressed','false');const message=event.error==='not-allowed'?'No se concedió permiso para usar el micrófono. Podés dictar desde el teclado o escribir.':event.error==='no-speech'?'No llegué a escuchar palabras. Probá de nuevo, acercándote al micrófono.':'No se pudo completar el dictado. Podés usar el micrófono del teclado o escribir.';smeAssistantVoiceMessage(message)};
+  recognition.onend=()=>{smeAssistantListening=false;const mic=document.getElementById('smeAssistantMic');if(mic){mic.setAttribute('aria-pressed','false');mic.title='Dictar consulta'}if(input.value.trim())smeAssistantVoiceMessage('Dictado listo. Revisá o corregí el texto y tocá enviar cuando esté bien.');};
+  recognition.start();
+ }catch(error){smeAssistantListening=false;smeAssistantVoiceMessage('No pude iniciar el micrófono. Revisá los permisos del dispositivo o usá el dictado del teclado.')}
+}
 function smeAssistantInit(){
+ document.getElementById('smeAssistantMic')?.addEventListener('click',smeAssistantStartVoice);
  document.getElementById('smeAssistantLauncher')?.addEventListener('click',smeAssistantOpen);
- document.getElementById('smeAssistantClose')?.addEventListener('click',()=>{document.getElementById('smeAssistantPanel').hidden=true;document.getElementById('smeAssistantLauncher').setAttribute('aria-expanded','false')});
- document.getElementById('smeAssistantForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('smeAssistantInput'),value=input.value;input.value='';smeAssistantReply(value)});
+ document.getElementById('smeAssistantClose')?.addEventListener('click',()=>{smeAssistantStopVoice();document.getElementById('smeAssistantPanel').hidden=true;document.getElementById('smeAssistantLauncher').setAttribute('aria-expanded','false')});
+ document.getElementById('smeAssistantForm')?.addEventListener('submit',e=>{e.preventDefault();smeAssistantStopVoice();smeAssistantVoiceMessage('');const input=document.getElementById('smeAssistantInput'),value=input.value;input.value='';smeAssistantReply(value)});
  document.getElementById('smeAssistantSuggestions')?.addEventListener('click',e=>{const copy=e.target.closest('[data-assistant-copy]');if(copy){smeAssistantCopyText(copy.dataset.assistantCopy);return}const prompt=e.target.closest('[data-assistant-prompt]');if(prompt){const input=document.getElementById('smeAssistantInput');if(input){input.value=prompt.dataset.assistantPrompt;smeAssistantReply(input.value);input.value=''}return}const b=e.target.closest('[data-assistant-go]');if(b)smeAssistantNavigate(b.dataset.assistantGo,b.dataset.assistantGo==='recepciones'?'create':'view')});
 }
 
