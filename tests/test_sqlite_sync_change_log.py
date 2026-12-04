@@ -76,7 +76,7 @@ class SQLiteSyncChangeLogTests(unittest.TestCase):
         self.assertIn("'pendiente'", self.source)
 
     def test_change_log_write_is_inside_snapshot_transaction(self):
-        start = self.source.index("async function persistSnapshot(snapshot)")
+        start = self.source.index("async function persistSnapshot(snapshot, options = {})")
         end = self.source.index("\n  return {\n    isNative: true,", start)
         transaction_body = self.source[start:end]
         self.assertLess(transaction_body.index("await connection.beginTransaction()"),
