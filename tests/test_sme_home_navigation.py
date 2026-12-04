@@ -57,6 +57,13 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("else if(page==='pedidosRepuestos') smeRepuestosQuickPage();", self.html)
         self.assertIn("'pedidosRepuestos','recepciones'", self.html)
 
+    def test_new_management_shortcut_starts_reception_only_with_full_workflow_permissions(self):
+        self.assertIn("const newManagement=smeCan('recepciones','edit')&&smeCan('trabajos','edit')&&smeCan('presupuestos','edit')?", self.html)
+        self.assertIn('id="smeNewManagement"', self.html)
+        self.assertIn("Nueva gestión", self.html)
+        self.assertIn("smeRelatedFilter=null;smeNavigateTo('recepciones')", self.html)
+        self.assertIn("Iniciar una recepción y continuar con la orden y el presupuesto", self.html)
+
     def test_dashboard_is_asymmetric_and_can_leave_space_empty(self):
         self.assertIn("home-layout", self.html)
         self.assertIn("home-feature", self.html)
