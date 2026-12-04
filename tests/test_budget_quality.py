@@ -127,6 +127,17 @@ class BudgetQualityTests(unittest.TestCase):
         self.assertIn("fields.map(field=>esc(field)).join(', ')", MODULE)
         self.assertIn("entry?.usuario?' · '+esc(entry.usuario)", MODULE)
 
+    def test_internal_cost_analysis_changes_are_added_to_budget_audit_history(self):
+        self.assertIn("function appendQuoteAudit(quote, previous, fields)", MODULE)
+        self.assertIn("appendQuoteAudit(q,previousQuote,['analisisInterno'])", MODULE)
+        self.assertIn("campos: [...new Set(fields)]", MODULE)
+        self.assertIn("Análisis interno guardado y registrado en el historial", MODULE)
+
+    def test_applying_suggested_price_is_audited_and_rollback_restores_history(self):
+        self.assertIn("appendQuoteAudit(r.q,previousQuote,['manoObra','importe','analisisInterno'])", MODULE)
+        self.assertIn("historialEdiciones:[...(r.q.historialEdiciones||[])]", MODULE)
+        self.assertIn("No se confirmó el cambio de precio; se restauraron los datos anteriores.", MODULE)
+
 if __name__ == "__main__":
     unittest.main()
 
