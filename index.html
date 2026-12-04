@@ -2906,16 +2906,23 @@ function smeAssistantSuggestions(){
  choices.filter(([key])=>smeAssistantCan(key,'view')).slice(0,4).forEach(([key,label])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.assistantGo=key;box.appendChild(b)});
 }
 function smeAssistantStatus(){
- const active=['Pendiente','En diagnóstico','Esperando repuesto','En reparación'];
  const canJobs=smeAssistantCan('trabajos'),canBudgets=smeAssistantCan('presupuestos'),canTasks=smeAssistantCan('tareas'),canParts=smeAssistantCan('pedidosRepuestos'),canAgenda=smeAssistantCan('agenda');
- const jobs=canJobs?(db.trabajos||[]).filter(x=>active.includes(x.estado)):[],budgets=canBudgets?(db.presupuestos||[]).filter(x=>x.estado==='Enviado al cliente'):[],tasks=canTasks?(db.tareas||[]).filter(x=>!['completada','rechazada','cancelada'].includes(String(x.estado||'').toLowerCase())):[],parts=canParts?(db.pedidosRepuestos||[]).filter(x=>!['entregado','cancelado','completado'].includes(String(x.estado||'').toLowerCase())):[],events=canAgenda?(db.eventos||[]).filter(x=>x.fecha&&String(x.fecha)>=todayLocal()):[];
- const lines=[];
+ const jobs=canJobs?(db.trabajos||[]).filter(smeAssistantOpenWork):[],budgets=canBudgets?(db.presupuestos||[]).filter(x=>x.estado==='Enviado al cliente'):[],tasks=canTasks?(db.tareas||[]).filter(smeAssistantTaskVisible).filter(x=>!['completada','rechazada','cancelada'].includes(String(x.estado||'').toLowerCase())):[],parts=canParts?(db.pedidosRepuestos||[]).filter(x=>!['entregado','cancelado','completado','cerrado'].includes(smeAssistantNormalize(x.estado))):[],events=canAgenda?(db.eventos||[]).filter(x=>x.fecha&&String(x.fecha)>=todayLocal()):[];
+ const lines=[],alerts=[],today=todayLocal();
  if(canJobs)lines.push(jobs.length+' órdenes activas');
  if(canBudgets)lines.push(budgets.length+' presupuestos enviados al cliente');
  if(canTasks)lines.push(tasks.length+' tareas abiertas');
  if(canParts)lines.push(parts.length+' pedidos de repuestos en seguimiento');
  if(canAgenda)lines.push(events.length+' turnos futuros');
- return {lines,jobs,budgets,tasks,parts,events};
+ tasks.forEach(task=>{
+  if(task.estado==='bloqueada')alerts.push('Tarea bloqueada: '+(task.titulo||'Sin título'));
+  if(task.fechaLimite&&String(task.fechaLimite)<today)alerts.push('Tarea vencida: '+(task.titulo||'Sin título'));
+  if(['urgente','alta'].includes(String(task.prioridad||'').toLowerCase())&&task.estado!=='bloqueada')alerts.push('Prioridad '+task.prioridad+': '+(task.titulo||'Tarea sin título'));
+ });
+ const notices=smeAssistantCan('avisos')?(db.avisos||[]).filter(a=>!['resuelto','no_resuelto','cerrado','cancelado'].includes(String(a.estado||'').toLowerCase())):[];
+ notices.filter(a=>['urgente','alta'].includes(String(a.prioridad||'').toLowerCase())||['critico','alto'].includes(String(a.impactoOperativo||'').toLowerCase())||['critico','alto'].includes(String(a.riesgoSeguridad||'').toLowerCase())).forEach(a=>alerts.push('Aviso prioritario: '+(a.titulo||a.tipo||'Requiere atención')));
+ if(canJobs&&canParts)jobs.filter(w=>smeAssistantNormalize(w.estado)==='esperando repuesto'&&!parts.some(p=>String(p.trabajoId||'')===String(w.id))).forEach(w=>alerts.push('OT '+(w.numero||w.id)+' espera repuestos y no tiene un pedido vinculado detectable.'));
+ return {lines,jobs,budgets,tasks,parts,events,alerts:[...new Set(alerts)]};
 }
 
 function smeAssistantTaskVisible(t){
@@ -2975,7 +2982,9 @@ function smeAssistantBuildLists(kind='both'){
  });
  requests.filter(p=>!p.trabajoId&&!p.vehiculoId).forEach(p=>smeAssistantPartsItems(p).forEach(item=>addPart('', '',item.nombre,item.prioridad,item.estado,'Pedido sin vehículo u OT')));
  if(kind!=='parts'){
-  if(!workCount)workLines.push('No hay órdenes activas visibles para este usuario.');
+  const teamTasks=canTasks?(db.tareas||[]).filter(smeAssistantTaskVisible).filter(t=>!['completada','rechazada','cancelada'].includes(String(t.estado||'').toLowerCase())).sort((a,b)=>({urgente:0,alta:1,normal:2,baja:3}[String(a.prioridad||'normal').toLowerCase()]??2)-({urgente:0,alta:1,normal:2,baja:3}[String(b.prioridad||'normal').toLowerCase()]??2)):[];
+  if(teamTasks.length){workLines.push('','TAREAS DEL EQUIPO');teamTasks.forEach(task=>workLines.push('• '+(task.titulo||'Tarea sin título')+' — '+(task.prioridad||'normal')+' — '+smeTaskStateLabel(task.estado)+(task.fechaLimite?' — vence '+friendlyDate(task.fechaLimite):'')))}
+  if(!workCount&&!teamTasks.length)workLines.push('No hay órdenes activas ni tareas abiertas visibles para este usuario.');
   lines.push(...workLines,'');
  }
  if(kind!=='work'){
@@ -3026,7 +3035,7 @@ function smeAssistantOpen(){
  if(!smeAuthenticated||!smeCurrentUser)return;
  const panel=document.getElementById('smeAssistantPanel'),launcher=document.getElementById('smeAssistantLauncher');
  panel.hidden=!panel.hidden;launcher.setAttribute('aria-expanded',String(!panel.hidden));
- if(!panel.hidden){if(!smeAssistantMessages.length){const state=smeAssistantStatus(),context=smeAssistantCurrentContext();smeAssistantAppend('Hola, '+String(smeCurrentUser.name||smeCurrentUser.username||'').split(' ')[0]+'. Soy el asistente operativo de SME. Puedo ayudarte a encontrar módulos, iniciar tareas y ordenar pendientes.\n\nEstás en: '+context.page+'. '+(state.lines.length?'Estado visible para tu usuario: '+state.lines.join(' · ')+'.':'Todavía no hay datos operativos visibles para tu usuario.')+'\n\nNo modifico registros por mi cuenta: te llevo al lugar correcto y vos confirmás los datos.');smeAssistantSuggestions()}document.getElementById('smeAssistantInput')?.focus()}
+ if(!panel.hidden){if(!smeAssistantMessages.length){const state=smeAssistantStatus(),context=smeAssistantCurrentContext();smeAssistantAppend('Hola, '+String(smeCurrentUser.name||smeCurrentUser.username||'').split(' ')[0]+'. Soy el asistente operativo de SME. Puedo ayudarte a encontrar módulos, iniciar tareas y ordenar pendientes.\n\nEstás en: '+context.page+'. '+(state.lines.length?'Estado visible para tu usuario: '+state.lines.join(' · ')+'.':'Todavía no hay datos operativos visibles para tu usuario.')+(state.alerts.length?'\n\nAtención: '+state.alerts.slice(0,4).join(' · '):'\n\nNo detecté alertas prioritarias con la información visible.')+'\n\nNo modifico registros por mi cuenta: te llevo al lugar correcto y vos confirmás los datos.');smeAssistantSuggestions()}document.getElementById('smeAssistantInput')?.focus()}
 }
 function smeAssistantReply(raw){
  const query=smeAssistantNormalize(raw);if(!query)return;
