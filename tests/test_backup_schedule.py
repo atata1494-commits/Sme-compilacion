@@ -304,6 +304,20 @@ class BackupScheduleSourceTests(unittest.TestCase):
         self.assertNotIn("previous.delete()", valid_branch)
         self.assertIn("SME detectó una restauración interrumpida", plugin)
 
+    def test_interrupted_restore_removes_invalid_database_wal_sidecars_before_recovery(self):
+        plugin = (ROOT / "scripts/templates/SmeBackupPlugin.java.template").read_text(encoding="utf-8")
+        start = plugin.index("public void recoverInterruptedRestore(PluginCall call)")
+        end = plugin.index("@PluginMethod", start + 20)
+        recovery = plugin[start:end]
+        validate_previous = recovery.index("validateDatabase(previous)")
+        delete_wal = recovery.index('deleteSidecar(new File(database.getAbsolutePath() + "-wal"))')
+        delete_shm = recovery.index('deleteSidecar(new File(database.getAbsolutePath() + "-shm"))')
+        delete_database = recovery.index("if (database.exists() && !database.delete())")
+        self.assertLess(validate_previous, delete_wal)
+        self.assertLess(delete_wal, delete_shm)
+        self.assertLess(delete_shm, delete_database)
+        self.assertIn("sidecars", recovery)
+
     def test_restore_safety_copy_names_are_collision_resistant(self):
         plugin = (ROOT / "scripts/templates/SmeBackupPlugin.java.template").read_text(encoding="utf-8")
         self.assertIn('new SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.ROOT)', plugin)
