@@ -587,3 +587,48 @@ test('preserva identificadores especiales de dispositivos en vectores causales',
   const merged = mergeVersionVectors(specialVector, JSON.parse('{"__proto__":1,"constructor":3,"header":4}'));
   assert.deepEqual(JSON.parse(JSON.stringify(merged)), JSON.parse('{"__proto__":2,"constructor":3,"header":4,"toString":3}'));
 });
+
+
+test('la reposición interna del taller se conserva independiente al sincronizar entre dispositivos', async () => {
+  let deviceA;
+  let deviceB;
+  try {
+    deviceA = await openSMEStorage('sme-restock-order-a');
+    deviceB = await openSMEStorage('sme-restock-order-b');
+    const source = await deviceA.load(emptyDB);
+    await deviceB.load(emptyDB);
+    source.pedidosRepuestos.push({
+      id: 'reposicion-taller-001',
+      tipo: 'taller',
+      titulo: 'Reposición del taller',
+      clienteId: null,
+      vehiculoId: null,
+      trabajoId: null,
+      items: [
+        { nombre: 'Aceite de motor', prioridad: 'taller', estado: 'pendiente' },
+        { nombre: 'Limpiador de contactos', prioridad: 'taller', estado: 'pedido' }
+      ],
+      observaciones: '',
+      estado: 'pendiente',
+      createdAt: '2026-12-04T12:00:00.000Z',
+      updatedAt: '2026-12-04T12:00:00.000Z'
+    });
+    await deviceA.save(source);
+    const pkg = await deviceA.prepareSyncPackage();
+    assert.equal(pkg.cambios.length, 1);
+    assert.equal(pkg.cambios[0].entidad_tipo, 'pedidosRepuestos');
+    const result = await deviceB.applySyncPackage(pkg);
+    assert.equal(result.aplicado, true);
+    const received = await deviceB.load(emptyDB);
+    assert.equal(received.pedidosRepuestos.length, 1);
+    assert.equal(received.pedidosRepuestos[0].tipo, 'taller');
+    assert.equal(received.pedidosRepuestos[0].clienteId, null);
+    assert.equal(received.pedidosRepuestos[0].vehiculoId, null);
+    assert.equal(received.pedidosRepuestos[0].trabajoId, null);
+    assert.deepEqual(received.pedidosRepuestos[0].items, source.pedidosRepuestos[0].items);
+  } finally {
+    if (deviceA) await deviceA.close();
+    if (deviceB) await deviceB.close();
+    cleanupTestDatabases();
+  }
+});
