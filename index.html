@@ -3046,12 +3046,18 @@ function smeAssistantOpen(){
 }
 function smeAssistantPrepareBudgetDraft(raw){
  const normalized=smeAssistantNormalize(raw);
- const vehicles=(db.vehiculos||[]).filter(v=>{
-  const identity=[v.patente,v.marca,v.modelo,v.anio].filter(Boolean).join(' ');
-  const n=smeAssistantNormalize(identity);
-  return n&&n.length>3&&normalized.includes(n);
- });
- const vehicle=vehicles.sort((a,b)=>[b.patente,b.marca,b.modelo].join(' ').length-[a.patente,a.marca,a.modelo].join(' ').length)[0]||null;
+ const registeredVehicles=(db.vehiculos||[]).map(v=>{
+  const plate=smeAssistantNormalize(v.patente||'');
+  const model=smeAssistantNormalize(v.modelo||'');
+  const brand=smeAssistantNormalize(v.marca||'');
+  const plateMatch=!!plate&&normalized.includes(plate);
+  const modelMatch=!!model&&normalized.includes(model);
+  const brandMatch=!!brand&&normalized.includes(brand);
+  return {vehicle:v,score:plateMatch?10:(modelMatch?2+(brandMatch?2:0):0)};
+ }).filter(item=>item.score>0).sort((a,b)=>b.score-a.score);
+ const bestScore=registeredVehicles[0]?.score||0;
+ const tied=registeredVehicles.filter(item=>item.score===bestScore);
+ const vehicle=tied.length===1?registeredVehicles[0].vehicle:null;
  let job=String(raw||'').trim()
   .replace(/^(hola[, ]*)?(necesito|quiero|preparame|prepará|armame|armá|haceme|hacerme)?\s*(un|una)?\s*(presupuesto|cotizacion|cotización)\s*/i,'')
   .replace(/\b(para|de)\s+(la\s+)?(patente\s+)?[A-Z0-9-]{5,10}\b/ig,'')
