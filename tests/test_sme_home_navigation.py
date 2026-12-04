@@ -110,6 +110,9 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("smeCurrentUser.isPrimary", self.html)
         self.assertIn("t.creadaPorUsuarioId", self.html)
         self.assertIn("t.responsableUsuarioId", self.html)
+        self.assertIn("function smeAssistantStatus()", self.html)
+        self.assertIn("Tarea bloqueada:", self.html)
+        self.assertIn("Aviso prioritario:", self.html)
 
     def test_help_and_one_time_welcome_exist(self):
         self.assertIn('id="smeHelpButton"', self.html)
