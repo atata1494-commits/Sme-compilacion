@@ -105,5 +105,9 @@ class BudgetQualityTests(unittest.TestCase):
         self.assertIn('data-budget-related="trabajos"', MODULE)
 
 
+    def test_editing_quick_quote_preserves_original_date(self):
+        self.assertIn("tipo:'Orientativo',fecha:editingQuote?.fecha||dateToday()", MODULE)
+
+
 if __name__ == "__main__":
     unittest.main()
