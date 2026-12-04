@@ -8,8 +8,9 @@ export function renderBudgetModule(ctx) {
   const catalog = Array.isArray(ctx.laborCatalog) ? ctx.laborCatalog : [];
   const BUDGET_ACTIVE_TAB_KEY = 'sme_budget_active_tab_v1';
   const savedBudgetTab = (() => { try { return localStorage.getItem(BUDGET_ACTIVE_TAB_KEY) || ''; } catch (_) { return ''; } })();
-  let activeTab = ctx.pendingLaborId && canEdit ? 'formal' : (ctx.initialTab || savedBudgetTab || (canEdit ? 'formal' : (canReadCosts ? 'costs' : 'records')));
+  let activeTab = assistantDraft && canEdit ? 'quick' : (ctx.pendingLaborId && canEdit ? 'formal' : (ctx.initialTab || savedBudgetTab || (canEdit ? 'formal' : (canReadCosts ? 'costs' : 'records'))));
   let editingQuote = null, selectedCostId = '', pendingLaborId = ctx.pendingLaborId || '';
+  const assistantDraft = ctx.assistantDraft && ctx.can('presupuestos','edit') ? ctx.assistantDraft : null;
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const parseMoney = value => {
@@ -195,7 +196,7 @@ export function renderBudgetModule(ctx) {
     const filterNotice=ctx.relatedFilter?'<div class="panel muted">Mostrando presupuestos vinculados. <button type="button" class="secondary" data-budget-clear-related>Ver todos</button></div>':'';
     root.innerHTML='<section class="sme-budget-v2"><header class="sme-budget-v2-header"><p class="sme-budget-v2-eyebrow">SERVICIOS MECÁNICOS ENZO</p><h2 class="section-title">Presupuestos</h2><p class="muted">Propuestas claras para el cliente; costos y márgenes siempre separados para uso interno.</p></header>'+filterNotice+
       '<div class="sme-budget-v2-tabs" role="tablist" aria-label="Secciones de presupuestos">'+allowedTabs.map(item=>'<button type="button" data-budget-tab="'+item[0]+'" aria-pressed="'+(item[0]===activeTab?'true':'false')+'">'+item[1]+'</button>').join('')+'</div>' +
-      (canEdit?'<section data-budget-pane="quick" '+(activeTab==='quick'?'':'hidden')+'>'+quickMarkup(editingQuote&&editingQuote.tipo==='Orientativo'?editingQuote:null)+'</section><section data-budget-pane="formal" '+(activeTab==='formal'?'':'hidden')+'>' +
+      (canEdit?'<section data-budget-pane="quick" '+(activeTab==='quick'?'':'hidden')+'>'+quickMarkup(editingQuote&&editingQuote.tipo==='Orientativo'?editingQuote:assistantDraft)+'</section><section data-budget-pane="formal" '+(activeTab==='formal'?'':'hidden')+'>' +
         (!db.clientes.length?'<div class="panel muted">Para un presupuesto formal necesitás registrar primero al cliente y su vehículo. La consulta rápida no tiene ese requisito.</div>':'')+formalMarkup(editingQuote&&editingQuote.tipo!=='Orientativo'?editingQuote:null)+'</section>':'') +
       (canReadCosts?'<section data-budget-pane="costs" '+(activeTab==='costs'?'':'hidden')+'>'+costMarkup()+'</section>':'') +
       '<section data-budget-pane="records" '+(activeTab==='records'?'':'hidden')+'><section class="sme-budget-v2-history"><div class="sme-budget-v2-section-heading"><h3>Historial de presupuestos</h3><span>'+filteredQuotes().length+' registros</span></div><label>Buscar en el historial<input id="sme-budget-history-search" type="search" placeholder="Cliente, vehículo, trabajo, estado o importe"></label><div id="sme-budget-history-list">'+historyItemsMarkup(filteredQuotes())+'</div></section></section></section>';
@@ -204,6 +205,7 @@ export function renderBudgetModule(ctx) {
     root.querySelectorAll('[data-budget-cancel-edit]').forEach(button=>button.addEventListener('click',()=>{editingQuote=null;draw(activeTab)}));
     bindQuickForm(); bindFormalForm(); bindCostForm(); bindHistory();
     if(ctx.clearPendingLaborId&&pendingLaborId){ctx.clearPendingLaborId();pendingLaborId='';}
+    if(ctx.clearAssistantDraft&&assistantDraft)ctx.clearAssistantDraft();
   }
   function bindMoneyInputs(scope) {
     scope.querySelectorAll('[data-money]').forEach(input=>{
