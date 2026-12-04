@@ -398,6 +398,17 @@ export function renderBudgetModule(ctx) {
     });
     drawResults();if(selected)selectItem(selected);
   }
+  function appendQuoteAudit(quote, previous, fields) {
+    const editedAt = new Date().toISOString();
+    const editor = String(ctx.currentUser?.id || ctx.currentUser?.username || '');
+    quote.editadoEn = editedAt;
+    quote.editadoPor = editor;
+    quote.historialEdiciones = [...(previous.historialEdiciones || []), {
+      fecha: editedAt,
+      usuario: editor,
+      campos: [...new Set(fields)]
+    }];
+  }
   function bindCostForm() {
     if(!canReadCosts)return;
     const selector=root.querySelector('#sme-budget-cost-quote'),form=root.querySelector('#smeInternalCostForm');if(!selector||!form)return;
@@ -424,23 +435,25 @@ export function renderBudgetModule(ctx) {
     form.onsubmit=async event=>{
       event.preventDefault();if(!canEditCosts)return;
       const q=chosen();if(!q){summary.innerHTML='<p class="sme-budget-v2-warning">Seleccioná un presupuesto formal válido.</p>';return}
-      const previousAnalysis=q.analisisInterno?{...q.analisisInterno}:null;
+      const previousQuote={...q,analisisInterno:q.analisisInterno?{...q.analisisInterno}:undefined,historialEdiciones:[...(q.historialEdiciones||[])]};
       q.analisisInterno=Object.fromEntries(names.map(name=>[name,String(form.elements[name]?.value??'0')]));
       q.analisisInterno.updatedAt=new Date().toISOString();q.analisisInterno.updatedByUser=String(ctx.currentUser?.id||ctx.currentUser?.username||'');
-      if(!(await ctx.save())){if(previousAnalysis)q.analisisInterno=previousAnalysis;else delete q.analisisInterno;summary.insertAdjacentHTML('beforeend','<p class="sme-budget-v2-warning">No se confirmó el guardado del análisis. Revisá el mensaje de almacenamiento.</p>');return}
-      paintSummary();summary.insertAdjacentHTML('beforeend','<p class="sme-budget-v2-success">Análisis interno guardado. No se incluyó en el documento para el cliente.</p>');
+      appendQuoteAudit(q,previousQuote,['analisisInterno']);
+      if(!(await ctx.save())){const index=db.presupuestos.findIndex(item=>String(item.id)===String(previousQuote.id));if(index>=0)db.presupuestos[index]=previousQuote;summary.insertAdjacentHTML('beforeend','<p class="sme-budget-v2-warning">No se confirmó el guardado del análisis. Se restauraron los datos anteriores.</p>');return}
+      paintSummary();summary.insertAdjacentHTML('beforeend','<p class="sme-budget-v2-success">Análisis interno guardado y registrado en el historial. No se incluyó en el documento para el cliente.</p>');
     };
     root.querySelector('#sme-budget-apply-price')?.addEventListener('click',async()=>{
       if(!canEditCosts)return;const r=calc();
       if(!r.q||String(r.q.estado||'Borrador')!=='Borrador'){summary.insertAdjacentHTML('beforeend','<p class="sme-budget-v2-warning">Solo se puede aplicar el precio sugerido a un presupuesto en estado Borrador.</p>');return}
       if(!Number.isFinite(r.suggested)||r.suggested<=0){summary.insertAdjacentHTML('beforeend','<p class="sme-budget-v2-warning">No se pudo obtener un precio sugerido válido.</p>');return}
-      const previousQuote={...r.q,analisisInterno:r.q.analisisInterno?{...r.q.analisisInterno}:undefined};
+      const previousQuote={...r.q,analisisInterno:r.q.analisisInterno?{...r.q.analisisInterno}:undefined,historialEdiciones:[...(r.q.historialEdiciones||[])]};
       const previousPrice=parseMoney(r.q.importe), lineTotal=parseMoney(r.q.manoObra)+parseMoney(r.q.repuestos)+parseMoney(r.q.otrosConceptos), newPrice=Math.ceil(Math.max(previousPrice,r.suggested,lineTotal));
       r.q.manoObra=String(parseMoney(r.q.manoObra)+Math.max(0,newPrice-lineTotal));
       r.q.importe=String(parseMoney(r.q.manoObra)+parseMoney(r.q.repuestos)+parseMoney(r.q.otrosConceptos));
       r.q.analisisInterno=Object.assign({},r.q.analisisInterno||{},{lastAppliedAt:new Date().toISOString(),lastAppliedPrice:String(newPrice),analysisPriceBeforeApply:String(previousPrice)});
+      appendQuoteAudit(r.q,previousQuote,['manoObra','importe','analisisInterno']);
       if(!(await ctx.save())){const restoredIndex=db.presupuestos.findIndex(item=>String(item.id)===String(previousQuote.id));if(restoredIndex>=0)db.presupuestos[restoredIndex]=previousQuote;summary.insertAdjacentHTML('beforeend','<p class="sme-budget-v2-warning">No se confirmó el cambio de precio; se restauraron los datos anteriores.</p>');return}
-      paintSummary();summary.insertAdjacentHTML('beforeend','<p class="sme-budget-v2-success">Precio actualizado al mínimo sugerido, sin reducir un precio que ya era mayor. Revisá el presupuesto antes de compartirlo.</p>');
+      paintSummary();summary.insertAdjacentHTML('beforeend','<p class="sme-budget-v2-success">Precio actualizado y registrado en el historial, sin reducir un precio que ya era mayor. Revisá el presupuesto antes de compartirlo.</p>');
     });
     setFromQuote();
   }
