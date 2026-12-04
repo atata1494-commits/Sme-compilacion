@@ -90,6 +90,15 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("smeAssistantInit();", self.html)
         self.assertIn("smeShowContextHelp()", self.html)
 
+    def test_assistant_supports_voice_dictation_without_auto_submitting(self):
+        self.assertIn('id="smeAssistantMic"', self.html)
+        self.assertIn('function smeAssistantStartVoice()', self.html)
+        self.assertIn("window.SpeechRecognition||window.webkitSpeechRecognition", self.html)
+        self.assertIn("recognition.lang='es-AR'", self.html)
+        self.assertIn("Dictado listo. Revisá o corregí el texto", self.html)
+        self.assertIn("usá el micrófono del teclado de Android", self.html)
+        self.assertIn("smeAssistantStopVoice();smeAssistantVoiceMessage('');", self.html)
+
     def test_assistant_launcher_is_compact_and_shows_attention_badge(self):
         self.assertIn('id="smeAssistantBadge"', self.html)
         self.assertIn('function smeAssistantRefreshIndicator()', self.html)
