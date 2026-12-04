@@ -413,6 +413,7 @@ export function renderBudgetModule(ctx) {
     if(!canReadCosts)return;
     const selector=root.querySelector('#sme-budget-cost-quote'),form=root.querySelector('#smeInternalCostForm');if(!selector||!form)return;
     const summary=root.querySelector('#sme-budget-cost-summary'), names=['hours','hourlyCost','partsCost','externalCost','consumablesCost','shippingCost','overheadCost','paymentFeePct','paymentFeeFixed','taxRatePct','targetMarginPct'];
+    bindMoneyInputs(form);
     const chosen=()=>formalQuotes().find(q=>String(q.id)===String(selector.value))||null;
     const setFromQuote=()=>{
       const q=chosen();selectedCostId=q?q.id:'';
@@ -420,7 +421,7 @@ export function renderBudgetModule(ctx) {
       paintSummary();
     };
     const calc=()=>{
-      const q=chosen(),v=Object.fromEntries(names.map(name=>[name,Number(String(form.elements[name]?.value||'0').replace(',','.'))||0]));
+      const q=chosen(),currencyFields=new Set(['hourlyCost','partsCost','externalCost','consumablesCost','shippingCost','overheadCost','paymentFeeFixed']),v=Object.fromEntries(names.map(name=>[name,currencyFields.has(name)?parseMoney(form.elements[name]?.value):Number(String(form.elements[name]?.value||'0').replace(',','.'))||0]));
       const sale=q?parseMoney(q.importe):0, laborCost=v.hours*v.hourlyCost, base=laborCost+v.partsCost+v.externalCost+v.consumablesCost+v.shippingCost+v.overheadCost;
       const fee=sale*v.paymentFeePct/100+v.paymentFeeFixed, taxes=sale*v.taxRatePct/100, profit=sale-base-fee-taxes, margin=sale>0?profit/sale*100:0;
       const denominator=1-(v.targetMarginPct+v.paymentFeePct+v.taxRatePct)/100, suggested=denominator>0?(base+v.paymentFeeFixed)/denominator:NaN;
