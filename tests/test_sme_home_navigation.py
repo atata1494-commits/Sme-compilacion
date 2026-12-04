@@ -61,6 +61,7 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("const newManagement=smeCan('recepciones','edit')&&smeCan('trabajos','edit')&&smeCan('presupuestos','edit')?", self.html)
         self.assertIn('id="smeNewManagement"', self.html)
         self.assertIn("Nueva gestión", self.html)
+        self.assertIn("newManagement:'<circle cx=\"12\" cy=\"12\" r=\"9\"/>", self.html)
         self.assertIn("smeRelatedFilter=null;smeNavigateTo('recepciones')", self.html)
         self.assertIn("Iniciar una recepción y continuar con la orden y el presupuesto", self.html)
 
