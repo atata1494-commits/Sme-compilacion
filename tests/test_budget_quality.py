@@ -1,4 +1,4 @@
-"""Pruebas de regresión para el módulo de Presupuestos independiente de SME."""
+""""Pruebas de regresión para el módulo de Presupuestos independiente de SME."""
 from pathlib import Path
 import unittest
 
@@ -30,7 +30,7 @@ class BudgetQualityTests(unittest.TestCase):
         self.assertIn("Los importes no pueden ser negativos.", MODULE)
 
     def test_money_inputs_use_argentine_thousands_separators(self):
-        self.assertIn("replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.')", MODULE)
+        self.assertIn("replace(/\\\\B(?=(\\\\d{3})+(?!\\\\d))/g, '.')", MODULE)
         self.assertIn("new Intl.NumberFormat('es-AR'", MODULE)
         self.assertIn("input.addEventListener('blur',()=>{if(input.value)input.value=moneyInput(input.value)});", MODULE)
 
@@ -86,6 +86,25 @@ class BudgetQualityTests(unittest.TestCase):
         self.assertIn("rgba(23,58,62,.075)", document)
         self.assertNotIn('content:"SME"', document)
 
+    def test_customer_share_message_uses_only_customer_facing_fields(self):
+        start = MODULE.index("const quoteText = q =>")
+        end = MODULE.index("const customerDocument = q =>", start)
+        share_message = MODULE[start:end]
+        for field in ("analisisInterno", "hourlyCost", "partsCost", "targetMarginPct", "paymentFeePct", "updatedByUser", "lastAppliedPrice"):
+            self.assertNotIn(field, share_message)
+        self.assertIn("Importe: ", share_message)
+        self.assertIn("Alcance: ", share_message)
+        self.assertIn("Alternativa de pago: ", share_message)
+
+    def test_printed_document_is_built_from_customer_whitelist(self):
+        start = MODULE.index("const buildDocumentHtml = q =>")
+        end = MODULE.index("const filteredQuotes =", start)
+        printed = MODULE[start:end]
+        self.assertIn("customerDocument(q)", printed)
+        self.assertNotIn("analisisInterno", printed)
+        self.assertNotIn("targetMarginPct", printed)
+        self.assertNotIn("hourlyCost", printed)
+
     def test_internal_profitability_analysis_is_permission_gated(self):
         self.assertIn("const canReadCosts = can('presupuestos', 'costs');", MODULE)
         self.assertIn("const canEditCosts = can('presupuestos', 'costs-edit');", MODULE)
@@ -104,10 +123,8 @@ class BudgetQualityTests(unittest.TestCase):
         self.assertIn("trabajoId:String(values.get('trabajoId')||'')", MODULE)
         self.assertIn('data-budget-related="trabajos"', MODULE)
 
-
     def test_editing_quick_quote_preserves_original_date(self):
         self.assertIn("tipo:'Orientativo',fecha:editingQuote?.fecha||dateToday()", MODULE)
-
 
     def test_budget_edit_tracks_timestamp_without_overwriting_original_date(self):
         self.assertIn("fecha:editingQuote?.fecha||values.get('fecha')||dateToday()", MODULE)
@@ -140,5 +157,4 @@ class BudgetQualityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
+"
