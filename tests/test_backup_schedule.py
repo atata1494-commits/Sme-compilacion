@@ -347,6 +347,25 @@ class BackupScheduleSourceTests(unittest.TestCase):
         self.assertIn("prune(DAILY_PREFIX, 7)", worker)
         self.assertIn("prune(MONTHLY_PREFIX, 60)", worker)
 
+    def test_native_backup_publication_is_verified_before_becoming_visible(self):
+        worker = (ROOT / "scripts/templates/SmeBackupWorker.java.template").read_text(encoding="utf-8")
+        self.assertIn("final String expectedHash = sha256File(snapshot);", worker)
+        self.assertIn("resolver.openInputStream(destination)", worker)
+        self.assertIn("expectedHash.equals(sha256Stream(verification))", worker)
+        self.assertIn("ready.put(MediaStore.MediaColumns.IS_PENDING, 0);", worker)
+        self.assertLess(worker.index("expectedHash.equals(sha256Stream(verification))"),
+                        worker.index("ready.put(MediaStore.MediaColumns.IS_PENDING, 0);"))
+        self.assertIn("if (!completed) resolver.delete(destination, null, null);", worker)
+
+    def test_legacy_android_backup_uses_verified_staging_file_and_atomic_rename(self):
+        worker = (ROOT / "scripts/templates/SmeBackupWorker.java.template").read_text(encoding="utf-8")
+        self.assertIn('name + ".tmp-" + UUID.randomUUID()', worker)
+        self.assertIn("output.getFD().sync();", worker)
+        self.assertIn("staging.length() != snapshot.length()", worker)
+        self.assertIn("expectedHash.equals(sha256File(staging))", worker)
+        self.assertIn("!staging.renameTo(destination)", worker)
+        self.assertIn("if (staging.exists() && !staging.delete())", worker)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
