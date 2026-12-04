@@ -3097,12 +3097,24 @@ function smeAssistantUpdateBudgetDraft(raw){
  const vehicleMatch=text.match(/(?:vehiculo|auto|camioneta)\s*(?:es|:|=)\s*(.+)/i);
  if(vehicleMatch){draft.vehiculoReferencia=vehicleMatch[1].trim();draft._vehicleId='';draft.clienteId='';changed.push('vehículo: '+draft.vehiculoReferencia+' (pendiente de confirmar)')}
  if(!changed.length){
-  smeAssistantAppend('Sigo con el borrador de presupuesto que estábamos preparando. Podés completar un dato por vez: “cliente es…”, “vehículo es…”, “mano de obra es…”, “importe es…” o “repuestos: …”. También podés decir “descartar borrador”.');
+  smeAssistantAppend('Continúo con el borrador de presupuesto. Puede completar un dato por vez: “cliente es…”, “vehículo es…”, “mano de obra es…”, “importe es…” o “repuestos: …”. También puede indicar “descartar borrador”.');
   return true;
  }
- smeAssistantAppend('Actualicé el borrador temporal: '+changed.join(' · ')+'.\n\nTodavía no guardé nada. Revisá los datos y, cuando quieras, abrilo para corregirlo y completar lo que falte.', 'assistant',[{label:'Abrir y corregir borrador',assistantDraft:{...draft}},{label:'Descartar borrador',discardAssistantDraft:true}]);
+ smeAssistantAppend('Se actualizó el borrador temporal: '+changed.join(' · ')+'.\n\nTodavía no se guardó nada. Revise los datos y, cuando lo considere conveniente, abra el borrador para corregirlo y completar la información.', 'assistant',[{label:'Abrir y corregir borrador',assistantDraft:{...draft}},{label:'Descartar borrador',discardAssistantDraft:true}]);
  return true;
 }
+// Perfil de comunicación estable: cordial y profesional, sin complacencia ni familiaridad excesiva.
+const SME_ASSISTANT_COMMUNICATION_POLICY=Object.freeze({
+ version:1,
+ tone:'formal-cordial',
+ principles:Object.freeze([
+  'Mantener un trato respetuoso, sereno y profesional.',
+  'Ser amable sin adular ni aprobar automáticamente las propuestas.',
+  'Expresar desacuerdos con claridad y fundamentos, sin descalificar.',
+  'Preferir instrucciones claras y breves; reconocer incertidumbre y límites.',
+  'No usar bromas, confianza excesiva ni modismos innecesarios en asuntos de trabajo o seguridad.'
+ ])
+});
 // Principios centrales de seguridad: no son reemplazables por conocimientos añadidos.
 const SME_ASSISTANT_CORE_POLICY=Object.freeze({
  version:1,
@@ -3125,7 +3137,7 @@ function smeAssistantSafetyReview(query){
  if(hasCritical)response+='Lo que mencionás puede involucrar un riesgo serio en el taller. No continúes ni pongas el vehículo/equipo en servicio hasta identificar y corregir la condición, verificar el procedimiento del fabricante y comprobar el resultado de forma segura. ';
  if(hasVulnerable)response+='Además, mantené a menores y personas vulnerables fuera del área de trabajo y de cualquier zona de riesgo; delimitá el sector y evitá su exposición. ';
  response+='Si hay peligro inmediato, detené la tarea, aislá la fuente de energía o movimiento solo si podés hacerlo sin exponerte, restringí el acceso y pedí intervención de una persona competente. No improvises ni anules protecciones. ';
- response+='Con los datos actuales no puedo certificar que sea seguro. Contame qué ocurrió, qué equipo está involucrado y qué medidas ya tomaron; te ayudo a evaluar los pasos prudentes, sin reemplazar la inspección técnica ni las normas aplicables.';
+ response+='Con los datos actuales no puedo certificar que sea seguro. Indique qué ocurrió, qué equipo está involucrado y qué medidas se tomaron. Puedo ayudarle a evaluar los pasos prudentes, sin reemplazar la inspección técnica ni las normas aplicables.';
  return response;
 }
 function smeAssistantReply(raw){
@@ -3143,7 +3155,7 @@ function smeAssistantReply(raw){
   if(!smeAssistantCan('presupuestos','edit')){smeAssistantAppend('Tu usuario no tiene permiso para crear presupuestos. Puedo explicarte el procedimiento, pero no preparar un borrador en este módulo.');return}
   const draft=smeAssistantPrepareBudgetDraft(raw);
   smeAssistantConversationDraft={...draft};
-  smeAssistantAppend('Entendido. Preparé la base de una consulta orientativa para revisar.\n\nVehículo: '+(draft.vehiculoReferencia||'Falta identificarlo')+'\nTrabajo solicitado: '+draft.trabajoOrientativo+'\nImporte: pendiente; no voy a inventar precios.\nCliente: '+(draft.clienteId?'Hay un propietario asociado al vehículo; confirmalo en el formulario.':'Pendiente de identificar')+'\n\nTodavía no guardé nada. Al abrir el borrador vas a poder corregir el trabajo, completar importes y convertirlo en presupuesto formal si corresponde.', 'assistant',[{label:'Abrir y corregir borrador',assistantDraft:{...draft}},{label:'Descartar borrador',discardAssistantDraft:true}]);
+  smeAssistantAppend('Preparé una base de consulta orientativa para su revisión.\n\nVehículo: '+(draft.vehiculoReferencia||'Falta identificarlo')+'\nTrabajo solicitado: '+draft.trabajoOrientativo+'\nImporte: pendiente; no voy a inventar precios.\nCliente: '+(draft.clienteId?'Hay un propietario asociado al vehículo; confirmalo en el formulario.':'Pendiente de identificar')+'\n\nTodavía no guardé nada. Al abrir el borrador podrá corregir el trabajo, completar los importes y convertirlo en un presupuesto formal, si corresponde.', 'assistant',[{label:'Abrir y corregir borrador',assistantDraft:{...draft}},{label:'Descartar borrador',discardAssistantDraft:true}]);
   return;
  }
  if(has('organizar el dia','organizar mi dia','como viene el dia','resumen del dia','que tengo hoy','que esta pendiente','pendientes del taller')){
