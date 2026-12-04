@@ -159,6 +159,28 @@ form button{margin-top:10px;width:100%}
 @media(max-width:600px){.home-layout{display:block}.home-side{display:contents}.home-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.home-widget{border-radius:11px}.home-widget-empty{border-radius:0!important}}
 
 .sme-dialog-backdrop{position:fixed;inset:0;z-index:15000;background:rgba(5,10,9,.78);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}.sme-dialog-card{width:min(100%,430px);max-height:82vh;overflow:auto;background:#202923;color:#eee4d1;border:1px solid #8a704a;border-radius:17px;padding:22px;box-shadow:0 18px 55px #0009}.sme-dialog-kicker{font-size:10px;letter-spacing:1.8px;font-weight:750;color:#c6a16a;margin:0 0 8px}.sme-dialog-card h3{font:600 23px/1.2 Georgia,serif;color:#e5c58f;margin:0 0 12px}.sme-dialog-card p{font-size:15px;line-height:1.55;color:#e0d8ca;margin:0 0 18px;white-space:pre-line}.sme-dialog-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}.sme-dialog-actions button{min-height:42px;padding:10px 17px;border-radius:10px;border:1px solid #8c724c;background:#c9ab78;color:#20251f;font-weight:700}.sme-dialog-actions button.secondary{background:transparent;color:#e4d0a8;border-color:#625744}.sme-choice-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.sme-choice-heading h3{margin:0 0 10px}.sme-choice-help{flex:0 0 auto;border:0;background:transparent;padding:0 2px 8px;color:#b69a68;opacity:.76;cursor:pointer}.sme-help-mark{position:relative;display:flex;align-items:center;justify-content:center;width:27px;height:27px;border:1px solid currentColor;border-radius:50%;font-size:17px;line-height:1}.sme-help-mark small{position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);padding:0 2px;background:#222925;font-size:7px;line-height:1;color:inherit;letter-spacing:-.2px}.sme-choice-help-text{margin:2px 0 12px;padding:9px 0;color:#c7c0b1;font-size:13px;line-height:1.45;border-top:1px solid #49463d;border-bottom:1px solid #49463d}.sme-choice-help-text[hidden]{display:none}.sme-choice-list{display:grid;gap:0;margin:8px 0 18px}.sme-choice-list button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:13px 4px;border:0;border-bottom:1px solid #49463d;border-radius:0;background:transparent;color:#eee4d1;font-size:16px}.sme-choice-list button small{display:block;color:#bdb4a4;font-size:12px;margin-top:4px}.sme-choice-list button[aria-pressed="true"]{color:#e5c58f;font-weight:750}.sme-choice-list button[aria-pressed="true"]::after{content:'✓';color:#e5c58f}.sme-choice-field{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:13px 14px;background:#183236;color:#eee4d1;border:1px solid #625744;border-radius:10px}.sme-choice-field small{display:block;color:#bdb4a4;font-size:11px;margin-bottom:4px}.sme-choice-field strong{font-size:15px;font-weight:600}.sme-choice-field .sme-choice-chevron{color:#c6a16a;font-size:20px}
+
+/* Asistente operativo local de SME: reglas determinísticas, sin servicios externos. */
+#smeAssistantLauncher{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:11990;display:flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid #9a7a4c;border-radius:28px;background:linear-gradient(135deg,#1d4140,#102d30);color:#f1dfbd;box-shadow:0 5px 20px #0008;font-weight:700}
+#smeAssistantLauncher svg{width:21px;height:21px;stroke:#e2bd79;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#smeAssistantPanel{position:fixed;right:12px;bottom:calc(136px + env(safe-area-inset-bottom));z-index:11995;width:min(440px,calc(100vw - 24px));max-height:min(72vh,680px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #8c714a;border-radius:17px;background:#202925;color:#eee4d1;box-shadow:0 16px 48px #000b}
+#smeAssistantPanel[hidden]{display:none}
+.sme-assistant-head{display:flex;align-items:center;gap:10px;padding:13px 15px;background:linear-gradient(110deg,#102f33,#244744);border-bottom:1px solid #806a49}
+.sme-assistant-mark{display:grid;place-items:center;width:38px;height:38px;border:1px solid #9c8155;border-radius:11px;color:#e2bd79}
+.sme-assistant-mark svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sme-assistant-head-copy{flex:1;min-width:0}.sme-assistant-head-copy strong{display:block;font:600 18px Georgia,serif;color:#f0dfbd}.sme-assistant-head-copy small{font-size:11px;color:#c9b995}
+.sme-assistant-close{border:0;background:transparent;color:#e8d7b8;font-size:24px;padding:3px 7px}
+.sme-assistant-messages{overflow:auto;overscroll-behavior:contain;padding:13px;display:flex;flex-direction:column;gap:10px;min-height:130px}
+.sme-assistant-message{max-width:94%;padding:10px 12px;border-radius:12px;background:#303a34;border:1px solid #4c5145;font-size:13px;line-height:1.48;white-space:pre-wrap;overflow-wrap:anywhere}
+.sme-assistant-message.user{align-self:flex-end;background:#244344;border-color:#466766}
+.sme-assistant-message.assistant{align-self:flex-start}
+.sme-assistant-actions{display:flex;flex-wrap:wrap;gap:7px;padding:0 13px 10px}
+.sme-assistant-actions button{border:1px solid #756345;border-radius:18px;background:#2b3832;color:#e8d7b8;padding:7px 10px;font-size:11px}
+.sme-assistant-compose{display:flex;gap:7px;padding:10px;border-top:1px solid #514b3e;background:#19211e}
+.sme-assistant-compose input{min-width:0;flex:1;background:#273630;border:1px solid #746346;border-radius:10px;color:#f1e6d3;padding:11px;font:14px inherit}
+.sme-assistant-compose button{width:43px;flex:0 0 43px;border:0;border-radius:10px;background:#c6a16a;color:#20251f;font-size:18px;font-weight:800}
+@media(max-width:520px){#smeAssistantLauncher{right:12px;bottom:calc(74px + env(safe-area-inset-bottom));padding:10px 13px}#smeAssistantPanel{right:8px;bottom:calc(128px + env(safe-area-inset-bottom));width:calc(100vw - 16px);max-height:70vh}}
+
 #smeHelpButton{margin-left:auto;flex:0 0 auto;padding:5px;border:1px solid #786548;border-radius:50%;width:40px;height:40px;background:#163438;color:#e6c68e;font-size:18px}.sme-info-overlay{position:fixed;inset:0;z-index:12000;background:#0009;display:flex;align-items:center;justify-content:center;padding:18px}.sme-info-dialog{width:min(100%,430px);max-height:82vh;overflow:auto;background:#222925;color:#eee4d1;border:1px solid #806b49;border-radius:17px;padding:21px;box-shadow:0 16px 50px #0008}.sme-info-dialog h2{font:600 24px Georgia,serif;color:#e5c58f;margin:0 0 10px}.sme-info-dialog p{font-size:14px;line-height:1.55;color:#d0c6b4}.sme-info-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.sme-info-actions button{flex:1}
 @media(max-width:520px){.home-layout{grid-template-columns:minmax(0,1fr)}.home-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.home-side .home-widget{margin:0}.home-metrics{gap:6px}.home-metrics .dashboard-stat{padding:8px;min-height:80px}.home-metrics .dashboard-stat .stat-label{font-size:10px}.home-metrics .dashboard-stat .stat-value{font-size:20px}.home-feature{min-height:135px;padding:16px}.home-feature strong{font-size:21px}.home-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-side .home-shift{grid-column:1/-1}}
 @media(max-width:360px){.home-side{grid-template-columns:minmax(0,1fr)}.home-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#smeHelpButton{width:34px;height:34px}}
@@ -231,6 +253,13 @@ form button{margin-top:10px;width:100%}
 <button data-page="gestion"><span class="nav-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h3M8 16h6"/></svg></span>Gestión</button>
 <button data-page="mas"><span class="nav-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>Más</button>
 </nav>
+<button type="button" id="smeAssistantLauncher" aria-controls="smeAssistantPanel" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-8.5 8.5v4.5A2.5 2.5 0 0 0 6 19h1.5v-6H6a2.5 2.5 0 0 0-2.5 2.5M12 3.5a8.5 8.5 0 0 1 8.5 8.5v4.5A2.5 2.5 0 0 1 18 19h-1.5v-6H18a2.5 2.5 0 0 1 2.5 2.5M9 21h6"/></svg><span>Asistente SME</span></button>
+<section id="smeAssistantPanel" hidden aria-label="Asistente operativo SME">
+ <div class="sme-assistant-head"><span class="sme-assistant-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-8.5 8.5v4.5A2.5 2.5 0 0 0 6 19h1.5v-6H6a2.5 2.5 0 0 0-2.5 2.5M12 3.5a8.5 8.5 0 0 1 8.5 8.5v4.5A2.5 2.5 0 0 1 18 19h-1.5v-6H18a2.5 2.5 0 0 1 2.5 2.5M9 21h6"/></svg></span><span class="sme-assistant-head-copy"><strong>Asistente SME</strong><small>Ayuda operativa dentro del taller</small></span><button type="button" class="sme-assistant-close" id="smeAssistantClose" aria-label="Cerrar">×</button></div>
+ <div class="sme-assistant-messages" id="smeAssistantMessages" aria-live="polite"></div>
+ <div class="sme-assistant-actions" id="smeAssistantSuggestions"></div>
+ <form class="sme-assistant-compose" id="smeAssistantForm"><input id="smeAssistantInput" type="text" autocomplete="off" placeholder="¿Qué necesitás hacer?" aria-label="Escribí tu consulta"><button type="submit" aria-label="Enviar">➜</button></form>
+</section>
 <script type="module">
 import { openSMEStorage } from './src/storage/sqlite-store.js';
 import { nextWorkOrderNumber } from './src/storage/work-order-number.js';
@@ -2844,6 +2873,112 @@ function smeCloseInfoDialog(){document.querySelectorAll('.sme-info-overlay').for
 function smeShowInfoDialog(title,body,primaryLabel='Entendido',secondaryLabel=''){
  smeCloseInfoDialog();const overlay=document.createElement('div');overlay.className='sme-info-overlay';overlay.innerHTML='<section class="sme-info-dialog" role="dialog" aria-modal="true" aria-labelledby="smeInfoTitle"><h2 id="smeInfoTitle">'+esc(title)+'</h2>'+body+'<div class="sme-info-actions">'+(secondaryLabel?'<button type="button" class="secondary" data-info-secondary>'+esc(secondaryLabel)+'</button>':'')+'<button type="button" class="accent" data-info-primary>'+esc(primaryLabel)+'</button></div></section>';document.body.appendChild(overlay);overlay.addEventListener('click',e=>{if(e.target===overlay||e.target.closest('[data-info-primary]')||e.target.closest('[data-info-secondary]'))overlay.remove()});
 }
+
+const SME_ASSISTANT_MODULES=[
+ {key:'clientes',label:'Clientes',terms:['cliente','clientes','persona','empresa'],create:['crear cliente','nuevo cliente','agregar cliente']},
+ {key:'vehiculos',label:'Vehículos',terms:['vehiculo','vehiculos','auto','camioneta','patente'],create:['crear vehiculo','nuevo vehiculo','agregar vehiculo']},
+ {key:'trabajos',label:'Órdenes de trabajo',terms:['orden','ordenes','trabajo','trabajos','ot'],create:['crear orden','nueva orden','crear trabajo']},
+ {key:'recepciones',label:'Recepción',terms:['recepcion','recibir vehiculo','ingreso'],create:['nueva recepcion','recibir vehiculo']},
+ {key:'diagnosticos',label:'Diagnósticos',terms:['diagnostico','diagnosticos','falla','averia'],create:['nuevo diagnostico']},
+ {key:'presupuestos',label:'Presupuestos',terms:['presupuesto','presupuestos','cotizacion','cotizar'],create:['crear presupuesto','nuevo presupuesto','cotizar']},
+ {key:'pedidosRepuestos',label:'Repuestos',terms:['repuesto','repuestos','pedido de repuesto','pedido repuestos'],create:['pedir repuesto','nuevo pedido de repuestos']},
+ {key:'tareas',label:'Tareas',terms:['tarea','tareas','pendiente','pendientes'],create:['crear tarea','nueva tarea']},
+ {key:'agenda',label:'Agenda',terms:['agenda','turno','turnos','cita','citas'],create:['crear turno','nuevo turno','agendar']},
+ {key:'caja',label:'Caja',terms:['caja','ingreso de dinero','egreso','movimiento de caja'],create:['registrar ingreso','registrar egreso']},
+ {key:'cuentas',label:'Cuentas corrientes',terms:['cuenta corriente','saldo','deuda','deudor'],create:[]},
+ {key:'asistencias',label:'Control horario',terms:['asistencia','asistencias','horario','fichaje'],create:[]},
+ {key:'respaldos',label:'Respaldos',terms:['respaldo','respaldos','copia de seguridad','backup'],create:[]},
+ {key:'actividad',label:'Actividad diaria',terms:['actividad','auditoria','resumen diario','quien hizo'],create:[]}
+];
+let smeAssistantMessages=[];
+function smeAssistantNormalize(value){return normalizeSearch(String(value||'')).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+function smeAssistantCan(key,action='view'){return smeCan(key,action)}
+function smeAssistantAppend(text,who='assistant',actions=[]){
+ const box=document.getElementById('smeAssistantMessages');if(!box)return;
+ const item=document.createElement('div');item.className='sme-assistant-message '+who;item.textContent=String(text||'');box.appendChild(item);
+ actions.forEach(action=>{const b=document.createElement('button');b.type='button';b.textContent=action.label;b.dataset.assistantGo=action.key;document.getElementById('smeAssistantSuggestions')?.appendChild(b)});
+ box.scrollTop=box.scrollHeight;
+}
+function smeAssistantSuggestions(){
+ const box=document.getElementById('smeAssistantSuggestions');if(!box)return;
+ box.innerHTML='';
+ const choices=[['recepciones','Nueva gestión'],['presupuestos','Presupuesto'],['trabajos','Órdenes'],['tareas','Tareas del equipo']];
+ choices.filter(([key])=>smeAssistantCan(key,'view')).slice(0,4).forEach(([key,label])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.assistantGo=key;box.appendChild(b)});
+}
+function smeAssistantStatus(){
+ const active=['Pendiente','En diagnóstico','Esperando repuesto','En reparación'];
+ const canJobs=smeAssistantCan('trabajos'),canBudgets=smeAssistantCan('presupuestos'),canTasks=smeAssistantCan('tareas'),canParts=smeAssistantCan('pedidosRepuestos'),canAgenda=smeAssistantCan('agenda');
+ const jobs=canJobs?(db.trabajos||[]).filter(x=>active.includes(x.estado)):[],budgets=canBudgets?(db.presupuestos||[]).filter(x=>x.estado==='Enviado al cliente'):[],tasks=canTasks?(db.tareas||[]).filter(x=>!['completada','rechazada','cancelada'].includes(String(x.estado||'').toLowerCase())):[],parts=canParts?(db.pedidosRepuestos||[]).filter(x=>!['entregado','cancelado','completado'].includes(String(x.estado||'').toLowerCase())):[],events=canAgenda?(db.eventos||[]).filter(x=>x.fecha&&String(x.fecha)>=todayLocal()):[];
+ const lines=[];
+ if(canJobs)lines.push(jobs.length+' órdenes activas');
+ if(canBudgets)lines.push(budgets.length+' presupuestos enviados al cliente');
+ if(canTasks)lines.push(tasks.length+' tareas abiertas');
+ if(canParts)lines.push(parts.length+' pedidos de repuestos en seguimiento');
+ if(canAgenda)lines.push(events.length+' turnos futuros');
+ return {lines,jobs,budgets,tasks,parts,events};
+}
+function smeAssistantNavigate(key,action='view'){
+ if(!smeAssistantCan(key,action)){smeAssistantAppend('Tu usuario no tiene permiso para abrir o modificar esa sección. Puedo orientarte sobre lo que sí está habilitado.');return}
+ if(key==='recepciones'&&action==='create'&&!(smeAssistantCan('recepciones','edit')&&smeAssistantCan('trabajos','edit')&&smeAssistantCan('presupuestos','edit'))){smeAssistantAppend('Para iniciar una Nueva gestión completa hacen falta permisos de edición en Recepción, Órdenes y Presupuestos. Podés abrir Recepción si tenés acceso.');}
+ if(key==='presupuestos'&&action==='create')smeRelatedFilter=null;
+ if(key==='recepciones'&&action==='create')smeRelatedFilter=null;
+ smeNavigateTo(key);
+ document.getElementById('smeAssistantPanel').hidden=true;document.getElementById('smeAssistantLauncher').setAttribute('aria-expanded','false');
+}
+function smeAssistantOpen(){
+ if(!smeAuthenticated||!smeCurrentUser)return;
+ const panel=document.getElementById('smeAssistantPanel'),launcher=document.getElementById('smeAssistantLauncher');
+ panel.hidden=!panel.hidden;launcher.setAttribute('aria-expanded',String(!panel.hidden));
+ if(!panel.hidden){if(!smeAssistantMessages.length){const state=smeAssistantStatus();smeAssistantAppend('Hola, '+String(smeCurrentUser.name||smeCurrentUser.username||'').split(' ')[0]+'. Soy el asistente operativo de SME. Puedo ayudarte a encontrar módulos, iniciar tareas y ordenar pendientes.\n\n'+(state.lines.length?'Estado visible para tu usuario: '+state.lines.join(' · ')+'.':'Todavía no hay datos operativos visibles para tu usuario.')+'\n\nNo modifico registros por mi cuenta: te llevo al lugar correcto y vos confirmás los datos.');smeAssistantSuggestions()}document.getElementById('smeAssistantInput')?.focus()}
+}
+function smeAssistantReply(raw){
+ const query=smeAssistantNormalize(raw);if(!query)return;
+ smeAssistantAppend(raw,'user');
+ const has=(...words)=>words.some(w=>query.includes(smeAssistantNormalize(w)));
+ if(has('que podes hacer','que sabes hacer','ayudame','ayuda','como me ayudas')){
+  const allowed=SME_ASSISTANT_MODULES.filter(m=>smeAssistantCan(m.key)).map(m=>m.label);
+  smeAssistantAppend('Puedo orientarte y abrir las secciones habilitadas para tu usuario: '+allowed.join(', ')+'. También puedo resumir pendientes y sugerir próximos pasos. No soy IA ni invento datos: trabajo con reglas y con la información guardada en esta instalación.');
+  return;
+ }
+ if(has('organizar el dia','organizar mi dia','como viene el dia','resumen del dia','que tengo hoy','que esta pendiente','pendientes del taller')){
+  const x=smeAssistantStatus(),suggestions=[];
+  let reply='Este es el panorama que puedo consultar con tus permisos: '+(x.lines.join(' · ')||'no hay módulos operativos visibles')+'.';
+  if(x.jobs.length){const waiting=x.jobs.filter(j=>j.estado==='Esperando repuesto').length;if(waiting)reply+='\n\nHay '+waiting+' órdenes esperando repuestos. Conviene revisar disponibilidad y pedidos antes de asignar más trabajo.'}
+  if(x.budgets.length)reply+='\n\nHay presupuestos enviados que todavía esperan respuesta. Podés revisarlos en Presupuestos.';
+  if(x.tasks.length)reply+='\n\nRevisá primero las tareas urgentes o vencidas y después las de prioridad alta.';
+  if(x.parts.length)reply+='\n\nHay pedidos de repuestos en seguimiento: verificá cuáles tienen faltantes antes de prometer fechas.';
+  if(smeAssistantCan('trabajos'))suggestions.push({key:'trabajos',label:'Ver órdenes activas'});
+  if(smeAssistantCan('tareas'))suggestions.push({key:'tareas',label:'Revisar tareas'});
+  if(smeAssistantCan('pedidosRepuestos'))suggestions.push({key:'pedidosRepuestos',label:'Ver repuestos'});
+  smeAssistantAppend(reply,'assistant',suggestions);return;
+ }
+ if(has('nueva gestion','nuevo trabajo completo','iniciar una gestion')){
+  if(smeAssistantCan('recepciones','edit')&&smeAssistantCan('trabajos','edit')&&smeAssistantCan('presupuestos','edit')){smeAssistantAppend('Te llevo a Recepción para iniciar la Nueva gestión. Desde ahí continuás con la orden y el presupuesto, sin volver a cargar los datos vinculados.');smeAssistantNavigate('recepciones','create')}
+  else smeAssistantAppend('La Nueva gestión completa requiere permisos de edición en Recepción, Órdenes y Presupuestos.');return;
+ }
+ if(has('crear','nuevo','nueva','agregar','abrir','buscar','ver','consultar','presupuesto','cotizar','cliente','vehiculo','orden','repuesto','tarea','turno','agenda','caja','respaldo','asistencia')){
+  const module=SME_ASSISTANT_MODULES.find(m=>smeAssistantCan(m.key)&&[...m.terms,...m.create].some(term=>query.includes(smeAssistantNormalize(term))));
+  if(module){
+   const wantsCreate=has('crear','nuevo','nueva','agregar','registrar','cotizar','agendar');
+   if(wantsCreate&&!smeAssistantCan(module.key,'edit')){smeAssistantAppend('Tu usuario puede consultar '+module.label+', pero no tiene permiso para crear o modificar registros ahí.');return}
+   const action=wantsCreate?'create':'view';
+   smeAssistantAppend((wantsCreate?'Vamos a preparar el alta en ':'Abrimos ')+module.label+'. Revisá los datos antes de guardar; no voy a confirmar ni modificar nada automáticamente.');
+   smeAssistantNavigate(module.key,action);return;
+  }
+ }
+ if(has('por que','como hago','como se hace','como puedo','explicame')){
+  smeAssistantAppend('Puedo darte una guía concreta si me decís qué querés hacer y en qué sección estás. Por ejemplo: “¿Cómo preparo un presupuesto?” o “¿Cómo registro la recepción de un vehículo?”. La ayuda contextual (?) sigue disponible para explicar la pantalla actual.');
+  return;
+ }
+ smeAssistantAppend('Todavía no tengo una regla definida para interpretar esa consulta. Probá con una acción concreta, por ejemplo: “crear un cliente”, “abrir presupuestos”, “organizar el día” o “ver órdenes pendientes”. Voy a ir ampliando las instrucciones y acciones sin incorporar inteligencia artificial.');
+}
+function smeAssistantInit(){
+ document.getElementById('smeAssistantLauncher')?.addEventListener('click',smeAssistantOpen);
+ document.getElementById('smeAssistantClose')?.addEventListener('click',()=>{document.getElementById('smeAssistantPanel').hidden=true;document.getElementById('smeAssistantLauncher').setAttribute('aria-expanded','false')});
+ document.getElementById('smeAssistantForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('smeAssistantInput'),value=input.value;input.value='';smeAssistantReply(value)});
+ document.getElementById('smeAssistantSuggestions')?.addEventListener('click',e=>{const b=e.target.closest('[data-assistant-go]');if(b)smeAssistantNavigate(b.dataset.assistantGo,b.dataset.assistantGo==='recepciones'?'create':'view')});
+}
+
 function smeShowContextHelp(){const map={inicio:['Inicio','Acá encontrás un resumen del taller y los accesos habilitados para tu puesto. Los avisos y pendientes importantes aparecen cuando corresponden.'],clientes:['Clientes','Buscá una persona o empresa y revisá sus datos antes de guardar cambios. Desde un registro podés abrir los vehículos y trabajos relacionados, siempre que tu cuenta tenga permiso.'],vehiculos:['Vehículos','Cada vehículo se vincula con su propietario y puede tener órdenes, presupuestos y antecedentes relacionados. Revisá la patente y los datos identificatorios para evitar duplicados.'],pedidosRepuestos:['Pedidos de repuestos','Armá un pedido rápido, anotá un repuesto por renglón y compartí la lista con el dueño. Los pedidos quedan guardados para consultarlos después.'],trabajos:['Órdenes de trabajo','La orden reúne el vehículo, el trabajo solicitado, el diagnóstico, el responsable y el estado. Actualizá solo los datos que correspondan a tu tarea y a tus permisos.'],presupuestos:['Presupuestos','Registrá los conceptos y sus importes con cuidado y revisá el total antes de compartirlo. Crear o modificar presupuestos requiere el permiso correspondiente.'],caja:['Caja y movimientos','Usá esta sección únicamente si tu puesto tiene permiso. Diferenciá ingresos y egresos, verificá fecha e importe y no registres un movimiento si no podés respaldarlo.'],cuentas:['Cuentas corrientes','Consultá saldos y movimientos de cuenta según los permisos de tu usuario. Verificá cliente, concepto e importe antes de registrar ajustes.'],agenda:['Agenda','Revisá las fechas y horarios antes de crear o modificar una cita. Confirmá a qué cliente o vehículo corresponde y avisá si necesitás reprogramar.'],recepciones:['Recepciones','Al recibir un vehículo, registrá los datos observados y el motivo de ingreso con claridad. Confirmá el vehículo y el cliente para evitar asociar la recepción al registro equivocado.'],diagnosticos:['Diagnósticos','Dejá asentados síntomas, comprobaciones, mediciones y conclusiones de forma clara. Separá lo observado de lo que todavía falta verificar.'],terceros:['Terceros y trabajos externos','Usá esta sección para documentar trabajos derivados o realizados por proveedores autorizados. Registrá responsable, concepto e importes solo cuando tengas la información confirmada.'],tareas:['Tareas del equipo','Consultá las tareas disponibles para tu puesto, su prioridad y sus plazos. Actualizá el avance si tenés permiso; si algo impide continuar, comunicalo mediante el canal habilitado.'],avisos:['Avisos internos','Comunicá faltantes, roturas, riesgos o asuntos que necesitan conocimiento del equipo. Elegí la categoría y prioridad con cuidado, y asigná responsables solo si corresponde.'],asistencias:['Control horario','Registrá tu jornada según el procedimiento del taller. Si una marca es incorrecta o falta una, informalo al responsable; no registres una asistencia por otra persona.'],gastos:['Autorizaciones de gastos','Antes de solicitar o autorizar un gasto, indicá el motivo y el importe estimado. Una solicitud no significa que el gasto ya esté aprobado; verificá el estado antes de avanzar.'],usuarios:['Usuarios y permisos','Cada persona debe usar su propia cuenta. Solo el administrador principal debe crear usuarios y ajustar permisos. Otorgá únicamente los accesos necesarios para las tareas del puesto.'],registros:['Registros','Clientes, vehículos y órdenes de trabajo están juntos para que puedas ir de la persona al vehículo y al trabajo relacionado sin llenar una sola pantalla de tarjetas.'],
 taller:['Taller','Recepción, diagnóstico y coordinación diaria del equipo están agrupados en esta sección. Cada acción sigue respetando los permisos de tu cuenta.'],
 gestion:['Gestión','Presupuestos, caja, cuentas corrientes, agenda y tiempos de mano de obra están agrupados acá; la tarifa la decide el taller y las referencias no cambian precios automáticamente.'],
@@ -3045,7 +3180,7 @@ function smeRenderVisualTourStep(){
 }
 function smeShowWelcomeReminder(){smeShowInfoDialog('¿Querés hacer el recorrido?','<p>Podés conocer las funciones más útiles de SME en unos pocos pasos.</p><p><strong>Este es el último recordatorio.</strong> Si lo rechazás, no volveremos a ofrecerte el recorrido.</p>','Ver recorrido','Ahora no');const overlay=document.querySelector('.sme-info-overlay');overlay?.querySelector('[data-info-primary]')?.addEventListener('click',()=>smeShowWelcomeTourStep(0));overlay?.querySelector('[data-info-secondary]')?.addEventListener('click',()=>{smeCloseInfoDialog();smeShowInfoDialog('¿Descartar el recorrido definitivamente?','<p>Esta es la última oportunidad de iniciar el recorrido guiado. Si confirmás, no volverá a aparecer.</p>','Volver al recorrido','No, gracias');const confirm=document.querySelector('.sme-info-overlay');confirm?.querySelector('[data-info-primary]')?.addEventListener('click',()=>smeShowWelcomeTourStep(0));confirm?.querySelector('[data-info-secondary]')?.addEventListener('click',()=>{const state=smeReadWelcomeState();state.reminderDismissed=true;state.completed=true;state.skipped=false;smeWriteWelcomeState(state);smeCloseInfoDialog()})})}
 function smeShowWelcomeIfNeeded(){if(!smeAuthenticated||!smeCurrentUser)return;const state=smeReadWelcomeState();state.loginCount=(Number(state.loginCount)||0)+1;smeWriteWelcomeState(state);if(state.completed)return;if(!state.skipped){smeShowInfoDialog('Bienvenido a SME','<p><strong>Servicios Mecánicos Enzo</strong></p><p>Un espacio para organizar el trabajo, cuidar los detalles y tener cada cosa en su lugar.</p><p>¿Querés hacer un recorrido rápido para conocer las partes más útiles de SME?</p>','Comenzar','Omitir por ahora');const overlay=document.querySelector('.sme-info-overlay');overlay?.querySelector('[data-info-primary]')?.addEventListener('click',()=>smeShowWelcomeTourStep(0));overlay?.querySelector('[data-info-secondary]')?.addEventListener('click',smeSkipWelcome);return}if(state.skipped&&state.loginCount>=((Number(state.skippedAt)||1)+2)&&!state.reminderDismissed){state.reminderShown=true;smeWriteWelcomeState(state);smeShowWelcomeReminder()}}
-document.getElementById('smeHelpButton')?.addEventListener('click',smeShowContextHelp);document.addEventListener('keydown',e=>{if(e.key==='Escape')smeCloseInfoDialog()});
+document.getElementById('smeHelpButton')?.addEventListener('click',smeShowContextHelp);smeAssistantInit();document.addEventListener('keydown',e=>{if(e.key==='Escape')smeCloseInfoDialog()});
 
 // Mantiene visible el campo al tocarlo, antes de empezar a escribir, incluso al final de formularios.
 (function installKeyboardViewportFix(){
