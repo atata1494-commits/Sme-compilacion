@@ -354,6 +354,11 @@ public final class SmeBackupPlugin extends Plugin {
                 return;
             }
             validateDatabase(previous);
+            // La base inválida puede haber generado WAL/SHM antes de cerrarse
+            // abruptamente. Nunca permitir que esos sidecars se mezclen con la
+            // base anterior que estamos recuperando.
+            deleteSidecar(new File(database.getAbsolutePath() + "-wal"));
+            deleteSidecar(new File(database.getAbsolutePath() + "-shm"));
             if (database.exists() && !database.delete()) {
                 throw new IllegalStateException("No se pudo apartar la base incompleta para recuperar la anterior.");
             }
