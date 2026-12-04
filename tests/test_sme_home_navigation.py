@@ -99,6 +99,15 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("clearAssistantDraft:()=>{smePendingAssistantBudgetDraft=null}", self.html)
         self.assertIn("Importe: pendiente; no voy a inventar precios.", self.html)
 
+    def test_assistant_keeps_budget_draft_context_for_follow_up_without_saving(self):
+        self.assertIn("let smeAssistantConversationDraft=null;", self.html)
+        self.assertIn("function smeAssistantUpdateBudgetDraft(raw)", self.html)
+        self.assertIn("if(smeAssistantConversationDraft&&smeAssistantUpdateBudgetDraft(raw))return;", self.html)
+        self.assertIn("discardAssistantDraft:true", self.html)
+        self.assertIn("Borrador temporal descartado. No se guardó ningún presupuesto.", self.html)
+        self.assertIn("cliente es", self.html)
+        self.assertIn("repuestos/materiales", self.html)
+
     def test_assistant_supports_voice_dictation_without_auto_submitting(self):
         self.assertIn('id="smeAssistantMic"', self.html)
         self.assertIn('function smeAssistantStartVoice()', self.html)
