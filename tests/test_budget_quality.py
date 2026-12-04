@@ -118,3 +118,8 @@ if __name__ == "__main__":
         self.assertIn("creadoEn:editingQuote?.creadoEn||editedAt", MODULE)
         self.assertIn("editadoEn:editingQuote?editedAt", MODULE)
         self.assertIn("editadoPor:editingQuote?String(ctx.currentUser?.id||ctx.currentUser?.username||'')", MODULE)
+
+    def test_budget_edits_keep_a_field_change_audit_trail(self):
+        self.assertIn("quote.historialEdiciones=[...(previous.historialEdiciones||[])", MODULE)
+        self.assertIn("campos:changedFields", MODULE)
+        self.assertIn("usuario:quote.editadoPor||''", MODULE)
