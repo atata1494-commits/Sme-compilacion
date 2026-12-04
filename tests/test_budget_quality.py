@@ -30,7 +30,7 @@ class BudgetQualityTests(unittest.TestCase):
         self.assertIn("Los importes no pueden ser negativos.", MODULE)
 
     def test_money_inputs_use_argentine_thousands_separators(self):
-        self.assertIn("replace(/\\\\B(?=(\\\\d{3})+(?!\\\\d))/g, '.')", MODULE)
+        self.assertIn("replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.')", MODULE)
         self.assertIn("new Intl.NumberFormat('es-AR'", MODULE)
         self.assertIn("input.addEventListener('blur',()=>{if(input.value)input.value=moneyInput(input.value)});", MODULE)
 
