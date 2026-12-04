@@ -82,6 +82,8 @@ class BudgetQualityTests(unittest.TestCase):
         self.assertIn("Presupuesto de reparación", document)
         self.assertIn("No se realizarán trabajos adicionales sin autorización", document)
         self.assertIn("border-bottom:3px solid #b99861", document)
+        self.assertIn('content:"SERVICIOS MECÁNICOS ENZO"', document)
+        self.assertIn("rgba(23,58,62,.075)", document)
         self.assertNotIn('content:"SME"', document)
 
     def test_internal_profitability_analysis_is_permission_gated(self):
