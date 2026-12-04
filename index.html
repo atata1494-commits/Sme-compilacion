@@ -3115,6 +3115,22 @@ const SME_ASSISTANT_COMMUNICATION_POLICY=Object.freeze({
   'No usar bromas, confianza excesiva ni modismos innecesarios en asuntos de trabajo o seguridad.'
  ])
 });
+// Puerta de lectura del conocimiento operativo: nunca incorpora sugerencias ni reemplaza políticas centrales.
+function smeAssistantApprovedKnowledge(){
+ const records=Array.isArray(db?.conocimientos)?db.conocimientos:[];
+ return records.filter(record=>{
+  if(!record||typeof record!=='object')return false;
+  const status=smeAssistantNormalize(record.estado||'');
+  const category=smeAssistantNormalize(record.categoria||'');
+  const content=String(record.contenido||'').trim();
+  const approvedBy=String(record.aprobadoPorUsuarioId||'').trim();
+  const approvedAt=String(record.aprobadoAt||'').trim();
+  if(status!=='aprobado'||!approvedBy||!approvedAt||!content)return false;
+  // Los principios fundamentales y las reglas de permisos no se administran como conocimiento editable.
+  if(['principios fundamentales','politica central','permisos','seguridad no negociable'].includes(category))return false;
+  return true;
+ }).sort((a,b)=>String(b.aprobadoAt).localeCompare(String(a.aprobadoAt)));
+}
 // Principios centrales de seguridad: no son reemplazables por conocimientos añadidos.
 const SME_ASSISTANT_CORE_POLICY=Object.freeze({
  version:1,
