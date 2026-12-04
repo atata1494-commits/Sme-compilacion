@@ -4,13 +4,14 @@ import schemaSQL from '../../docs/SQLITE_SCHEMA.sql?raw';
 import migrationV3SQL from '../../docs/SQLITE_MIGRATION_V3_TAREAS_AVISOS.sql?raw';
 import migrationV4SQL from '../../docs/SQLITE_MIGRATION_V4_SYNC_VERSION_VECTORS.sql?raw';
 import migrationV5SQL from '../../docs/SQLITE_MIGRATION_V5_PEDIDOS_REPUESTOS.sql?raw';
+import migrationV6SQL from '../../docs/SQLITE_MIGRATION_V6_CONOCIMIENTOS.sql?raw';
 import { normalizeVersionVector, incrementVersionVector, compareVersionVectors, mergeVersionVectors } from './sync-version-vector.js';
 
 const DATABASE_NAME = 'sme_taller';
 const COLLECTIONS = [
   'clientes', 'vehiculos', 'trabajos', 'presupuestos', 'movimientos',
   'eventos', 'recepciones', 'diagnosticos', 'cuentas', 'asistencias', 'terceros', 'trabajosExternos', 'configHorarios',
-  'tareas', 'avisos', 'solicitudesGasto', 'pedidosRepuestos'
+  'tareas', 'avisos', 'solicitudesGasto', 'pedidosRepuestos', 'conocimientos'
 ];
 
 const TABLES = {
@@ -84,6 +85,21 @@ const TABLES = {
   pedidosRepuestos: {
     table: 'sme_pedidos_repuestos',
     fields: r => ({ titulo: r.titulo ?? 'Pedido de repuestos', cliente_id: ref(r.clienteId), vehiculo_id: ref(r.vehiculoId), trabajo_id: ref(r.trabajoId), estado: r.estado ?? 'pendiente', created_at_utc: r.createdAt ?? new Date().toISOString(), updated_at_utc: r.updatedAt ?? new Date().toISOString() })
+  },
+  conocimientos: {
+    table: 'sme_conocimientos',
+    fields: r => ({
+      titulo: r.titulo ?? 'Conocimiento sin título',
+      categoria: r.categoria ?? 'general',
+      estado: r.estado ?? 'pendiente_revision',
+      version: Number.isInteger(Number(r.version)) && Number(r.version) > 0 ? Number(r.version) : 1,
+      fuente: r.fuente ?? null,
+      creado_por_usuario_id: ref(r.creadoPorUsuarioId) ?? 'sme-legacy',
+      aprobado_por_usuario_id: ref(r.aprobadoPorUsuarioId),
+      aprobado_at_utc: r.aprobadoAt ?? null,
+      version_anterior_id: ref(r.versionAnteriorId),
+      created_at_utc: r.createdAt ?? new Date().toISOString()
+    })
   },
   solicitudesGasto: {
     table: 'sme_solicitudes_gasto',
@@ -268,6 +284,8 @@ export async function openSMEStorage(storageKey) {
   sqlError(migrationV4Result, 'No se pudo actualizar la estructura SQLite a la versión 4');
   const migrationV5Result = await connection.execute(migrationV5SQL);
   sqlError(migrationV5Result, 'No se pudo actualizar la estructura SQLite a la versión 5');
+  const migrationV6Result = await connection.execute(migrationV6SQL);
+  sqlError(migrationV6Result, 'No se pudo actualizar la estructura SQLite a la versión 6');
 
   const syncChangeColumns = await connection.query('PRAGMA table_info(cambios_sync)');
   if (!(syncChangeColumns.values || []).some(column => String(column.name) === 'version_vector_json')) {
