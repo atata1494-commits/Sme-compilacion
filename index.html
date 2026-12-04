@@ -278,6 +278,7 @@ const KEY='sme_taller_v1';
 const emptyDB=()=>({clientes:[],vehiculos:[],trabajos:[],presupuestos:[],movimientos:[],eventos:[],recepciones:[],diagnosticos:[],cuentas:[],asistencias:[],terceros:[],trabajosExternos:[],configHorarios:[],tareas:[],avisos:[],solicitudesGasto:[],pedidosRepuestos:[]});
 let storage,db;
 let smePendingAssistantBudgetDraft=null;
+let smeAssistantConversationDraft=null;
 function getWorkOrderDeviceCode(){
   const key='sme_work_order_device_code_v1';
   let code='';
@@ -2901,7 +2902,7 @@ function smeAssistantCan(key,action='view'){return smeCan(key,action)}
 function smeAssistantAppend(text,who='assistant',actions=[]){
  const box=document.getElementById('smeAssistantMessages');if(!box)return;
  const item=document.createElement('div');item.className='sme-assistant-message '+who;item.textContent=String(text||'');box.appendChild(item);
- actions.forEach(action=>{const b=document.createElement('button');b.type='button';b.textContent=action.label;if(action.copyText)b.dataset.assistantCopy=action.copyText;else if(action.assistantDraft){b.dataset.assistantDraft='true';b._assistantDraft=action.assistantDraft}else if(action.key)b.dataset.assistantGo=action.key;document.getElementById('smeAssistantSuggestions')?.appendChild(b)});
+ actions.forEach(action=>{const b=document.createElement('button');b.type='button';b.textContent=action.label;if(action.copyText)b.dataset.assistantCopy=action.copyText;else if(action.assistantDraft){b.dataset.assistantDraft='true';b._assistantDraft=action.assistantDraft}else if(action.discardAssistantDraft)b.dataset.assistantDiscardDraft='true';else if(action.key)b.dataset.assistantGo=action.key;document.getElementById('smeAssistantSuggestions')?.appendChild(b)});
  box.scrollTop=box.scrollHeight;
 }
 function smeAssistantSuggestions(){
@@ -3066,10 +3067,47 @@ function smeAssistantPrepareBudgetDraft(raw){
  if(!job)job=String(raw||'').trim();
  return {tipo:'Orientativo',vehiculoReferencia:vehicle?[vehicle.patente,vehicle.marca,vehicle.modelo,vehicle.anio].filter(Boolean).join(' · '):'',trabajoOrientativo:job,estimacionMinima:'',estimacionMaxima:'',usarRangoPrecio:false,alcanceOrientativo:'',clienteId:vehicle?.clienteId||'',_vehicleId:vehicle?.id||'',_source:'asistente'};
 }
+function smeAssistantUpdateBudgetDraft(raw){
+ const draft=smeAssistantConversationDraft;if(!draft)return false;
+ if(!smeAssistantCan('presupuestos','edit')){smeAssistantConversationDraft=null;return false}
+ const text=String(raw||'').trim(),normalized=smeAssistantNormalize(text);
+ if(/^(cancelar|descartar|olvidalo|olvidalo|dejalo|empezar de nuevo)$/.test(normalized)){
+  smeAssistantConversationDraft=null;
+  smeAssistantAppend('Listo, descarté el borrador temporal. No se había guardado ningún presupuesto.');
+  return true;
+ }
+ let changed=[];
+ const clientMatch=text.match(/(?:cliente|titular|propietario)\s+(?:es\s+)?(.+)/i);
+ if(clientMatch){
+  const wanted=smeAssistantNormalize(clientMatch[1].replace(/[.,;]+$/,''));
+  const matches=smeAssistantCan('clientes')?(db.clientes||[]).filter(c=>smeAssistantNormalize(c.nombre||c.razonSocial||'')===wanted):[];
+  if(matches.length===1){draft.clienteId=matches[0].id;draft._clientReference=matches[0].nombre||matches[0].razonSocial||clientMatch[1];changed.push('cliente: '+draft._clientReference)}
+  else if(matches.length>1){smeAssistantAppend('Encontré más de un cliente con ese nombre. Necesito que me indiques un dato distintivo para no asociar el presupuesto equivocado.');return true}
+  else {draft._clientReference=clientMatch[1].trim();changed.push('referencia de cliente: '+draft._clientReference+' (pendiente de confirmar en el formulario)')}
+ }
+ const priceMatch=text.match(/(?:importe|precio|mano\s+de\s+obra|valor)\s*(?:es|de|:)?\s*\$?\s*([0-9][0-9.,]*)/i);
+ if(priceMatch){
+  const value=priceMatch[1].replace(/\./g,'').replace(',','.').trim();
+  if(Number.isFinite(Number(value))&&Number(value)>0){draft.estimacionMinima=value;draft.estimacionMaxima='';draft.usarRangoPrecio=false;changed.push('importe indicado: '+priceMatch[1])}
+ }
+ const partsMatch=text.match(/(?:repuestos?|materiales?)\s*(?:son|:|=)\s*(.+)/i);
+ if(partsMatch){draft._partsReference=partsMatch[1].trim();changed.push('repuestos/materiales: '+draft._partsReference)}
+ const laborMatch=text.match(/(?:mano\s+de\s+obra|trabajo)\s*(?:es|:|=)\s*(.+)/i);
+ if(laborMatch&&!priceMatch){draft.trabajoOrientativo=laborMatch[1].trim();changed.push('trabajo: '+draft.trabajoOrientativo)}
+ const vehicleMatch=text.match(/(?:vehiculo|auto|camioneta)\s*(?:es|:|=)\s*(.+)/i);
+ if(vehicleMatch){draft.vehiculoReferencia=vehicleMatch[1].trim();draft._vehicleId='';draft.clienteId='';changed.push('vehículo: '+draft.vehiculoReferencia+' (pendiente de confirmar)')}
+ if(!changed.length){
+  smeAssistantAppend('Sigo con el borrador de presupuesto que estábamos preparando. Podés completar un dato por vez: “cliente es…”, “vehículo es…”, “mano de obra es…”, “importe es…” o “repuestos: …”. También podés decir “descartar borrador”.');
+  return true;
+ }
+ smeAssistantAppend('Actualicé el borrador temporal: '+changed.join(' · ')+'.\n\nTodavía no guardé nada. Revisá los datos y, cuando quieras, abrilo para corregirlo y completar lo que falte.', 'assistant',[{label:'Abrir y corregir borrador',assistantDraft:{...draft}},{label:'Descartar borrador',discardAssistantDraft:true}]);
+ return true;
+}
 function smeAssistantReply(raw){
  const query=smeAssistantNormalize(raw);if(!query)return;
  smeAssistantAppend(raw,'user');
  const has=(...words)=>words.some(w=>query.includes(smeAssistantNormalize(w)));
+ if(smeAssistantConversationDraft&&smeAssistantUpdateBudgetDraft(raw))return;
  if(has('que podes hacer','que sabes hacer','ayudame','ayuda','como me ayudas')){
   const allowed=SME_ASSISTANT_MODULES.filter(m=>smeAssistantCan(m.key)).map(m=>m.label);
   smeAssistantAppend('Puedo orientarte y abrir las secciones habilitadas para tu usuario: '+allowed.join(', ')+'. También puedo resumir pendientes y sugerir próximos pasos. No soy IA ni invento datos: trabajo con reglas y con la información guardada en esta instalación.');
@@ -3078,7 +3116,8 @@ function smeAssistantReply(raw){
  if(has('presupuesto','cotizacion','cotización','cotizar')&&has('necesito','quiero','preparame','prepará','armame','armá','haceme','hacerme','de','para')){
   if(!smeAssistantCan('presupuestos','edit')){smeAssistantAppend('Tu usuario no tiene permiso para crear presupuestos. Puedo explicarte el procedimiento, pero no preparar un borrador en este módulo.');return}
   const draft=smeAssistantPrepareBudgetDraft(raw);
-  smeAssistantAppend('Entendido. Preparé la base de una consulta orientativa para revisar.\n\nVehículo: '+(draft.vehiculoReferencia||'Falta identificarlo')+'\nTrabajo solicitado: '+draft.trabajoOrientativo+'\nImporte: pendiente; no voy a inventar precios.\nCliente: '+(draft.clienteId?'Hay un propietario asociado al vehículo; confirmalo en el formulario.':'Pendiente de identificar')+'\n\nTodavía no guardé nada. Al abrir el borrador vas a poder corregir el trabajo, completar importes y convertirlo en presupuesto formal si corresponde.', 'assistant',[{label:'Abrir y corregir borrador',assistantDraft:draft}]);
+  smeAssistantConversationDraft={...draft};
+  smeAssistantAppend('Entendido. Preparé la base de una consulta orientativa para revisar.\n\nVehículo: '+(draft.vehiculoReferencia||'Falta identificarlo')+'\nTrabajo solicitado: '+draft.trabajoOrientativo+'\nImporte: pendiente; no voy a inventar precios.\nCliente: '+(draft.clienteId?'Hay un propietario asociado al vehículo; confirmalo en el formulario.':'Pendiente de identificar')+'\n\nTodavía no guardé nada. Al abrir el borrador vas a poder corregir el trabajo, completar importes y convertirlo en presupuesto formal si corresponde.', 'assistant',[{label:'Abrir y corregir borrador',assistantDraft:{...draft}},{label:'Descartar borrador',discardAssistantDraft:true}]);
   return;
  }
  if(has('organizar el dia','organizar mi dia','como viene el dia','resumen del dia','que tengo hoy','que esta pendiente','pendientes del taller')){
@@ -3169,7 +3208,7 @@ function smeAssistantInit(){
  document.getElementById('smeAssistantLauncher')?.addEventListener('click',smeAssistantOpen);
  document.getElementById('smeAssistantClose')?.addEventListener('click',()=>{smeAssistantStopVoice();document.getElementById('smeAssistantPanel').hidden=true;document.getElementById('smeAssistantLauncher').setAttribute('aria-expanded','false')});
  document.getElementById('smeAssistantForm')?.addEventListener('submit',e=>{e.preventDefault();smeAssistantStopVoice();smeAssistantVoiceMessage('');const input=document.getElementById('smeAssistantInput'),value=input.value;input.value='';smeAssistantReply(value)});
- document.getElementById('smeAssistantSuggestions')?.addEventListener('click',e=>{const copy=e.target.closest('[data-assistant-copy]');if(copy){smeAssistantCopyText(copy.dataset.assistantCopy);return}const prompt=e.target.closest('[data-assistant-prompt]');if(prompt){const input=document.getElementById('smeAssistantInput');if(input){input.value=prompt.dataset.assistantPrompt;smeAssistantReply(input.value);input.value=''}return}const draftButton=e.target.closest('[data-assistant-draft]');if(draftButton){smePendingAssistantBudgetDraft=draftButton._assistantDraft||null;smeAssistantNavigate('presupuestos','create');return}const b=e.target.closest('[data-assistant-go]');if(b)smeAssistantNavigate(b.dataset.assistantGo,b.dataset.assistantGo==='recepciones'?'create':'view')});
+ document.getElementById('smeAssistantSuggestions')?.addEventListener('click',e=>{const copy=e.target.closest('[data-assistant-copy]');if(copy){smeAssistantCopyText(copy.dataset.assistantCopy);return}const prompt=e.target.closest('[data-assistant-prompt]');if(prompt){const input=document.getElementById('smeAssistantInput');if(input){input.value=prompt.dataset.assistantPrompt;smeAssistantReply(input.value);input.value=''}return}const discardDraft=e.target.closest('[data-assistant-discard-draft]');if(discardDraft){smeAssistantConversationDraft=null;smePendingAssistantBudgetDraft=null;smeAssistantAppend('Borrador temporal descartado. No se guardó ningún presupuesto.');return}const draftButton=e.target.closest('[data-assistant-draft]');if(draftButton){smePendingAssistantBudgetDraft=draftButton._assistantDraft||null;smeAssistantNavigate('presupuestos','create');return}const b=e.target.closest('[data-assistant-go]');if(b)smeAssistantNavigate(b.dataset.assistantGo,b.dataset.assistantGo==='recepciones'?'create':'view')});
 }
 
 function smeShowContextHelp(){const map={inicio:['Inicio','Acá encontrás un resumen del taller y los accesos habilitados para tu puesto. Los avisos y pendientes importantes aparecen cuando corresponden.'],clientes:['Clientes','Buscá una persona o empresa y revisá sus datos antes de guardar cambios. Desde un registro podés abrir los vehículos y trabajos relacionados, siempre que tu cuenta tenga permiso.'],vehiculos:['Vehículos','Cada vehículo se vincula con su propietario y puede tener órdenes, presupuestos y antecedentes relacionados. Revisá la patente y los datos identificatorios para evitar duplicados.'],pedidosRepuestos:['Pedidos de repuestos','Armá un pedido rápido, anotá un repuesto por renglón y compartí la lista con el dueño. Los pedidos quedan guardados para consultarlos después.'],trabajos:['Órdenes de trabajo','La orden reúne el vehículo, el trabajo solicitado, el diagnóstico, el responsable y el estado. Actualizá solo los datos que correspondan a tu tarea y a tus permisos.'],presupuestos:['Presupuestos','Registrá los conceptos y sus importes con cuidado y revisá el total antes de compartirlo. Crear o modificar presupuestos requiere el permiso correspondiente.'],caja:['Caja y movimientos','Usá esta sección únicamente si tu puesto tiene permiso. Diferenciá ingresos y egresos, verificá fecha e importe y no registres un movimiento si no podés respaldarlo.'],cuentas:['Cuentas corrientes','Consultá saldos y movimientos de cuenta según los permisos de tu usuario. Verificá cliente, concepto e importe antes de registrar ajustes.'],agenda:['Agenda','Revisá las fechas y horarios antes de crear o modificar una cita. Confirmá a qué cliente o vehículo corresponde y avisá si necesitás reprogramar.'],recepciones:['Recepciones','Al recibir un vehículo, registrá los datos observados y el motivo de ingreso con claridad. Confirmá el vehículo y el cliente para evitar asociar la recepción al registro equivocado.'],diagnosticos:['Diagnósticos','Dejá asentados síntomas, comprobaciones, mediciones y conclusiones de forma clara. Separá lo observado de lo que todavía falta verificar.'],terceros:['Terceros y trabajos externos','Usá esta sección para documentar trabajos derivados o realizados por proveedores autorizados. Registrá responsable, concepto e importes solo cuando tengas la información confirmada.'],tareas:['Tareas del equipo','Consultá las tareas disponibles para tu puesto, su prioridad y sus plazos. Actualizá el avance si tenés permiso; si algo impide continuar, comunicalo mediante el canal habilitado.'],avisos:['Avisos internos','Comunicá faltantes, roturas, riesgos o asuntos que necesitan conocimiento del equipo. Elegí la categoría y prioridad con cuidado, y asigná responsables solo si corresponde.'],asistencias:['Control horario','Registrá tu jornada según el procedimiento del taller. Si una marca es incorrecta o falta una, informalo al responsable; no registres una asistencia por otra persona.'],gastos:['Autorizaciones de gastos','Antes de solicitar o autorizar un gasto, indicá el motivo y el importe estimado. Una solicitud no significa que el gasto ya esté aprobado; verificá el estado antes de avanzar.'],usuarios:['Usuarios y permisos','Cada persona debe usar su propia cuenta. Solo el administrador principal debe crear usuarios y ajustar permisos. Otorgá únicamente los accesos necesarios para las tareas del puesto.'],registros:['Registros','Clientes, vehículos y órdenes de trabajo están juntos para que puedas ir de la persona al vehículo y al trabajo relacionado sin llenar una sola pantalla de tarjetas.'],
