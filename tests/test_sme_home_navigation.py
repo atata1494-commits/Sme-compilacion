@@ -90,6 +90,15 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("smeAssistantInit();", self.html)
         self.assertIn("smeShowContextHelp()", self.html)
 
+    def test_assistant_prepares_budget_draft_without_saving_and_respects_permissions(self):
+        self.assertIn("function smeAssistantPrepareBudgetDraft(raw)", self.html)
+        self.assertIn("smeAssistantCan('presupuestos','edit')", self.html)
+        self.assertIn("Abrir y corregir borrador", self.html)
+        self.assertIn("smePendingAssistantBudgetDraft=draftButton._assistantDraft", self.html)
+        self.assertIn("assistantDraft:smePendingAssistantBudgetDraft", self.html)
+        self.assertIn("clearAssistantDraft:()=>{smePendingAssistantBudgetDraft=null}", self.html)
+        self.assertIn("Importe: pendiente; no voy a inventar precios.", self.html)
+
     def test_assistant_supports_voice_dictation_without_auto_submitting(self):
         self.assertIn('id="smeAssistantMic"', self.html)
         self.assertIn('function smeAssistantStartVoice()', self.html)
