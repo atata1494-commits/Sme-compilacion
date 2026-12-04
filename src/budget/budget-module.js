@@ -238,7 +238,7 @@ export function renderBudgetModule(ctx) {
       if(low<=0){error.textContent='Ingresá un precio mayor que cero.';return}
       if(requestedRange&&(high<low||high<=0)){error.textContent='El precio máximo debe ser igual o mayor que el mínimo.';return}
       const old=[...db.presupuestos];
-      const quote={...(editingQuote||{}),id:editingQuote?editingQuote.id:ctx.newId(),tipo:'Orientativo',fecha:dateToday(),clienteId:'',vehiculoId:'',trabajoId:'',
+      const quote={...(editingQuote||{}),id:editingQuote?editingQuote.id:ctx.newId(),tipo:'Orientativo',fecha:editingQuote?.fecha||dateToday(),clienteId:'',vehiculoId:'',trabajoId:'',
         vehiculoReferencia:String(values.get('vehicleReference')||'').trim(),trabajoOrientativo:String(values.get('jobReference')||'').trim(),
         estimacionMinima:String(low),estimacionMaxima:String(requestedRange?high:low),usarRangoPrecio:!!requestedRange,
         alcanceOrientativo:String(values.get('quickScope')||'').trim(),detalle:String(values.get('jobReference')||'').trim(),estado:editingQuote?.estado||'Borrador',
