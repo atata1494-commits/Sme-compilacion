@@ -90,6 +90,27 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("smeAssistantInit();", self.html)
         self.assertIn("smeShowContextHelp()", self.html)
 
+    def test_assistant_generates_structured_work_and_spare_parts_lists(self):
+        self.assertIn("function smeAssistantBuildLists(kind='both')", self.html)
+        self.assertIn("function smeAssistantPartsItems(record)", self.html)
+        self.assertIn("function smeAssistantOpenWork(work)", self.html)
+        self.assertIn("LISTA DE REPUESTOS", self.html)
+        self.assertIn("TRABAJOS A REALIZAR", self.html)
+        self.assertIn("URGENTES", self.html)
+        self.assertIn("CONTROLES PARA REVISAR", self.html)
+        self.assertIn("No hay repuestos registrados", self.html)
+        self.assertIn("smeAssistantCopyText", self.html)
+        self.assertIn("data-assistant-copy", self.html)
+        self.assertIn("lista de repuestos", self.html)
+        self.assertIn("plan de trabajo", self.html)
+        self.assertIn("smeAssistantCan('pedidosRepuestos')", self.html)
+
+    def test_assistant_task_summary_respects_existing_task_visibility(self):
+        self.assertIn("function smeAssistantTaskVisible(t)", self.html)
+        self.assertIn("smeCurrentUser.isPrimary", self.html)
+        self.assertIn("t.creadaPorUsuarioId", self.html)
+        self.assertIn("t.responsableUsuarioId", self.html)
+
     def test_help_and_one_time_welcome_exist(self):
         self.assertIn('id="smeHelpButton"', self.html)
         self.assertIn("function smeShowContextHelp()", self.html)
