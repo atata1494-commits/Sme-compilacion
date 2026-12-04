@@ -278,6 +278,27 @@ VALUES (2, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 'Control horario, configuraci�
 PRAGMA user_version = 2;
 
 
+-- Base versionada de conocimientos operativos del asistente.
+-- La capa de aplicación solo debe utilizar registros con estado aprobado.
+CREATE TABLE IF NOT EXISTS sme_conocimientos (
+  id TEXT PRIMARY KEY,
+  titulo TEXT NOT NULL,
+  categoria TEXT NOT NULL DEFAULT 'general',
+  estado TEXT NOT NULL DEFAULT 'pendiente_revision',
+  version INTEGER NOT NULL DEFAULT 1,
+  fuente TEXT,
+  creado_por_usuario_id TEXT NOT NULL,
+  aprobado_por_usuario_id TEXT,
+  aprobado_at_utc TEXT,
+  version_anterior_id TEXT,
+  created_at_utc TEXT NOT NULL,
+  payload_json TEXT NOT NULL,
+  revision INTEGER NOT NULL DEFAULT 1,
+  updated_at_utc TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_sme_conocimientos_estado_categoria
+  ON sme_conocimientos(estado, categoria, created_at_utc);
+
 -- Pedidos rápidos de repuestos por cliente, vehículo u orden de trabajo.
 CREATE TABLE IF NOT EXISTS sme_pedidos_repuestos (
   id TEXT PRIMARY KEY,
