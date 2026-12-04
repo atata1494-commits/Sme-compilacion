@@ -13,7 +13,7 @@ REQUIRED_TABLES = {
     "presupuestos", "movimientos", "eventos", "recepciones", "diagnosticos",
     "cuentas", "pagos_cuenta", "adjuntos", "cambios_sync", "cambios_recibidos",
     "asistencias", "terceros", "trabajos_externos", "config_horarios",
-    "paquetes_intercambio", "conflictos_sync", "sme_pedidos_repuestos",
+    "paquetes_intercambio", "conflictos_sync", "sme_pedidos_repuestos", "sme_conocimientos",
 }
 
 
