@@ -8,9 +8,9 @@ export function renderBudgetModule(ctx) {
   const catalog = Array.isArray(ctx.laborCatalog) ? ctx.laborCatalog : [];
   const BUDGET_ACTIVE_TAB_KEY = 'sme_budget_active_tab_v1';
   const savedBudgetTab = (() => { try { return localStorage.getItem(BUDGET_ACTIVE_TAB_KEY) || ''; } catch (_) { return ''; } })();
+  const assistantDraft = ctx.assistantDraft && ctx.can('presupuestos','edit') ? ctx.assistantDraft : null;
   let activeTab = assistantDraft && canEdit ? 'quick' : (ctx.pendingLaborId && canEdit ? 'formal' : (ctx.initialTab || savedBudgetTab || (canEdit ? 'formal' : (canReadCosts ? 'costs' : 'records'))));
   let editingQuote = null, selectedCostId = '', pendingLaborId = ctx.pendingLaborId || '';
-  const assistantDraft = ctx.assistantDraft && ctx.can('presupuestos','edit') ? ctx.assistantDraft : null;
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const parseMoney = value => {
