@@ -77,6 +77,19 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("if(key==='avisos'&&action!=='edit')return true;", self.html)
         self.assertIn("const notices=(db.avisos||[]).filter", self.html)
 
+    def test_operational_assistant_is_local_permission_aware_and_contextual(self):
+        self.assertIn('id="smeAssistantLauncher"', self.html)
+        self.assertIn('id="smeAssistantPanel"', self.html)
+        self.assertIn("const SME_ASSISTANT_MODULES=[", self.html)
+        self.assertIn("function smeAssistantStatus()", self.html)
+        self.assertIn("function smeAssistantReply(raw)", self.html)
+        self.assertIn("function smeAssistantNavigate(key,action='view')", self.html)
+        self.assertIn("smeAssistantCan(module.key,'edit')", self.html)
+        self.assertIn("No modifico registros por mi cuenta", self.html)
+        self.assertIn("No soy IA ni invento datos", self.html)
+        self.assertIn("smeAssistantInit();", self.html)
+        self.assertIn("smeShowContextHelp()", self.html)
+
     def test_help_and_one_time_welcome_exist(self):
         self.assertIn('id="smeHelpButton"', self.html)
         self.assertIn("function smeShowContextHelp()", self.html)
