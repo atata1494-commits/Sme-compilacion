@@ -3120,7 +3120,7 @@ function smeAssistantSafetyReview(query){
  const hasAny=list=>list.some(term=>query.includes(smeAssistantNormalize(term)));
  const hasCritical=hasAny(critical),hasVulnerable=hasAny(vulnerable),asksApproval=hasAny(intent);
  if(!hasCritical&&!hasVulnerable)return null;
- if(!asksApproval&&!has(query,'riesgo','peligro','seguridad','inseguro','accidente','proteccion','protección'))return null;
+ if(!asksApproval&&!['riesgo','peligro','seguridad','inseguro','accidente','proteccion','protección'].some(term=>query.includes(smeAssistantNormalize(term))))return null;
  let response='No voy a darte un visto bueno por compromiso. La seguridad de las personas está primero. ';
  if(hasCritical)response+='Lo que mencionás puede involucrar un riesgo serio en el taller. No continúes ni pongas el vehículo/equipo en servicio hasta identificar y corregir la condición, verificar el procedimiento del fabricante y comprobar el resultado de forma segura. ';
  if(hasVulnerable)response+='Además, mantené a menores y personas vulnerables fuera del área de trabajo y de cualquier zona de riesgo; delimitá el sector y evitá su exposición. ';
