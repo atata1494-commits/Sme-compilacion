@@ -238,7 +238,8 @@ export function renderBudgetModule(ctx) {
       if(low<=0){error.textContent='Ingresá un precio mayor que cero.';return}
       if(requestedRange&&(high<low||high<=0)){error.textContent='El precio máximo debe ser igual o mayor que el mínimo.';return}
       const old=[...db.presupuestos];
-      const quote={...(editingQuote||{}),id:editingQuote?editingQuote.id:ctx.newId(),tipo:'Orientativo',fecha:editingQuote?.fecha||dateToday(),clienteId:'',vehiculoId:'',trabajoId:'',
+      const editedAt=new Date().toISOString();
+      const quote={...(editingQuote||{}),id:editingQuote?editingQuote.id:ctx.newId(),tipo:'Orientativo',fecha:editingQuote?.fecha||dateToday(),creadoEn:editingQuote?.creadoEn||editedAt,editadoEn:editingQuote?editedAt:(editingQuote?.editadoEn||''),editadoPor:editingQuote?String(ctx.currentUser?.id||ctx.currentUser?.username||''):(editingQuote?.editadoPor||''),clienteId:'',vehiculoId:'',trabajoId:'',
         vehiculoReferencia:String(values.get('vehicleReference')||'').trim(),trabajoOrientativo:String(values.get('jobReference')||'').trim(),
         estimacionMinima:String(low),estimacionMaxima:String(requestedRange?high:low),usarRangoPrecio:!!requestedRange,
         alcanceOrientativo:String(values.get('quickScope')||'').trim(),detalle:String(values.get('jobReference')||'').trim(),estado:editingQuote?.estado||'Borrador',
@@ -274,7 +275,8 @@ export function renderBudgetModule(ctx) {
       if([laborValue,partsValue,otherValue].some(n=>!Number.isFinite(n)||n<0)){error.textContent='Los importes no pueden ser negativos.';return}
       if(laborValue+partsValue+otherValue<=0){error.textContent='El total propuesto debe ser mayor que cero.';return}
       const old=[...db.presupuestos];
-      const quote={...(editingQuote||{}),id:editingQuote?editingQuote.id:ctx.newId(),tipo:'Formal',fecha:values.get('fecha')||dateToday(),clienteId:String(values.get('clienteId')||''),vehiculoId:String(values.get('vehiculoId')||''),trabajoId:String(values.get('trabajoId')||''),
+      const editedAt=new Date().toISOString();
+      const quote={...(editingQuote||{}),id:editingQuote?editingQuote.id:ctx.newId(),tipo:'Formal',fecha:editingQuote?.fecha||values.get('fecha')||dateToday(),creadoEn:editingQuote?.creadoEn||editedAt,editadoEn:editingQuote?editedAt:(editingQuote?.editadoEn||''),editadoPor:editingQuote?String(ctx.currentUser?.id||ctx.currentUser?.username||''):(editingQuote?.editadoPor||''),clienteId:String(values.get('clienteId')||''),vehiculoId:String(values.get('vehiculoId')||''),trabajoId:String(values.get('trabajoId')||''),
         detalle:String(values.get('detalle')||'').trim(),manoObra:String(laborValue),repuestos:String(partsValue),otrosConceptos:String(otherValue),importe:String(laborValue+partsValue+otherValue),
         estado:String(values.get('estado')||'Borrador'),diagnosticoCliente:String(values.get('diagnosticoCliente')||'').trim(),solucionRecomendada:String(values.get('solucionRecomendada')||'').trim(),
         alcanceTrabajo:String(values.get('alcanceTrabajo')||'').trim(),vigenciaDias:values.get('vigenciaDias')||'7',plazoEstimado:String(values.get('plazoEstimado')||'').trim(),
