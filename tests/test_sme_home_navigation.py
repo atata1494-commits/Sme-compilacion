@@ -108,6 +108,15 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("cliente es", self.html)
         self.assertIn("repuestos/materiales", self.html)
 
+    def test_assistant_has_non_overridable_safety_policy_and_refuses_unsafe_reassurance(self):
+        self.assertIn("const SME_ASSISTANT_CORE_POLICY=Object.freeze(", self.html)
+        self.assertIn("function smeAssistantSafetyReview(query)", self.html)
+        self.assertIn("La seguridad de las personas prevalece sobre la rapidez, el costo y la complacencia.", self.html)
+        self.assertIn("const safetyReview=smeAssistantSafetyReview(query);if(safetyReview){smeAssistantAppend(safetyReview);return;}", self.html)
+        self.assertIn("No voy a darte un visto bueno por compromiso.", self.html)
+        self.assertIn("mantené a menores y personas vulnerables fuera del área de trabajo", self.html)
+        self.assertIn("No aprobar ni normalizar una condición insegura para agradar al usuario.", self.html)
+
     def test_assistant_supports_voice_dictation_without_auto_submitting(self):
         self.assertIn('id="smeAssistantMic"', self.html)
         self.assertIn('function smeAssistantStartVoice()', self.html)
