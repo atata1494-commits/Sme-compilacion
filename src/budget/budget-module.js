@@ -156,7 +156,15 @@ export function renderBudgetModule(ctx) {
       const createdLabel=q.creadoEn?'Creado: '+new Date(q.creadoEn).toLocaleString('es-AR'):'Creación anterior (fecha no registrada)';
       const editedLabel=q.editadoEn?'Última edición: '+new Date(q.editadoEn).toLocaleString('es-AR'):'Sin modificaciones registradas';
       const editorLabel=q.editadoPor?' · Usuario: '+q.editadoPor:'';
-      return '<article class="sme-budget-v2-record"><div class="sme-budget-v2-record-heading"><div><h4>'+esc(quoteTitle(q))+'</h4><p>'+esc(customer)+' · '+esc(vehicle)+'</p></div><strong>'+esc(total)+'</strong></div><p class="sme-budget-v2-record-detail">'+esc(q.trabajoOrientativo||q.detalle||'')+'</p><div class="sme-budget-v2-tags"><span>'+esc(orientative?'Consulta rápida':'Formal')+'</span><span>'+esc(q.estado||'Borrador')+'</span></div><p class="muted sme-budget-v2-record-dates">'+esc(createdLabel)+' · '+esc(editedLabel+editorLabel)+'</p><div class="quick">' +
+      const editHistory=Array.isArray(q.historialEdiciones)?q.historialEdiciones:[];
+      const editHistoryMarkup=editHistory.map((entry,index)=>{
+        const parsedDate=entry?.fecha?new Date(entry.fecha):null;
+        const dateLabel=parsedDate&&!Number.isNaN(parsedDate.getTime())?parsedDate.toLocaleString('es-AR'):'Fecha no disponible';
+        const fields=Array.isArray(entry?.campos)?entry.campos.filter(Boolean):[];
+        return '<li><strong>'+esc(dateLabel)+'</strong>'+(entry?.usuario?' · '+esc(entry.usuario):'')+(fields.length?'<p>Campos modificados: '+fields.map(field=>esc(field)).join(', ')+'</p>':'<p>Sin diferencias de campos registradas</p>')+'</li>';
+      }).join('');
+      const editHistorySection=editHistory.length?'<details class="sme-budget-v2-edit-history"><summary>Ver historial de cambios ('+editHistory.length+')</summary><ol>'+editHistoryMarkup+'</ol></details>':'';
+      return '<article class="sme-budget-v2-record"><div class="sme-budget-v2-record-heading"><div><h4>'+esc(quoteTitle(q))+'</h4><p>'+esc(customer)+' · '+esc(vehicle)+'</p></div><strong>'+esc(total)+'</strong></div><p class="sme-budget-v2-record-detail">'+esc(q.trabajoOrientativo||q.detalle||'')+'</p><div class="sme-budget-v2-tags"><span>'+esc(orientative?'Consulta rápida':'Formal')+'</span><span>'+esc(q.estado||'Borrador')+'</span></div><p class="muted sme-budget-v2-record-dates">'+esc(createdLabel)+' · '+esc(editedLabel+editorLabel)+'</p>'+editHistorySection+'<div class="quick">' +
         (canEdit ? '<button type="button" class="secondary" data-budget-edit="'+esc(q.id)+'">Editar</button><button type="button" class="secondary" data-budget-delete="'+esc(q.id)+'">Eliminar</button>' : '') +
         '<button type="button" class="secondary" data-budget-print="'+esc(q.id)+'">Imprimir / PDF</button><button type="button" class="secondary" data-budget-share="'+esc(q.id)+'">Compartir</button>' +
         (q.clienteId?'<button type="button" class="secondary" data-budget-related="clientes" data-budget-client="'+esc(q.clienteId)+'">Ver cliente</button>':'') +
