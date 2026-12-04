@@ -155,5 +155,12 @@ class BudgetQualityTests(unittest.TestCase):
         self.assertIn("historialEdiciones:[...(r.q.historialEdiciones||[])]", MODULE)
         self.assertIn("No se confirmó el cambio de precio; se restauraron los datos anteriores.", MODULE)
 
+
+    def test_internal_cost_currency_fields_use_argentine_money_parsing(self):
+        self.assertIn("bindMoneyInputs(form);", MODULE[MODULE.index("function bindCostForm"):])
+        self.assertIn("currencyFields=new Set(['hourlyCost','partsCost','externalCost','consumablesCost','shippingCost','overheadCost','paymentFeeFixed'])", MODULE)
+        self.assertIn("currencyFields.has(name)?parseMoney(form.elements[name]?.value)", MODULE)
+
+
 if __name__ == "__main__":
     unittest.main()
