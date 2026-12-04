@@ -90,6 +90,13 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("smeAssistantInit();", self.html)
         self.assertIn("smeShowContextHelp()", self.html)
 
+    def test_assistant_launcher_is_compact_and_shows_attention_badge(self):
+        self.assertIn('id="smeAssistantBadge"', self.html)
+        self.assertIn('function smeAssistantRefreshIndicator()', self.html)
+        self.assertIn("smeAssistantRefreshIndicator();", self.html)
+        self.assertIn("#smeAssistantBadge[hidden]{display:none}", self.html)
+        self.assertIn('aria-label="Abrir Asistente SME"', self.html)
+
     def test_assistant_generates_structured_work_and_spare_parts_lists(self):
         self.assertIn("function smeAssistantBuildLists(kind='both')", self.html)
         self.assertIn("function smeAssistantPartsItems(record)", self.html)
