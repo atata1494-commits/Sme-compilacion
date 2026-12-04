@@ -1,4 +1,4 @@
-""""Pruebas de regresión para el módulo de Presupuestos independiente de SME."""
+"""Pruebas de regresión para el módulo de Presupuestos independiente de SME."""
 from pathlib import Path
 import unittest
 
@@ -157,4 +157,3 @@ class BudgetQualityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-"
