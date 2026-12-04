@@ -2896,7 +2896,7 @@ function smeAssistantCan(key,action='view'){return smeCan(key,action)}
 function smeAssistantAppend(text,who='assistant',actions=[]){
  const box=document.getElementById('smeAssistantMessages');if(!box)return;
  const item=document.createElement('div');item.className='sme-assistant-message '+who;item.textContent=String(text||'');box.appendChild(item);
- actions.forEach(action=>{const b=document.createElement('button');b.type='button';b.textContent=action.label;b.dataset.assistantGo=action.key;document.getElementById('smeAssistantSuggestions')?.appendChild(b)});
+ actions.forEach(action=>{const b=document.createElement('button');b.type='button';b.textContent=action.label;if(action.copyText)b.dataset.assistantCopy=action.copyText;else if(action.key)b.dataset.assistantGo=action.key;document.getElementById('smeAssistantSuggestions')?.appendChild(b)});
  box.scrollTop=box.scrollHeight;
 }
 function smeAssistantSuggestions(){
@@ -2917,6 +2917,103 @@ function smeAssistantStatus(){
  if(canAgenda)lines.push(events.length+' turnos futuros');
  return {lines,jobs,budgets,tasks,parts,events};
 }
+
+function smeAssistantTaskVisible(t){
+ const uid=String(smeCurrentUser&&smeCurrentUser.id||'');
+ return !!(smeCurrentUser&&smeCurrentUser.isPrimary)||String(t.creadaPorUsuarioId||'')===uid||String(t.responsableUsuarioId||'')===uid;
+}
+function smeAssistantOpenWork(work){
+ return ['pendiente','en diagnostico','esperando repuesto','en reparacion'].includes(smeAssistantNormalize(work.estado));
+}
+function smeAssistantPartsItems(record){
+ return (record.items||[]).map(item=>typeof item==='string'?{nombre:item,prioridad:'normal',estado:'pendiente'}:{nombre:item.nombre||item.texto||'',prioridad:item.prioridad||'normal',estado:item.estado||'pendiente'}).filter(item=>String(item.nombre||'').trim());
+}
+function smeAssistantBuildLists(kind='both'){
+ const canJobs=smeAssistantCan('trabajos'),canVehicles=smeAssistantCan('vehiculos'),canClients=smeAssistantCan('clientes'),canParts=smeAssistantCan('pedidosRepuestos');
+ const jobs=canJobs?(db.trabajos||[]).filter(smeAssistantOpenWork).slice().sort((a,b)=>String(a.fecha||'').localeCompare(String(b.fecha||''))):[];
+ const requests=canParts?(db.pedidosRepuestos||[]).filter(p=>p.tipo!=='taller'&&!['cerrado','cancelado','completado'].includes(smeAssistantNormalize(p.estado))):[];
+ const vehicleFor=id=>(db.vehiculos||[]).find(v=>String(v.id)===String(id));
+ const clientFor=id=>(db.clientes||[]).find(c=>String(c.id)===String(id));
+ const statusLabel={pendiente:'Falta',agregado:'Se agregó',pedido:'Comprado',recibido:'Recibido'};
+ const lines=['SERVICIOS MECÁNICOS ENZO','PLAN OPERATIVO DEL TALLER',new Date().toLocaleDateString('es-AR'),''];
+ const workLines=['TRABAJOS A REALIZAR'];
+ const partLines=['LISTA DE REPUESTOS'];
+ let workCount=0,partCount=0,missingParts=0;
+ const groupedParts=new Map();
+ const addPart=(vehicleId,workId,name,priority='normal',state='pendiente',source='')=>{
+  const clean=String(name||'').trim();if(!clean)return;
+  const key=String(vehicleId||'sin-vehiculo')+'|'+smeAssistantNormalize(clean);
+  const previous=groupedParts.get(key);
+  const rank={pendiente:0,agregado:1,pedido:2,recibido:3};
+  if(!previous)groupedParts.set(key,{vehicleId,workId,name:clean,priority,state,source});
+  else{
+   if((rank[state]??0)<(rank[previous.state]??0))previous.state=state;
+   if(priority==='alta')previous.priority='alta';
+   if(workId&&!previous.workId)previous.workId=workId;
+   if(source&&!previous.source)previous.source=source;
+  }
+ };
+ const parseNames=value=>{
+  if(Array.isArray(value))return value.map(x=>typeof x==='string'?x:(x?.nombre||x?.texto||'')).filter(Boolean);
+  return String(value||'').split(/[\n,;]+/).map(x=>x.replace(/^\s*(?:[•·*-]|\d+[.)])\s*/,'').trim()).filter(Boolean);
+ };
+ jobs.forEach(work=>{
+  const vehicle=vehicleFor(work.vehiculoId),client=clientFor(work.clienteId),vLabel=canVehicles&&vehicle?vehicleName(vehicle.id):'Vehículo no disponible',clientLabel=canClients&&client?client.nombre:'';
+  const requestItems=requests.filter(p=>String(p.trabajoId||'')===String(work.id)||(!p.trabajoId&&p.vehiculoId&&String(p.vehiculoId)===String(work.vehiculoId)));
+  const recordedParts=parseNames(work.repuestos);
+  requestItems.forEach(p=>smeAssistantPartsItems(p).forEach(item=>addPart(work.vehiculoId,work.id,item.nombre,item.prioridad,item.estado,'Pedido guardado')));
+  recordedParts.forEach(name=>addPart(work.vehiculoId,work.id,name,'normal','pendiente','Orden de trabajo'));
+  if(kind!=='parts'){
+   workCount++;
+   workLines.push('', 'OT '+(work.numero||work.id)+' · '+vLabel+(clientLabel?' · '+clientLabel:''), 'Estado: '+(work.estado||'Sin estado'));
+   if(work.problema||work.trabajo)workLines.push('Trabajo solicitado: '+String(work.trabajo||work.problema));
+   if(work.diagnostico)workLines.push('Diagnóstico registrado: '+String(work.diagnostico));
+   if(!work.diagnostico)workLines.push('Revisar: confirmar si corresponde completar el diagnóstico antes de avanzar.');
+   if(requestItems.length)workLines.push('Pedidos de repuestos vinculados: '+requestItems.length);
+   if(!recordedParts.length&&!requestItems.length){workLines.push('Revisar: no hay repuestos registrados; confirmar si el trabajo no los requiere o si falta cargarlos.');missingParts++}
+  }
+ });
+ requests.filter(p=>!p.trabajoId&&!p.vehiculoId).forEach(p=>smeAssistantPartsItems(p).forEach(item=>addPart('', '',item.nombre,item.prioridad,item.estado,'Pedido sin vehículo u OT')));
+ if(kind!=='parts'){
+  if(!workCount)workLines.push('No hay órdenes activas visibles para este usuario.');
+  lines.push(...workLines,'');
+ }
+ if(kind!=='work'){
+  const allParts=[...groupedParts.values()].sort((a,b)=>(a.priority==='alta'?0:1)-(b.priority==='alta'?0:1)||a.name.localeCompare(b.name,'es'));
+  const groups=new Map();
+  allParts.forEach(item=>{const key=item.vehicleId||'sin-vehiculo';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item)});
+  groups.forEach((items,vehicleId)=>{
+   const vehicle=vehicleFor(vehicleId),label=canVehicles&&vehicle?vehicleName(vehicle.id):vehicleId==='sin-vehiculo'?'Sin vehículo vinculado':'Vehículo '+vehicleId;
+   partLines.push('',label);
+   const urgent=items.filter(x=>x.priority==='alta'),normal=items.filter(x=>x.priority!=='alta');
+   if(urgent.length){partLines.push('URGENTES');urgent.forEach(x=>{partLines.push('• '+x.name+' — '+(statusLabel[x.state]||x.state));partCount++})}
+   if(normal.length){partLines.push('NORMALES');normal.forEach(x=>{partLines.push('• '+x.name+' — '+(statusLabel[x.state]||x.state));partCount++})}
+  });
+  if(!partCount)partLines.push('No hay repuestos pendientes registrados en las órdenes visibles.');
+  lines.push(...partLines,'');
+ }
+ const warnings=[];
+ if(missingParts)warnings.push(missingParts+' orden(es) activa(s) sin repuestos registrados; confirmar si corresponde.');
+ if(jobs.some(w=>smeAssistantNormalize(w.estado)==='esperando repuesto')&&!requests.some(p=>jobs.some(w=>String(w.id)===String(p.trabajoId))))warnings.push('Hay órdenes esperando repuestos sin un pedido vinculado detectable.');
+ if(!canParts)warnings.push('No tenés permiso para consultar pedidos de repuestos; esa sección no se incluyó.');
+ lines.push('CONTROLES PARA REVISAR',...(warnings.length?warnings.map(x=>'• '+x):['• No se detectaron faltantes de registro con los datos visibles.']));
+ lines.push('','Nota: lista generada solo con datos guardados. Confirmá cantidades, medidas, lados y compatibilidades antes de comprar o ejecutar trabajos.');
+ return {text:lines.join('\n'),workCount,partCount,missingParts,warnings};
+}
+async function smeAssistantCopyText(value){
+ const text=String(value||'');if(!text)return;
+ try{
+  if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);
+  else{const field=document.createElement('textarea');field.value=text;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();const ok=document.execCommand('copy');field.remove();if(!ok)throw new Error('El dispositivo no permitió copiar la lista.')}
+  smeAssistantAppend('Lista copiada. Ya podés pegarla en un mensaje, pedido o documento.');
+ }catch(error){smeAssistantAppend('No pude copiar automáticamente la lista. Podés mantener presionado el texto del listado para seleccionarlo.')}
+}
+function smeAssistantCurrentContext(){
+ const labels={inicio:'Inicio',registros:'Registros',clientes:'Clientes',vehiculos:'Vehículos',trabajos:'Órdenes de trabajo',taller:'Taller',pedidosRepuestos:'Pedidos de repuestos',recepciones:'Recepción',diagnosticos:'Diagnósticos',tareas:'Tareas',gestion:'Gestión',presupuestos:'Presupuestos',agenda:'Agenda',caja:'Caja'};
+ const workId=smeRelatedFilter&&smeRelatedFilter.workId,work=workId?(db.trabajos||[]).find(x=>String(x.id)===String(workId)):null;
+ return {page:labels[page]||'la sección actual',work};
+}
+
 function smeAssistantNavigate(key,action='view'){
  if(!smeAssistantCan(key,action)){smeAssistantAppend('Tu usuario no tiene permiso para abrir o modificar esa sección. Puedo orientarte sobre lo que sí está habilitado.');return}
  if(key==='recepciones'&&action==='create'&&!(smeAssistantCan('recepciones','edit')&&smeAssistantCan('trabajos','edit')&&smeAssistantCan('presupuestos','edit'))){smeAssistantAppend('Para iniciar una Nueva gestión completa hacen falta permisos de edición en Recepción, Órdenes y Presupuestos. Podés abrir Recepción si tenés acceso.');}
@@ -2929,7 +3026,7 @@ function smeAssistantOpen(){
  if(!smeAuthenticated||!smeCurrentUser)return;
  const panel=document.getElementById('smeAssistantPanel'),launcher=document.getElementById('smeAssistantLauncher');
  panel.hidden=!panel.hidden;launcher.setAttribute('aria-expanded',String(!panel.hidden));
- if(!panel.hidden){if(!smeAssistantMessages.length){const state=smeAssistantStatus();smeAssistantAppend('Hola, '+String(smeCurrentUser.name||smeCurrentUser.username||'').split(' ')[0]+'. Soy el asistente operativo de SME. Puedo ayudarte a encontrar módulos, iniciar tareas y ordenar pendientes.\n\n'+(state.lines.length?'Estado visible para tu usuario: '+state.lines.join(' · ')+'.':'Todavía no hay datos operativos visibles para tu usuario.')+'\n\nNo modifico registros por mi cuenta: te llevo al lugar correcto y vos confirmás los datos.');smeAssistantSuggestions()}document.getElementById('smeAssistantInput')?.focus()}
+ if(!panel.hidden){if(!smeAssistantMessages.length){const state=smeAssistantStatus(),context=smeAssistantCurrentContext();smeAssistantAppend('Hola, '+String(smeCurrentUser.name||smeCurrentUser.username||'').split(' ')[0]+'. Soy el asistente operativo de SME. Puedo ayudarte a encontrar módulos, iniciar tareas y ordenar pendientes.\n\nEstás en: '+context.page+'. '+(state.lines.length?'Estado visible para tu usuario: '+state.lines.join(' · ')+'.':'Todavía no hay datos operativos visibles para tu usuario.')+'\n\nNo modifico registros por mi cuenta: te llevo al lugar correcto y vos confirmás los datos.');smeAssistantSuggestions()}document.getElementById('smeAssistantInput')?.focus()}
 }
 function smeAssistantReply(raw){
  const query=smeAssistantNormalize(raw);if(!query)return;
@@ -2951,6 +3048,15 @@ function smeAssistantReply(raw){
   if(smeAssistantCan('tareas'))suggestions.push({key:'tareas',label:'Revisar tareas'});
   if(smeAssistantCan('pedidosRepuestos'))suggestions.push({key:'pedidosRepuestos',label:'Ver repuestos'});
   smeAssistantAppend(reply,'assistant',suggestions);return;
+ }
+
+ if(has('lista de repuestos','listar repuestos','organizar repuestos','pedido ordenado','lista de trabajos','organizar los trabajos','plan de trabajo','planificar taller','organizar taller','lista ordenada')){
+  const partsOnly=has('lista de repuestos','listar repuestos','organizar repuestos','pedido ordenado'),workOnly=has('lista de trabajos','organizar los trabajos','plan de trabajo'),kind=partsOnly?'parts':workOnly?'work':'both';
+  if((kind==='work'||kind==='both')&&!smeAssistantCan('trabajos')){smeAssistantAppend('Tu usuario no tiene permiso para consultar las órdenes de trabajo. No puedo generar una lista basada en información que no tenés habilitada.');return}
+  const plan=smeAssistantBuildLists(kind),context=smeAssistantCurrentContext();
+  smeAssistantAppend((kind==='parts'?'Preparé una lista de repuestos agrupada por vehículo y prioridad.':kind==='work'?'Preparé el plan de trabajos activos por vehículo y orden.':'Preparé el plan del taller con trabajos y repuestos vinculados.')+'\n\n'+plan.text,'assistant',[{label:'Copiar lista',copyText:plan.text},...(kind!=='work'&&smeAssistantCan('pedidosRepuestos')?[{label:'Abrir pedidos de repuestos',key:'pedidosRepuestos'}]:[]),...(kind!=='parts'&&smeAssistantCan('trabajos')?[{label:'Abrir órdenes',key:'trabajos'}]:[])]);
+  if(context.work)smeAssistantAppend('Contexto relacionado detectado: OT '+(context.work.numero||context.work.id)+'. Para una lista exclusiva de esa orden, revisá que los pedidos estén vinculados a esa OT.');
+  return;
  }
  if(has('nueva gestion','nuevo trabajo completo','iniciar una gestion')){
   if(smeAssistantCan('recepciones','edit')&&smeAssistantCan('trabajos','edit')&&smeAssistantCan('presupuestos','edit')){smeAssistantAppend('Te llevo a Recepción para iniciar la Nueva gestión. Desde ahí continuás con la orden y el presupuesto, sin volver a cargar los datos vinculados.');smeAssistantNavigate('recepciones','create')}
@@ -2976,7 +3082,7 @@ function smeAssistantInit(){
  document.getElementById('smeAssistantLauncher')?.addEventListener('click',smeAssistantOpen);
  document.getElementById('smeAssistantClose')?.addEventListener('click',()=>{document.getElementById('smeAssistantPanel').hidden=true;document.getElementById('smeAssistantLauncher').setAttribute('aria-expanded','false')});
  document.getElementById('smeAssistantForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('smeAssistantInput'),value=input.value;input.value='';smeAssistantReply(value)});
- document.getElementById('smeAssistantSuggestions')?.addEventListener('click',e=>{const b=e.target.closest('[data-assistant-go]');if(b)smeAssistantNavigate(b.dataset.assistantGo,b.dataset.assistantGo==='recepciones'?'create':'view')});
+ document.getElementById('smeAssistantSuggestions')?.addEventListener('click',e=>{const copy=e.target.closest('[data-assistant-copy]');if(copy){smeAssistantCopyText(copy.dataset.assistantCopy);return}const b=e.target.closest('[data-assistant-go]');if(b)smeAssistantNavigate(b.dataset.assistantGo,b.dataset.assistantGo==='recepciones'?'create':'view')});
 }
 
 function smeShowContextHelp(){const map={inicio:['Inicio','Acá encontrás un resumen del taller y los accesos habilitados para tu puesto. Los avisos y pendientes importantes aparecen cuando corresponden.'],clientes:['Clientes','Buscá una persona o empresa y revisá sus datos antes de guardar cambios. Desde un registro podés abrir los vehículos y trabajos relacionados, siempre que tu cuenta tenga permiso.'],vehiculos:['Vehículos','Cada vehículo se vincula con su propietario y puede tener órdenes, presupuestos y antecedentes relacionados. Revisá la patente y los datos identificatorios para evitar duplicados.'],pedidosRepuestos:['Pedidos de repuestos','Armá un pedido rápido, anotá un repuesto por renglón y compartí la lista con el dueño. Los pedidos quedan guardados para consultarlos después.'],trabajos:['Órdenes de trabajo','La orden reúne el vehículo, el trabajo solicitado, el diagnóstico, el responsable y el estado. Actualizá solo los datos que correspondan a tu tarea y a tus permisos.'],presupuestos:['Presupuestos','Registrá los conceptos y sus importes con cuidado y revisá el total antes de compartirlo. Crear o modificar presupuestos requiere el permiso correspondiente.'],caja:['Caja y movimientos','Usá esta sección únicamente si tu puesto tiene permiso. Diferenciá ingresos y egresos, verificá fecha e importe y no registres un movimiento si no podés respaldarlo.'],cuentas:['Cuentas corrientes','Consultá saldos y movimientos de cuenta según los permisos de tu usuario. Verificá cliente, concepto e importe antes de registrar ajustes.'],agenda:['Agenda','Revisá las fechas y horarios antes de crear o modificar una cita. Confirmá a qué cliente o vehículo corresponde y avisá si necesitás reprogramar.'],recepciones:['Recepciones','Al recibir un vehículo, registrá los datos observados y el motivo de ingreso con claridad. Confirmá el vehículo y el cliente para evitar asociar la recepción al registro equivocado.'],diagnosticos:['Diagnósticos','Dejá asentados síntomas, comprobaciones, mediciones y conclusiones de forma clara. Separá lo observado de lo que todavía falta verificar.'],terceros:['Terceros y trabajos externos','Usá esta sección para documentar trabajos derivados o realizados por proveedores autorizados. Registrá responsable, concepto e importes solo cuando tengas la información confirmada.'],tareas:['Tareas del equipo','Consultá las tareas disponibles para tu puesto, su prioridad y sus plazos. Actualizá el avance si tenés permiso; si algo impide continuar, comunicalo mediante el canal habilitado.'],avisos:['Avisos internos','Comunicá faltantes, roturas, riesgos o asuntos que necesitan conocimiento del equipo. Elegí la categoría y prioridad con cuidado, y asigná responsables solo si corresponde.'],asistencias:['Control horario','Registrá tu jornada según el procedimiento del taller. Si una marca es incorrecta o falta una, informalo al responsable; no registres una asistencia por otra persona.'],gastos:['Autorizaciones de gastos','Antes de solicitar o autorizar un gasto, indicá el motivo y el importe estimado. Una solicitud no significa que el gasto ya esté aprobado; verificá el estado antes de avanzar.'],usuarios:['Usuarios y permisos','Cada persona debe usar su propia cuenta. Solo el administrador principal debe crear usuarios y ajustar permisos. Otorgá únicamente los accesos necesarios para las tareas del puesto.'],registros:['Registros','Clientes, vehículos y órdenes de trabajo están juntos para que puedas ir de la persona al vehículo y al trabajo relacionado sin llenar una sola pantalla de tarjetas.'],
