@@ -75,6 +75,15 @@ class BusinessActivitySummaryTests(unittest.TestCase):
 
 
 
+    def test_backup_import_commits_records_and_audit_events_atomically(self):
+        STORE = (ROOT / "src" / "storage" / "sqlite-store.js").read_text(encoding="utf-8")
+        self.assertIn("async saveWithActivityEvents(snapshot, events = [])", STORE)
+        self.assertIn("persistSnapshot(captured, { activityEvents: safeEvents })", STORE)
+        self.assertIn("auditImported = await insertActivityEvents(options.activityEvents)", STORE)
+        self.assertIn("await connection.commitTransaction();\\n      lastSnapshot = clone(snapshot);\\n      return { imported: auditImported", STORE)
+        self.assertIn("storage?.saveWithActivityEvents==='function'", SOURCE)
+        self.assertIn("no se pudieron guardar juntos los registros y la auditoría", SOURCE)
+
     def test_dashboard_activity_widget_shows_two_recent_important_events(self):
         self.assertIn(".sort((a,b)=>String(b.time||'').localeCompare(String(a.time||'')))", SOURCE)
         self.assertIn("recent=items.slice(0,2)", SOURCE)
