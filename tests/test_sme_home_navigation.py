@@ -85,7 +85,7 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("function smeAssistantReply(raw)", self.html)
         self.assertIn("function smeAssistantNavigate(key,action='view')", self.html)
         self.assertIn("smeAssistantCan(module.key,'edit')", self.html)
-        self.assertIn("No modifico registros por mi cuenta", self.html)
+        self.assertIn("no hago cambios delicados a escondidas", self.html)
         self.assertIn("No soy IA ni invento datos", self.html)
         self.assertIn("smeAssistantInit();", self.html)
         self.assertIn("smeShowContextHelp()", self.html)
