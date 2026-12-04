@@ -138,6 +138,7 @@ public final class SmeBackupWorker extends Worker {
     }
 
     private void publishIfMissing(File snapshot, String name) throws Exception {
+        final String expectedHash = sha256File(snapshot);
         if (Build.VERSION.SDK_INT >= 29) {
             ContentResolver resolver = getApplicationContext().getContentResolver();
             Uri collection = MediaStore.Files.getContentUri("external");
@@ -154,14 +155,23 @@ public final class SmeBackupWorker extends Worker {
             Uri destination = resolver.insert(collection, values);
             if (destination == null) throw new IllegalStateException("Android no permitió crear el archivo de respaldo en Documentos.");
             boolean completed = false;
-            try (InputStream input = new FileInputStream(snapshot);
-                 OutputStream output = resolver.openOutputStream(destination, "w")) {
-                if (output == null) throw new IllegalStateException("No se pudo abrir el archivo de destino.");
-                copy(input, output);
-                output.flush();
+            try {
+                try (InputStream input = new FileInputStream(snapshot);
+                     OutputStream output = resolver.openOutputStream(destination, "w")) {
+                    if (output == null) throw new IllegalStateException("No se pudo abrir el archivo de destino.");
+                    copy(input, output);
+                    output.flush();
+                }
+                try (InputStream verification = resolver.openInputStream(destination)) {
+                    if (verification == null || !expectedHash.equals(sha256Stream(verification))) {
+                        throw new IllegalStateException("La copia publicada no coincide con el respaldo SQLite verificado.");
+                    }
+                }
                 ContentValues ready = new ContentValues();
                 ready.put(MediaStore.MediaColumns.IS_PENDING, 0);
-                resolver.update(destination, ready, null, null);
+                if (resolver.update(destination, ready, null, null) != 1) {
+                    throw new IllegalStateException("No se pudo publicar el respaldo completo.");
+                }
                 completed = true;
             } finally {
                 if (!completed) resolver.delete(destination, null, null);
@@ -173,10 +183,43 @@ public final class SmeBackupWorker extends Worker {
             if (!directory.exists() && !directory.mkdirs()) throw new IllegalStateException("No se pudo crear la carpeta de respaldos.");
             File destination = new File(directory, name);
             if (destination.exists()) return;
-            try (InputStream input = new FileInputStream(snapshot); OutputStream output = new FileOutputStream(destination)) {
-                copy(input, output);
+            File staging = new File(directory, name + ".tmp-" + UUID.randomUUID());
+            try {
+                try (FileInputStream input = new FileInputStream(snapshot);
+                     FileOutputStream output = new FileOutputStream(staging)) {
+                    copy(input, output);
+                    output.flush();
+                    output.getFD().sync();
+                }
+                if (staging.length() != snapshot.length() || !expectedHash.equals(sha256File(staging))) {
+                    throw new IllegalStateException("La copia temporal no coincide con el respaldo SQLite verificado.");
+                }
+                if (destination.exists() || !staging.renameTo(destination)) {
+                    throw new IllegalStateException("No se pudo publicar atómicamente el respaldo SQLite.");
+                }
+            } finally {
+                if (staging.exists() && !staging.delete()) {
+                    android.util.Log.w("SMEBackup", "No se pudo eliminar la copia temporal: " + staging.getAbsolutePath());
+                }
             }
         }
+    }
+
+    private static String sha256File(File file) throws Exception {
+        try (InputStream input = new FileInputStream(file)) {
+            return sha256Stream(input);
+        }
+    }
+
+    private static String sha256Stream(InputStream input) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        byte[] buffer = new byte[64 * 1024];
+        int count;
+        while ((count = input.read(buffer)) != -1) digest.update(buffer, 0, count);
+        byte[] bytes = digest.digest();
+        StringBuilder out = new StringBuilder(bytes.length * 2);
+        for (byte value : bytes) out.append(String.format(Locale.ROOT, "%02x", value & 0xff));
+        return out.toString();
     }
 
     private static void copy(InputStream input, OutputStream output) throws Exception {
