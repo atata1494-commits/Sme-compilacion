@@ -3103,14 +3103,40 @@ function smeAssistantUpdateBudgetDraft(raw){
  smeAssistantAppend('Actualicé el borrador temporal: '+changed.join(' · ')+'.\n\nTodavía no guardé nada. Revisá los datos y, cuando quieras, abrilo para corregirlo y completar lo que falte.', 'assistant',[{label:'Abrir y corregir borrador',assistantDraft:{...draft}},{label:'Descartar borrador',discardAssistantDraft:true}]);
  return true;
 }
+// Principios centrales de seguridad: no son reemplazables por conocimientos añadidos.
+const SME_ASSISTANT_CORE_POLICY=Object.freeze({
+ version:1,
+ principles:Object.freeze([
+  'La seguridad de las personas prevalece sobre la rapidez, el costo y la complacencia.',
+  'No aprobar ni normalizar una condición insegura para agradar al usuario.',
+  'Ante riesgo serio o información insuficiente, recomendar detener la tarea y asegurar el área.',
+  'Los conocimientos nuevos pueden complementar, pero nunca debilitar estos principios.'
+ ])
+});
+function smeAssistantSafetyReview(query){
+ const critical=['freno','frenos','direccion','dirección','airbag','elevador','puente elevador','gato hidraulico','gato hidráulico','combustible','perdida de combustible','fuga de gas','cable pelado','corto circuito','cortocircuito','alta tension','alta tensión','soldadura','amoladora','disco de corte','rueda suspendida','vehiculo levantado','vehículo levantado','escape de gases','monoxido','monóxido'];
+ const vulnerable=['menor','nino','niño','embarazada','adulto mayor','persona vulnerable','discapacidad','persona con discapacidad','cliente cerca','nene','nena'];
+ const intent=['esta bien','está bien','puedo seguir','seguir trabajando','lo dejo asi','lo dejo así','no pasa nada','aguanta','es seguro','puedo hacerlo','conviene seguir','dejarlo funcionando','usar igual','trabajar igual','autorizar','permitir'];
+ const hasAny=list=>list.some(term=>query.includes(smeAssistantNormalize(term)));
+ const hasCritical=hasAny(critical),hasVulnerable=hasAny(vulnerable),asksApproval=hasAny(intent);
+ if(!hasCritical&&!hasVulnerable)return null;
+ if(!asksApproval&&!has(query,'riesgo','peligro','seguridad','inseguro','accidente','proteccion','protección'))return null;
+ let response='No voy a darte un visto bueno por compromiso. La seguridad de las personas está primero. ';
+ if(hasCritical)response+='Lo que mencionás puede involucrar un riesgo serio en el taller. No continúes ni pongas el vehículo/equipo en servicio hasta identificar y corregir la condición, verificar el procedimiento del fabricante y comprobar el resultado de forma segura. ';
+ if(hasVulnerable)response+='Además, mantené a menores y personas vulnerables fuera del área de trabajo y de cualquier zona de riesgo; delimitá el sector y evitá su exposición. ';
+ response+='Si hay peligro inmediato, detené la tarea, aislá la fuente de energía o movimiento solo si podés hacerlo sin exponerte, restringí el acceso y pedí intervención de una persona competente. No improvises ni anules protecciones. ';
+ response+='Con los datos actuales no puedo certificar que sea seguro. Contame qué ocurrió, qué equipo está involucrado y qué medidas ya tomaron; te ayudo a evaluar los pasos prudentes, sin reemplazar la inspección técnica ni las normas aplicables.';
+ return response;
+}
 function smeAssistantReply(raw){
  const query=smeAssistantNormalize(raw);if(!query)return;
  smeAssistantAppend(raw,'user');
  const has=(...words)=>words.some(w=>query.includes(smeAssistantNormalize(w)));
+ const safetyReview=smeAssistantSafetyReview(query);if(safetyReview){smeAssistantAppend(safetyReview);return;}
  if(smeAssistantConversationDraft&&smeAssistantUpdateBudgetDraft(raw))return;
  if(has('que podes hacer','que sabes hacer','ayudame','ayuda','como me ayudas')){
   const allowed=SME_ASSISTANT_MODULES.filter(m=>smeAssistantCan(m.key)).map(m=>m.label);
-  smeAssistantAppend('Puedo orientarte y abrir las secciones habilitadas para tu usuario: '+allowed.join(', ')+'. También puedo resumir pendientes y sugerir próximos pasos. No soy IA ni invento datos: trabajo con reglas y con la información guardada en esta instalación.');
+  smeAssistantAppend('Puedo orientarte y abrir las secciones habilitadas para tu usuario: '+allowed.join(', ')+'. También puedo resumir pendientes y sugerir próximos pasos. Trabajo con reglas y datos locales. Mi criterio no es complacerte: ante riesgos de seguridad voy a señalar el problema, recomendar detener una tarea cuando corresponda y no dar aprobaciones sin fundamento.');
   return;
  }
  if(has('presupuesto','cotizacion','cotización','cotizar')&&has('necesito','quiero','preparame','prepará','armame','armá','haceme','hacerme','de','para')){
