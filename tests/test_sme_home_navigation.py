@@ -98,7 +98,7 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("TRABAJOS A REALIZAR", self.html)
         self.assertIn("URGENTES", self.html)
         self.assertIn("CONTROLES PARA REVISAR", self.html)
-        self.assertIn("No hay repuestos registrados", self.html)
+        self.assertIn("No hay repuestos pendientes registrados", self.html)
         self.assertIn("smeAssistantCopyText", self.html)
         self.assertIn("data-assistant-copy", self.html)
         self.assertIn("lista de repuestos", self.html)
