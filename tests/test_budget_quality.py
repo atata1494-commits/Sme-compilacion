@@ -111,3 +111,10 @@ class BudgetQualityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_budget_edit_tracks_timestamp_without_overwriting_original_date(self):
+        self.assertIn("fecha:editingQuote?.fecha||values.get('fecha')||dateToday()", MODULE)
+        self.assertIn("creadoEn:editingQuote?.creadoEn||editedAt", MODULE)
+        self.assertIn("editadoEn:editingQuote?editedAt", MODULE)
+        self.assertIn("editadoPor:editingQuote?String(ctx.currentUser?.id||ctx.currentUser?.username||'')", MODULE)
