@@ -109,10 +109,6 @@ class BudgetQualityTests(unittest.TestCase):
         self.assertIn("tipo:'Orientativo',fecha:editingQuote?.fecha||dateToday()", MODULE)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_budget_edit_tracks_timestamp_without_overwriting_original_date(self):
         self.assertIn("fecha:editingQuote?.fecha||values.get('fecha')||dateToday()", MODULE)
         self.assertIn("creadoEn:editingQuote?.creadoEn||editedAt", MODULE)
@@ -123,3 +119,15 @@ if __name__ == "__main__":
         self.assertIn("quote.historialEdiciones=[...(previous.historialEdiciones||[])", MODULE)
         self.assertIn("campos:changedFields", MODULE)
         self.assertIn("usuario:quote.editadoPor||''", MODULE)
+
+    def test_budget_history_displays_each_edit_and_escapes_user_data(self):
+        self.assertIn("const editHistory=Array.isArray(q.historialEdiciones)?q.historialEdiciones:[];", MODULE)
+        self.assertIn("Ver historial de cambios ('+editHistory.length+')", MODULE)
+        self.assertIn("parsedDate.toLocaleString('es-AR')", MODULE)
+        self.assertIn("fields.map(field=>esc(field)).join(', ')", MODULE)
+        self.assertIn("entry?.usuario?' · '+esc(entry.usuario)", MODULE)
+
+if __name__ == "__main__":
+    unittest.main()
+
+
