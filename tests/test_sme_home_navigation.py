@@ -117,6 +117,13 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("Indique qué ocurrió, qué equipo está involucrado y qué medidas se tomaron.", self.html)
         self.assertNotIn("Contame qué ocurrió", self.html)
 
+    def test_assistant_only_exposes_approved_operational_knowledge_with_provenance(self):
+        self.assertIn("function smeAssistantApprovedKnowledge()", self.html)
+        self.assertIn("status!=='aprobado'||!approvedBy||!approvedAt||!content", self.html)
+        self.assertIn("Los principios fundamentales y las reglas de permisos no se administran como conocimiento editable.", self.html)
+        self.assertIn("['principios fundamentales','politica central','permisos','seguridad no negociable']", self.html)
+        self.assertIn("return records.filter(record=>", self.html)
+
     def test_assistant_has_non_overridable_safety_policy_and_refuses_unsafe_reassurance(self):
         self.assertIn("const SME_ASSISTANT_CORE_POLICY=Object.freeze(", self.html)
         self.assertIn("function smeAssistantSafetyReview(query)", self.html)
