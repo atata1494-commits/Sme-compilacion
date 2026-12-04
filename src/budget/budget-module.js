@@ -295,8 +295,14 @@ export function renderBudgetModule(ctx) {
     const submit=form.querySelector('button[type="submit"]'), label=submit?.textContent;
     if(submit){submit.disabled=true;submit.textContent='Guardando…'}
     try{
-      if(editingQuote){const index=db.presupuestos.findIndex(item=>String(item.id)===String(editingQuote.id));if(index<0)throw new Error('El presupuesto que intentás editar ya no existe.');db.presupuestos[index]=quote}
-      else db.presupuestos.push(quote);
+      if(editingQuote){
+        const index=db.presupuestos.findIndex(item=>String(item.id)===String(editingQuote.id));
+        if(index<0)throw new Error('El presupuesto que intentás editar ya no existe.');
+        const previous=db.presupuestos[index];
+        const changedFields=Object.keys(quote).filter(key=>!['editadoEn','editadoPor','historialEdiciones'].includes(key)&&JSON.stringify(previous[key])!==JSON.stringify(quote[key]));
+        quote.historialEdiciones=[...(previous.historialEdiciones||[]),{fecha:quote.editadoEn||new Date().toISOString(),usuario:quote.editadoPor||'',campos:changedFields}];
+        db.presupuestos[index]=quote;
+      } else db.presupuestos.push(quote);
       const ok=await ctx.save();
       if(!ok){db.presupuestos.splice(0,db.presupuestos.length,...old);if(errorBox)errorBox.textContent='No se confirmó el guardado. Los datos del formulario siguen disponibles; revisá el mensaje de almacenamiento e intentá nuevamente.';return false}
       try{localStorage.removeItem('sme_form_draft_v1:presupuestos:'+form.id)}catch(_){}
