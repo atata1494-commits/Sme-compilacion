@@ -188,6 +188,25 @@ export async function openSMEStorage(storageKey) {
       async save(snapshot) {
         localStorage.setItem(storageKey, JSON.stringify(snapshot));
       },
+      async saveWithActivityEvents(snapshot, events = []) {
+        const auditKey = 'sme_private_activity_v1';
+        const previousSnapshot = localStorage.getItem(storageKey);
+        const previousAudit = localStorage.getItem(auditKey);
+        try {
+          const normalized = normalizeSnapshot(clone(snapshot), () => Object.fromEntries(COLLECTIONS.map(key => [key, []])));
+          localStorage.setItem(storageKey, JSON.stringify(normalized));
+          const result = await this.importLegacyActivityEvents(events);
+          return { imported: Number(result?.imported || 0), checked: events.length };
+        } catch (error) {
+          try {
+            if (previousSnapshot === null) localStorage.removeItem(storageKey);
+            else localStorage.setItem(storageKey, previousSnapshot);
+            if (previousAudit === null) localStorage.removeItem(auditKey);
+            else localStorage.setItem(auditKey, previousAudit);
+          } catch (_) {}
+          throw error;
+        }
+      },
       async importLegacyActivityEvents(events = []) {
         const key = 'sme_private_activity_v1';
         let current = [];
@@ -942,9 +961,10 @@ export async function openSMEStorage(storageKey) {
     }
   }
 
-  async function persistSnapshot(snapshot) {
+  async function persistSnapshot(snapshot, options = {}) {
     validateSnapshot(snapshot);
     const changes = new Set();
+    let auditImported = 0;
     const deviceId = await getDeviceId();
 
     await connection.beginTransaction();
@@ -992,8 +1012,12 @@ export async function openSMEStorage(storageKey) {
       if (changes.size > 0) {
         await run("INSERT OR REPLACE INTO app_metadata(key,value) VALUES ('migration_status','sqlite-active')");
       }
+      if (Array.isArray(options.activityEvents) && options.activityEvents.length) {
+        auditImported = await insertActivityEvents(options.activityEvents);
+      }
       await connection.commitTransaction();
       lastSnapshot = clone(snapshot);
+      return { imported: auditImported, checked: Array.isArray(options.activityEvents) ? options.activityEvents.length : 0 };
     } catch (error) {
       try { await connection.rollbackTransaction(); } catch (_) {}
       // Restore revision bookkeeping because SQLite rolled the transaction back.
@@ -1153,6 +1177,13 @@ export async function openSMEStorage(storageKey) {
     async save(snapshot) {
       const captured = normalizeSnapshot(clone(snapshot), () => Object.fromEntries(COLLECTIONS.map(k => [k, []])));
       const operation = saveQueue.then(() => persistSnapshot(captured));
+      saveQueue = operation.catch(() => {});
+      return operation;
+    },
+    async saveWithActivityEvents(snapshot, events = []) {
+      const captured = normalizeSnapshot(clone(snapshot), () => Object.fromEntries(COLLECTIONS.map(k => [k, []])));
+      const safeEvents = Array.isArray(events) ? events : [];
+      const operation = saveQueue.then(() => persistSnapshot(captured, { activityEvents: safeEvents }));
       saveQueue = operation.catch(() => {});
       return operation;
     },
