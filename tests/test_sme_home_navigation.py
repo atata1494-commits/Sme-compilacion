@@ -108,6 +108,15 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("cliente es", self.html)
         self.assertIn("repuestos/materiales", self.html)
 
+    def test_assistant_uses_formal_cordial_and_non_complacent_communication_policy(self):
+        self.assertIn("const SME_ASSISTANT_COMMUNICATION_POLICY=Object.freeze(", self.html)
+        self.assertIn("tone:'formal-cordial'", self.html)
+        self.assertIn("Mantener un trato respetuoso, sereno y profesional.", self.html)
+        self.assertIn("Ser amable sin adular ni aprobar automáticamente las propuestas.", self.html)
+        self.assertIn("Expresar desacuerdos con claridad y fundamentos, sin descalificar.", self.html)
+        self.assertIn("Indique qué ocurrió, qué equipo está involucrado y qué medidas se tomaron.", self.html)
+        self.assertNotIn("Contame qué ocurrió", self.html)
+
     def test_assistant_has_non_overridable_safety_policy_and_refuses_unsafe_reassurance(self):
         self.assertIn("const SME_ASSISTANT_CORE_POLICY=Object.freeze(", self.html)
         self.assertIn("function smeAssistantSafetyReview(query)", self.html)
