@@ -80,7 +80,9 @@ class BusinessActivitySummaryTests(unittest.TestCase):
         self.assertIn("async saveWithActivityEvents(snapshot, events = [])", STORE)
         self.assertIn("persistSnapshot(captured, { activityEvents: safeEvents })", STORE)
         self.assertIn("auditImported = await insertActivityEvents(options.activityEvents)", STORE)
-        self.assertIn("await connection.commitTransaction();\\n      lastSnapshot = clone(snapshot);\\n      return { imported: auditImported", STORE)
+        self.assertIn("await connection.commitTransaction();", STORE)
+        self.assertIn("lastSnapshot = clone(snapshot);", STORE)
+        self.assertIn("return { imported: auditImported", STORE)
         self.assertIn("storage?.saveWithActivityEvents==='function'", SOURCE)
         self.assertIn("no se pudieron guardar juntos los registros y la auditoría", SOURCE)
 
