@@ -3233,6 +3233,33 @@ function smeAssistantRelevantKnowledge(raw){
 }
 // Clasificación explícita previa a la resolución. No ejecuta acciones ni concede permisos.
 let smeAssistantLastDecision=null;
+// Registro central de herramientas del asistente. Las funciones se resuelven localmente
+// y vuelven a validar permisos en el momento de ejecución.
+const SME_ASSISTANT_TOOL_REGISTRY=Object.freeze({
+ get_workshop_status:{description:'Consultar el panorama del taller visible para el usuario.',permission:{module:'trabajos',action:'view'},readOnly:true,requiresConfirmation:false,run:()=>smeAssistantStatus()},
+ get_approved_knowledge:{description:'Buscar conocimiento operativo aprobado.',permission:{module:'conocimientos',action:'view'},readOnly:true,requiresConfirmation:false,run:({query})=>smeAssistantRelevantKnowledge(query)},
+ open_module:{description:'Abrir un módulo habilitado para el usuario.',permission:{module:'dynamic',action:'view'},readOnly:false,requiresConfirmation:false,run:({key,action='view'})=>smeAssistantNavigate(key,action)},
+ prepare_budget_draft:{description:'Preparar un borrador temporal de presupuesto sin guardarlo.',permission:{module:'presupuestos',action:'edit'},readOnly:false,requiresConfirmation:false,run:({raw})=>smeAssistantPrepareBudgetDraft(raw)}
+});
+function smeAssistantToolPermission(toolName,args={}){
+ const tool=SME_ASSISTANT_TOOL_REGISTRY[toolName];
+ if(!tool)return {allowed:false,reason:'unknown_tool'};
+ if(tool.permission.module==='dynamic'){
+  if(!args.key||!smeAssistantCan(args.key))return {allowed:false,reason:'module_not_permitted'};
+  if(args.action==='create'&&!smeAssistantCan(args.key,'edit'))return {allowed:false,reason:'edit_not_permitted'};
+  return {allowed:true};
+ }
+ if(!smeAssistantCan(tool.permission.module,tool.permission.action==='edit'?'edit':undefined))return {allowed:false,reason:'permission_denied'};
+ return {allowed:true};
+}
+function smeAssistantInvokeTool(toolName,args={}){
+ const tool=SME_ASSISTANT_TOOL_REGISTRY[toolName];
+ const permission=smeAssistantToolPermission(toolName,args);
+ if(!tool||!permission.allowed)return {ok:false,error:permission.reason||'unknown_tool'};
+ if(tool.requiresConfirmation)return {ok:false,requiresConfirmation:true,error:'confirmation_required'};
+ try{return {ok:true,data:tool.run(args)}}
+ catch(error){return {ok:false,error:'tool_execution_failed'}}
+}
 function smeAssistantClassifyIntent(raw){
  const query=smeAssistantNormalize(raw);
  if(!query)return {intent:'empty',confidence:1,requiresModel:false};
