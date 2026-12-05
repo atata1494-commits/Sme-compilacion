@@ -3231,7 +3231,33 @@ function smeAssistantRelevantKnowledge(raw){
   return {record,score:matched.length,matched};
  }).filter(item=>item.score>=2).sort((a,b)=>b.score-a.score).slice(0,3);
 }
+// Clasificación explícita previa a la resolución. No ejecuta acciones ni concede permisos.
+let smeAssistantLastDecision=null;
+function smeAssistantClassifyIntent(raw){
+ const query=smeAssistantNormalize(raw);
+ if(!query)return {intent:'empty',confidence:1,requiresModel:false};
+ const has=(...terms)=>terms.some(term=>query.includes(smeAssistantNormalize(term)));
+ if(smeAssistantSafetyReview(query))return {intent:'safety_review',confidence:0.98,requiresModel:false,riskLevel:'high'};
+ if(smeAssistantConversationDraft)return {intent:'budget_draft_followup',confidence:0.9,requiresModel:false};
+ if(has('que podes hacer','que sabes hacer','ayudame','ayuda','como me ayudas'))return {intent:'capabilities',confidence:0.95,requiresModel:false};
+ if(has('presupuesto','cotizacion','cotización','cotizar')&&has('necesito','quiero','preparame','prepará','armame','armá','haceme','hacerme','de','para'))return {intent:'budget_draft',confidence:0.9,requiresModel:false};
+ if(has('organizar el dia','organizar mi dia','como viene el dia','resumen del dia','que tengo hoy','que esta pendiente','pendientes del taller'))return {intent:'workshop_status',confidence:0.95,requiresModel:false};
+ if(has('lista de repuestos','listar repuestos','organizar repuestos','pedido ordenado','lista de trabajos','organizar los trabajos','plan de trabajo','planificar taller','organizar taller','lista ordenada'))return {intent:'workshop_planning',confidence:0.9,requiresModel:false};
+ if(has('nueva gestion','nuevo trabajo completo','iniciar una gestion'))return {intent:'reception_flow',confidence:0.9,requiresModel:false};
+ if(has('crear','nuevo','nueva','agregar','abrir','buscar','ver','consultar','presupuesto','cotizar','cliente','vehiculo','orden','repuesto','tarea','turno','agenda','caja','respaldo','asistencia'))return {intent:'module_action',confidence:0.72,requiresModel:false};
+ if(has('por que','como hago','como se hace','como puedo','explicame'))return {intent:'how_to',confidence:0.7,requiresModel:false};
+ const knowledge=smeAssistantRelevantKnowledge(raw);
+ if(knowledge.length)return {intent:'approved_knowledge',confidence:0.65,requiresModel:false};
+ return {intent:'open_question',confidence:0.25,requiresModel:true,fallbackReason:'no_local_rule_or_approved_knowledge'};
+}
 function smeAssistantReply(raw){
+ const decision=smeAssistantClassifyIntent(raw);
+ smeAssistantLastDecision={...decision,at:new Date().toISOString()};
+ // El motor local conserva la validación de permisos y las confirmaciones existentes.
+ // requiresModel es una señal de derivación futura, no una llamada remota.
+ return smeAssistantHandleLocalIntent(raw);
+}
+function smeAssistantHandleLocalIntent(raw){
  const query=smeAssistantNormalize(raw);if(!query)return;
  smeAssistantAppend(raw,'user');
  const has=(...words)=>words.some(w=>query.includes(smeAssistantNormalize(w)));
@@ -3293,7 +3319,7 @@ function smeAssistantReply(raw){
   smeAssistantAppend('Encontré conocimiento operativo aprobado que puede orientar esta consulta. Verificá que corresponda al vehículo y al trabajo concreto:\n\n'+learned.map((item,index)=>(index+1)+'. '+item.record.titulo+' (v'+item.record.version+')\n'+item.record.contenido+'\nFuente: '+item.record.fuente).join('\n\n'));
   return;
  }
- smeAssistantAppend('Todavía no tengo una regla definida para interpretar esa consulta. Probá con una acción concreta, por ejemplo: “crear un cliente”, “abrir presupuestos”, “organizar el día” o “ver órdenes pendientes”. Voy a ir ampliando las instrucciones y acciones sin incorporar inteligencia artificial.');
+ smeAssistantAppend('Esta consulta todavía no puede resolverse con las reglas ni los conocimientos locales disponibles. No voy a inventar una respuesta. Puedo continuar si precisás qué resultado buscás o aportar el contexto técnico necesario. Cuando exista un proveedor inteligente conectado de forma segura, esta consulta podrá derivarse para un análisis más amplio; por ahora no hay un modelo generativo conectado.');
 }
 function smeAssistantRefreshIndicator(){
  const launcher=document.getElementById('smeAssistantLauncher'),badge=document.getElementById('smeAssistantBadge');
