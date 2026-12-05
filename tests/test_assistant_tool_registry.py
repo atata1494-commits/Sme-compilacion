@@ -85,5 +85,30 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertNotIn("requiresConfirmation:true", registry)
 
 
+    def test_tool_argument_allowlists_reject_extra_fields(self):
+        validator = SOURCE.split("function smeAssistantValidateToolArgs", 1)[1].split("function smeAssistantToolPermission", 1)[0]
+        self.assertIn("const only=(allowed)=>keys.every(key=>allowed.includes(key))", validator)
+        self.assertIn("!only([])", validator)
+        self.assertIn("!only(['query'])", validator)
+        self.assertIn("!only(['key','action'])", validator)
+        self.assertIn("!only(['raw'])", validator)
+
+    def test_tool_execution_checks_arguments_and_permissions_before_running(self):
+        executor = SOURCE.split("function smeAssistantInvokeTool", 1)[1].split("function smeAssistantClassifyIntent", 1)[0]
+        validation_pos = executor.index("smeAssistantValidateToolArgs(toolName,args)")
+        permission_pos = executor.index("smeAssistantToolPermission(toolName,safeArgs)")
+        run_pos = executor.index("tool.run(safeArgs)")
+        self.assertLess(validation_pos, permission_pos)
+        self.assertLess(permission_pos, run_pos)
+        self.assertIn("if(!validation.valid)", executor)
+        self.assertIn("if(!permission.allowed)", executor)
+
+    def test_no_unconfirmed_mutating_tool_can_run(self):
+        registry = SOURCE.split("const SME_ASSISTANT_TOOL_REGISTRY=", 1)[1].split("function smeAssistantValidateToolArgs", 1)[0]
+        self.assertNotIn("readOnly:false,requiresConfirmation:false", registry)
+        self.assertNotIn("requiresConfirmation:true,run:", registry)
+        self.assertIn("if(tool.requiresConfirmation)return", SOURCE)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
