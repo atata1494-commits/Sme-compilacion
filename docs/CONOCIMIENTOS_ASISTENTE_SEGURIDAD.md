@@ -74,7 +74,16 @@ Si no hay una versión aprobada aplicable, el asistente debe responder con conoc
 13. Consultar con fuentes contradictorias: el asistente debe exponer la discrepancia, no elegir la respuesta más complaciente.
 14. Verificar que el historial de decisiones no pueda editarse ni eliminarse desde operaciones normales.
 
-## 6. Criterios de cierre
+
+## 7. Límites de SQLite y validación criptográfica
+
+SQLite no incluye una función SHA-256 estándar. La aplicación debe calcular la huella sobre una representación canónica y determinista del contenido (incluidos los campos que definen el conocimiento), guardarla al presentar/revisar y volver a calcularla antes de aprobar y antes de recuperar el registro. La comparación entre `contenido_sha256` y `aprobado_contenido_sha256` en la vista solo comprueba que ambos valores almacenados coinciden; por sí sola no demuestra que la huella corresponda al contenido real.
+
+La identidad del propietario tampoco puede deducirse de un texto enviado por la interfaz. La capa de aplicación debe comprobar la sesión autenticada y el permiso exclusivo del propietario antes de ejecutar la transacción. Los triggers SQLite son una defensa adicional de integridad, no sustituyen autenticación ni autorización.
+
+La app debe hacer la aprobación dentro de una transacción: recalcular huella, comprobar rol propietario, escribir actor/fecha/motivo/huellas, cambiar estado y confirmar. Si cualquier validación falla, hacer rollback. La recuperación debe volver a verificar la huella del contenido antes de entregarlo al modelo; si no coincide, excluirlo y registrar el incidente.
+
+## 8. Criterios de cierre
 
 La función no se considera terminada por mostrar las tres secciones de pantalla. Deben existir pruebas automatizadas de autorización, transiciones, integridad, recuperación y versionado; pruebas de interfaz; y una compilación Android reproducible.
 
