@@ -3236,7 +3236,7 @@ let smeAssistantLastDecision=null;
 // Registro central de herramientas del asistente. Las funciones se resuelven localmente
 // y vuelven a validar permisos en el momento de ejecución.
 const SME_ASSISTANT_TOOL_REGISTRY=Object.freeze({
- get_workshop_status:{description:'Consultar el panorama del taller visible para el usuario.',permission:{module:'trabajos',action:'view'},readOnly:true,requiresConfirmation:false,run:()=>smeAssistantStatus()},
+ get_workshop_status:{description:'Consultar el panorama del taller visible para el usuario.',permission:{module:'any_operational',action:'view'},readOnly:true,requiresConfirmation:false,run:()=>smeAssistantStatus()},
  get_approved_knowledge:{description:'Buscar conocimiento operativo aprobado.',permission:{module:'conocimientos',action:'view'},readOnly:true,requiresConfirmation:false,run:({query})=>smeAssistantRelevantKnowledge(query)},
  open_module:{description:'Abrir un módulo habilitado para el usuario.',permission:{module:'dynamic',action:'view'},readOnly:false,requiresConfirmation:false,run:({key,action='view'})=>smeAssistantNavigate(key,action)},
  prepare_budget_draft:{description:'Preparar un borrador temporal de presupuesto sin guardarlo.',permission:{module:'presupuestos',action:'edit'},readOnly:false,requiresConfirmation:false,run:({raw})=>smeAssistantPrepareBudgetDraft(raw)}
@@ -3244,6 +3244,10 @@ const SME_ASSISTANT_TOOL_REGISTRY=Object.freeze({
 function smeAssistantToolPermission(toolName,args={}){
  const tool=SME_ASSISTANT_TOOL_REGISTRY[toolName];
  if(!tool)return {allowed:false,reason:'unknown_tool'};
+ if(tool.permission.module==='any_operational'){
+  const modules=['trabajos','presupuestos','tareas','pedidosRepuestos','agenda','avisos'];
+  return modules.some(key=>smeAssistantCan(key))?{allowed:true}:{allowed:false,reason:'no_operational_module_permitted'};
+ }
  if(tool.permission.module==='dynamic'){
   if(!args.key||!smeAssistantCan(args.key))return {allowed:false,reason:'module_not_permitted'};
   if(args.action==='create'&&!smeAssistantCan(args.key,'edit'))return {allowed:false,reason:'edit_not_permitted'};
@@ -3303,7 +3307,9 @@ function smeAssistantHandleLocalIntent(raw){
   return;
  }
  if(has('organizar el dia','organizar mi dia','como viene el dia','resumen del dia','que tengo hoy','que esta pendiente','pendientes del taller')){
-  const x=smeAssistantStatus(),suggestions=[];
+  const result=smeAssistantInvokeTool('get_workshop_status');
+  if(!result.ok){smeAssistantAppend('No puedo consultar el panorama del taller: tu usuario no tiene acceso a módulos operativos.');return;}
+  const x=result.data,suggestions=[];
   let reply='Este es el panorama que puedo consultar con tus permisos: '+(x.lines.join(' · ')||'no hay módulos operativos visibles')+'.';
   if(x.jobs.length){const waiting=x.jobs.filter(j=>j.estado==='Esperando repuesto').length;if(waiting)reply+='\n\nHay '+waiting+' órdenes esperando repuestos. Conviene revisar disponibilidad y pedidos antes de asignar más trabajo.'}
   if(x.budgets.length)reply+='\n\nHay presupuestos enviados que todavía esperan respuesta. Podés revisarlos en Presupuestos.';
