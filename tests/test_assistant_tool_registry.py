@@ -113,5 +113,35 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("if(tool.requiresConfirmation)return", SOURCE)
 
 
+    def test_action_proposals_are_memory_only_and_session_bound(self):
+        self.assertIn("let smeAssistantSessionToken=newRecordId()", SOURCE)
+        self.assertIn("let smeAssistantPendingActionProposals=new Map()", SOURCE)
+        self.assertIn("function smeAssistantInvalidatePendingActions", SOURCE)
+        self.assertIn("smeAssistantPendingActionProposals.clear()", SOURCE)
+        self.assertIn("sessionToken:smeAssistantSessionToken", SOURCE)
+        self.assertIn("userId:String(smeCurrentUser.id)", SOURCE)
+        self.assertIn("smeAssistantInvalidatePendingActions('login')", SOURCE)
+        self.assertIn("smeAssistantInvalidatePendingActions('logout')", SOURCE)
+        self.assertIn("smeAssistantInvalidatePendingActions('account_switch')", SOURCE)
+
+    def test_confirmation_is_single_use_expiring_and_rechecks_permissions(self):
+        confirm = SOURCE.split("function smeAssistantConfirmActionProposal", 1)[1].split("function smeAssistantToolResult", 1)[0]
+        consume = confirm.index("smeAssistantPendingActionProposals.delete(proposalId)")
+        execute = confirm.index("tool.run(safeArgs)")
+        self.assertLess(consume, execute)
+        self.assertIn("proposal.sessionToken!==smeAssistantSessionToken", confirm)
+        self.assertIn("proposal.userId!==String(smeCurrentUser.id)", confirm)
+        self.assertIn("Date.now()>proposal.expiresAt", confirm)
+        self.assertIn("smeAssistantValidateToolArgs(proposal.tool,proposal.args)", confirm)
+        self.assertIn("smeAssistantToolPermission(proposal.tool,safeArgs)", confirm)
+        self.assertIn("if(!permission.allowed)", confirm)
+
+    def test_no_current_tool_can_create_a_mutating_proposal(self):
+        registry = SOURCE.split("const SME_ASSISTANT_TOOL_REGISTRY=", 1)[1].split("function smeAssistantValidateToolArgs", 1)[0]
+        self.assertNotIn("requiresConfirmation:true", registry)
+        self.assertIn("if(!tool||tool.readOnly||!tool.requiresConfirmation", SOURCE)
+        self.assertIn("tool_not_proposable", SOURCE)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
