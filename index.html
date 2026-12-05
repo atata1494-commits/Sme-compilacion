@@ -3301,7 +3301,9 @@ function smeAssistantHandleLocalIntent(raw){
  }
  if(has('presupuesto','cotizacion','cotización','cotizar')&&has('necesito','quiero','preparame','prepará','armame','armá','haceme','hacerme','de','para')){
   if(!smeAssistantCan('presupuestos','edit')){smeAssistantAppend('Tu usuario no tiene permiso para crear presupuestos. Puedo explicarte el procedimiento, pero no preparar un borrador en este módulo.');return}
-  const draft=smeAssistantPrepareBudgetDraft(raw);
+  const prepared=smeAssistantInvokeTool('prepare_budget_draft',{raw});
+  if(!prepared.ok){smeAssistantAppend('No puedo preparar el borrador: faltan permisos de edición en Presupuestos.');return}
+  const draft=prepared.data;
   smeAssistantConversationDraft={...draft};
   smeAssistantAppend('Preparé una base de consulta orientativa para su revisión.\n\nVehículo: '+(draft.vehiculoReferencia||'Falta identificarlo')+'\nTrabajo solicitado: '+draft.trabajoOrientativo+'\nImporte: pendiente; no voy a inventar precios.\nCliente: '+(draft.clienteId?'Hay un propietario asociado al vehículo; confirmalo en el formulario.':'Pendiente de identificar')+'\n\nTodavía no guardé nada. Al abrir el borrador podrá corregir el trabajo, completar los importes y convertirlo en un presupuesto formal, si corresponde.', 'assistant',[{label:'Abrir y corregir borrador',assistantDraft:{...draft}},{label:'Descartar borrador',discardAssistantDraft:true}]);
   return;
@@ -3347,7 +3349,8 @@ function smeAssistantHandleLocalIntent(raw){
   smeAssistantAppend('Puedo darte una guía concreta si me decís qué querés hacer y en qué sección estás. Por ejemplo: “¿Cómo preparo un presupuesto?” o “¿Cómo registro la recepción de un vehículo?”. La ayuda contextual (?) sigue disponible para explicar la pantalla actual.');
   return;
  }
- const learned=smeAssistantRelevantKnowledge(raw);
+ const knowledgeResult=smeAssistantInvokeTool('get_approved_knowledge',{query:raw});
+ const learned=knowledgeResult.ok?knowledgeResult.data:[];
  if(learned.length){
   smeAssistantAppend('Encontré conocimiento operativo aprobado que puede orientar esta consulta. Verificá que corresponda al vehículo y al trabajo concreto:\n\n'+learned.map((item,index)=>(index+1)+'. '+item.record.titulo+' (v'+item.record.version+')\n'+item.record.contenido+'\nFuente: '+item.record.fuente).join('\n\n'));
   return;
