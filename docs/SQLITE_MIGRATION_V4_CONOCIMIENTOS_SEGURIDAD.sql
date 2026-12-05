@@ -89,16 +89,16 @@ BEGIN
     ) THEN RAISE(ABORT, 'La identidad y fecha de aprobacion deben coincidir con la revision') END;
 END;
 
--- Una versión aprobada es inmutable. Las correcciones se presentan como nueva
--- fila pendiente vinculada mediante version_anterior_id.
+-- Una versión con decisión final es inmutable. Las correcciones se presentan
+-- como nueva fila pendiente vinculada mediante version_anterior_id.
 CREATE TRIGGER IF NOT EXISTS trg_sme_conocimientos_aprobado_inmutable
 BEFORE UPDATE OF titulo, categoria, version, fuente, creado_por_usuario_id,
                  contenido_sha256, aprobado_contenido_sha256, payload_json,
                  version_anterior_id, created_at_utc
 ON sme_conocimientos
-WHEN OLD.estado = 'aprobado'
+WHEN OLD.estado IN ('aprobado','rechazado','archivado')
 BEGIN
-  SELECT RAISE(ABORT, 'La version aprobada es inmutable; cree una nueva propuesta');
+  SELECT RAISE(ABORT, 'La version revisada es inmutable; cree una nueva propuesta');
 END;
 
 -- Si una fila aprobada se archiva, deja de aparecer en la vista, pero no se
