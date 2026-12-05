@@ -105,10 +105,10 @@ class AssistantToolRegistryTests(unittest.TestCase):
 
     def test_registry_contains_only_known_read_or_temporary_actions(self):
         registry = SOURCE.split("const SME_ASSISTANT_TOOL_REGISTRY=", 1)[1].split("function smeAssistantValidateToolArgs", 1)[0]
-        expected = ("get_workshop_status", "get_approved_knowledge", "open_module", "prepare_budget_draft")
+        expected = ("get_workshop_status", "get_approved_knowledge", "open_module", "prepare_budget_draft", "prepare_task_draft")
         for tool in expected:
             self.assertIn(tool + ":{", registry)
-        self.assertEqual(registry.count(":{description:"), 4)
+        self.assertEqual(registry.count(":{description:"), 5)
         self.assertIn("borrador temporal de presupuesto sin guardarlo", registry)
         self.assertIn("if(tool.requiresConfirmation)return", SOURCE)
 
@@ -163,6 +163,28 @@ class AssistantToolRegistryTests(unittest.TestCase):
     def test_proposal_creation_renders_only_after_storage_in_session_memory(self):
         create = SOURCE.split("function smeAssistantCreateActionProposal", 1)[1].split("function smeAssistantConfirmActionProposal", 1)[0]
         self.assertLess(create.index("smeAssistantPendingActionProposals.set"), create.index("smeAssistantRenderActionProposal"))
+
+
+    def test_task_draft_is_temporary_validated_and_never_persisted(self):
+        registry = SOURCE.split("const SME_ASSISTANT_TOOL_REGISTRY=", 1)[1].split("function smeAssistantValidateToolArgs", 1)[0]
+        self.assertIn("prepare_task_draft:", registry)
+        self.assertIn("permission:{module:'tareas',action:'edit'}", registry)
+        self.assertIn("readOnly:true,requiresConfirmation:false", registry)
+        validator = SOURCE.split("function smeAssistantValidateToolArgs", 1)[1].split("function smeAssistantToolPermission", 1)[0]
+        self.assertIn("invalid_task_title", validator)
+        self.assertIn("invalid_task_fields", validator)
+        helper = SOURCE.split("function smeAssistantPrepareTaskDraft", 1)[1].split("function smeAssistantInvokeTool", 1)[0]
+        self.assertIn("persisted:false", helper)
+        self.assertIn("responsibleUserId:null", helper)
+        self.assertNotIn("db.tareas.push", helper)
+        self.assertNotIn("save()", helper)
+
+    def test_task_draft_intent_requires_edit_permission_and_discard_is_ephemeral(self):
+        handler = SOURCE.split("function smeAssistantHandleLocalIntent", 1)[1].split("function smeShowContextHelp", 1)[0]
+        self.assertIn("has('crear tarea','nueva tarea'", handler)
+        self.assertIn("smeAssistantCan('tareas','edit')", handler)
+        self.assertIn("discardAssistantTaskDraft", handler)
+        self.assertIn("smeAssistantTaskDraft=null", handler)
 
 
 if __name__ == "__main__":
