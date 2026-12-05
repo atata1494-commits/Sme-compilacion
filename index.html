@@ -3129,8 +3129,59 @@ function smeAssistantApprovedKnowledge(){
   // Los principios fundamentales y las reglas de permisos no se administran como conocimiento editable.
   if(['principios fundamentales','politica central','permisos','seguridad no negociable'].includes(category))return false;
   return true;
+
  }).sort((a,b)=>String(b.aprobadoAt).localeCompare(String(a.aprobadoAt)));
 }
+// La aprobación queda reservada a la identidad propietaria persistida, no al rótulo de rol.
+function smeAssistantIsPrimaryOwner(){
+ if(!smeAuthenticated||!smeCurrentUser||smeCurrentUser.isPrimary!==true)return false;
+ const owner=smeOwnerAccount();
+ return !!(owner&&owner.isPrimary===true&&String(owner.id)===String(smeCurrentUser.id));
+}
+const SME_ASSISTANT_RESERVED_KNOWLEDGE_CATEGORIES=Object.freeze([
+ 'principios fundamentales','politica central','permisos','seguridad no negociable'
+]);
+function smeAssistantKnowledgeCreate(input={}){
+ if(!smeAuthenticated||!smeCurrentUser)throw new Error('Iniciá sesión para proponer un conocimiento.');
+ const title=String(input.titulo||'').trim(),category=smeAssistantNormalize(input.categoria||'general')||'general';
+ const content=String(input.contenido||'').trim(),source=String(input.fuente||'').trim();
+ if(title.length<4)throw new Error('El título debe tener al menos 4 caracteres.');
+ if(content.length<20)throw new Error('El contenido debe tener al menos 20 caracteres.');
+ if(source.length<4)throw new Error('Indicá una fuente verificable o el origen de esta propuesta.');
+ if(SME_ASSISTANT_RESERVED_KNOWLEDGE_CATEGORIES.includes(category))throw new Error('Esta categoría pertenece a las políticas centrales y no admite conocimientos editables.');
+ const previousId=String(input.versionAnteriorId||'').trim();
+ let version=1;
+ if(previousId){
+  const previous=(db.conocimientos||[]).find(item=>String(item.id)===previousId);
+  if(!previous||smeAssistantNormalize(previous.estado)!=='aprobado')throw new Error('La versión anterior debe existir y estar aprobada.');
+  if(smeAssistantNormalize(previous.categoria)!==category)throw new Error('La nueva versión debe conservar la categoría de la versión anterior.');
+  version=(Number(previous.version)||1)+1;
+ }
+ const record={id:newRecordId(),titulo:title,categoria:category,estado:'pendiente_revision',version,fuente:source,contenido,creadoPorUsuarioId:String(smeCurrentUser.id),creadoAt:new Date().toISOString(),versionAnteriorId:previousId||null,aprobadoPorUsuarioId:null,aprobadoAt:null,revisadoPorUsuarioId:null,revisadoAt:null,motivoRevision:'',historial:[]};
+ return record;
+}
+async function smeAssistantKnowledgeSubmit(input={}){
+ const record=smeAssistantKnowledgeCreate(input),previous=db;db={...db,conocimientos:[...(db.conocimientos||[]),record]};
+ if(!(await save())){db=previous;return {saved:false,record:null};}
+ return {saved:true,record};
+}
+async function smeAssistantKnowledgeReview(id,decision,reason){
+ if(!smeAssistantIsPrimaryOwner())throw new Error('Solo la cuenta propietaria principal puede revisar conocimientos.');
+ if(!['aprobar','rechazar','archivar'].includes(decision))throw new Error('La decisión de revisión no es válida.');
+ const explanation=String(reason||'').trim();
+ if(explanation.length<8)throw new Error('Dejá un motivo de revisión de al menos 8 caracteres.');
+ const records=Array.isArray(db.conocimientos)?db.conocimientos:[],index=records.findIndex(item=>String(item.id)===String(id));
+ if(index<0)throw new Error('La propuesta ya no existe.');
+ const current=records[index];
+ if(smeAssistantNormalize(current.estado)!=='pendiente revision')throw new Error('Solo se pueden revisar propuestas pendientes. Las decisiones anteriores se conservan.');
+ const now=new Date().toISOString(),actor=String(smeCurrentUser.id);
+ const next={...current,estado:decision==='aprobar'?'aprobado':decision==='rechazar'?'rechazado':'archivado',revisadoPorUsuarioId:actor,revisadoAt:now,motivoRevision:explanation,historial:[...(Array.isArray(current.historial)?current.historial:[]),{accion:decision,usuarioId:actor,fecha:now,motivo:explanation}]};
+ if(decision==='aprobar'){next.aprobadoPorUsuarioId=actor;next.aprobadoAt=now;}
+ const updated=records.slice();updated[index]=next;const previous=db;db={...db,conocimientos:updated};
+ if(!(await save())){db=previous;return {saved:false,record:null};}
+ return {saved:true,record:next};
+}
+
 // Principios centrales de seguridad: no son reemplazables por conocimientos añadidos.
 const SME_ASSISTANT_CORE_POLICY=Object.freeze({
  version:1,
