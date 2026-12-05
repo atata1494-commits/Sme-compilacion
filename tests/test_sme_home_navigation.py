@@ -415,6 +415,21 @@ class SmeHomeNavigationTests(unittest.TestCase):
         for icon_key in ("carReception:", "databaseBackup:", "activeOrders:", "vehiclesAtWork:", "budgetFollowUp:", "upcomingAppointment:"):
             self.assertIn(icon_key, self.html)
 
+
+    def test_assistant_knowledge_review_is_owner_only_versioned_and_auditable(self):
+        self.assertIn("function smeAssistantIsPrimaryOwner()", self.html)
+        self.assertIn("owner&&owner.isPrimary===true&&String(owner.id)===String(smeCurrentUser.id)", self.html)
+        self.assertIn("function smeAssistantKnowledgeCreate(input={})", self.html)
+        self.assertIn("estado:'pendiente_revision'", self.html)
+        self.assertIn("function smeAssistantKnowledgeReview(id,decision,reason)", self.html)
+        self.assertIn("if(!smeAssistantIsPrimaryOwner())throw new Error", self.html)
+        self.assertIn("Solo se pueden revisar propuestas pendientes", self.html)
+        self.assertIn("revisadoPorUsuarioId:actor", self.html)
+        self.assertIn("motivoRevision:explanation", self.html)
+        self.assertIn("version=(Number(previous.version)||1)+1", self.html)
+        self.assertIn("SME_ASSISTANT_RESERVED_KNOWLEDGE_CATEGORIES", self.html)
+        self.assertIn("if(!(await save())){db=previous;return {saved:false,record:null};}", self.html)
+
     def test_expense_approval_icon_is_not_the_cash_register_icon(self):
         self.assertIn("expenseApproval:'<path", self.html)
         self.assertIn("gastos:'expenseApproval'", self.html)
