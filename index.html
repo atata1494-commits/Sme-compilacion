@@ -3256,13 +3256,25 @@ function smeAssistantToolPermission(toolName,args={}){
  if(!smeAssistantCan(tool.permission.module,tool.permission.action==='edit'?'edit':undefined))return {allowed:false,reason:'permission_denied'};
  return {allowed:true};
 }
+function smeAssistantToolResult(toolName,tool,values={}){
+ return {
+  tool:toolName,
+  ok:!!values.ok,
+  data:values.ok?values.data:null,
+  error:values.ok?null:(values.error||'tool_execution_failed'),
+  requiresConfirmation:!!values.requiresConfirmation,
+  readOnly:!!(tool&&tool.readOnly),
+  source:'local',
+  timestamp:new Date().toISOString()
+ };
+}
 function smeAssistantInvokeTool(toolName,args={}){
  const tool=SME_ASSISTANT_TOOL_REGISTRY[toolName];
  const permission=smeAssistantToolPermission(toolName,args);
- if(!tool||!permission.allowed)return {ok:false,error:permission.reason||'unknown_tool'};
- if(tool.requiresConfirmation)return {ok:false,requiresConfirmation:true,error:'confirmation_required'};
- try{return {ok:true,data:tool.run(args)}}
- catch(error){return {ok:false,error:'tool_execution_failed'}}
+ if(!tool||!permission.allowed)return smeAssistantToolResult(toolName,tool,{ok:false,error:permission.reason||'unknown_tool'});
+ if(tool.requiresConfirmation)return smeAssistantToolResult(toolName,tool,{ok:false,error:'confirmation_required',requiresConfirmation:true});
+ try{return smeAssistantToolResult(toolName,tool,{ok:true,data:tool.run(args)})}
+ catch(error){return smeAssistantToolResult(toolName,tool,{ok:false,error:'tool_execution_failed'})}
 }
 function smeAssistantClassifyIntent(raw){
  const query=smeAssistantNormalize(raw);
