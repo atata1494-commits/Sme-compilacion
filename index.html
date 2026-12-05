@@ -3046,12 +3046,23 @@ function smeAssistantCurrentContext(){
 }
 
 function smeAssistantNavigate(key,action='view'){
- if(!smeAssistantCan(key,action)){smeAssistantAppend('Tu usuario no tiene permiso para abrir o modificar esa sección. Puedo orientarte sobre lo que sí está habilitado.');return}
- if(key==='recepciones'&&action==='create'&&!(smeAssistantCan('recepciones','edit')&&smeAssistantCan('trabajos','edit')&&smeAssistantCan('presupuestos','edit'))){smeAssistantAppend('Para iniciar una Nueva gestión completa hacen falta permisos de edición en Recepción, Órdenes y Presupuestos. Podés abrir Recepción si tenés acceso.');}
+ if(!SME_ASSISTANT_MODULES.some(module=>module.key===key)||!['view','create'].includes(action)){
+  smeAssistantAppend('No puedo abrir esa sección: el destino o la acción no están habilitados.');
+  return {ok:false,error:'invalid_navigation'};
+ }
+ if(!smeAssistantCan(key,action)){
+  smeAssistantAppend('Tu usuario no tiene permiso para abrir o modificar esa sección. Puedo orientarte sobre lo que sí está habilitado.');
+  return {ok:false,error:'permission_denied'};
+ }
+ if(key==='recepciones'&&action==='create'&&!(smeAssistantCan('recepciones','edit')&&smeAssistantCan('trabajos','edit')&&smeAssistantCan('presupuestos','edit'))){
+  smeAssistantAppend('No puedo iniciar una gestión completa: hacen falta permisos de edición en Recepción, Órdenes y Presupuestos.');
+  return {ok:false,error:'reception_permissions_incomplete'};
+ }
  if(key==='presupuestos'&&action==='create')smeRelatedFilter=null;
  if(key==='recepciones'&&action==='create')smeRelatedFilter=null;
  smeNavigateTo(key);
  document.getElementById('smeAssistantPanel').hidden=true;document.getElementById('smeAssistantLauncher').setAttribute('aria-expanded','false');
+ return {ok:true,navigatedTo:key,action};
 }
 function smeAssistantOpen(){
  if(!smeAuthenticated||!smeCurrentUser)return;
@@ -3238,7 +3249,7 @@ let smeAssistantLastDecision=null;
 const SME_ASSISTANT_TOOL_REGISTRY=Object.freeze({
  get_workshop_status:{description:'Consultar el panorama del taller visible para el usuario.',permission:{module:'any_operational',action:'view'},readOnly:true,requiresConfirmation:false,run:()=>smeAssistantStatus()},
  get_approved_knowledge:{description:'Buscar conocimiento operativo aprobado.',permission:{module:'conocimientos',action:'view'},readOnly:true,requiresConfirmation:false,run:({query})=>smeAssistantRelevantKnowledge(query)},
- open_module:{description:'Abrir un módulo habilitado para el usuario.',permission:{module:'dynamic',action:'view'},readOnly:false,requiresConfirmation:false,run:({key,action='view'})=>smeAssistantNavigate(key,action)},
+ open_module:{description:'Abrir un módulo habilitado para el usuario.',permission:{module:'dynamic',action:'view'},readOnly:true,requiresConfirmation:false,run:({key,action='view'})=>smeAssistantNavigate(key,action)},
  prepare_budget_draft:{description:'Preparar un borrador temporal de presupuesto sin guardarlo.',permission:{module:'presupuestos',action:'edit'},readOnly:false,requiresConfirmation:false,run:({raw})=>smeAssistantPrepareBudgetDraft(raw)}
 });
 function smeAssistantValidateToolArgs(toolName,args){
