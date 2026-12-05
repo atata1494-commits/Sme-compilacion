@@ -2173,6 +2173,7 @@ function smeCan(key,action='view'){
  if(!smeAuthenticated||!smeCurrentUser)return false;
  key=smeModuleKey(key);
  if(key==='inicio'||key==='mas')return true;
+ if(key==='conocimientos')return action==='view'||action==='edit';
  if(key==='registros')return ['clientes','vehiculos','trabajos'].some(module=>smeCan(module,action));
  if(key==='taller')return ['pedidosRepuestos','recepciones','diagnosticos','asistencias','terceros','tareas','avisos','gastos'].some(module=>smeCan(module,action));
  if(key==='gestion')return ['presupuestos','tiempos','caja','cuentas','agenda'].some(module=>smeCan(module,action))||smeCanSeeFaatraReference();
