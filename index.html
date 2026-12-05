@@ -3241,6 +3241,27 @@ const SME_ASSISTANT_TOOL_REGISTRY=Object.freeze({
  open_module:{description:'Abrir un módulo habilitado para el usuario.',permission:{module:'dynamic',action:'view'},readOnly:false,requiresConfirmation:false,run:({key,action='view'})=>smeAssistantNavigate(key,action)},
  prepare_budget_draft:{description:'Preparar un borrador temporal de presupuesto sin guardarlo.',permission:{module:'presupuestos',action:'edit'},readOnly:false,requiresConfirmation:false,run:({raw})=>smeAssistantPrepareBudgetDraft(raw)}
 });
+function smeAssistantValidateToolArgs(toolName,args){
+ if(!args||typeof args!=='object'||Array.isArray(args))return {valid:false,reason:'invalid_arguments'};
+ const keys=Object.keys(args);
+ const only=(allowed)=>keys.every(key=>allowed.includes(key));
+ if(toolName==='get_workshop_status')return only([])?{valid:true}:{valid:false,reason:'unexpected_arguments'};
+ if(toolName==='get_approved_knowledge'){
+  if(!only(['query'])||typeof args.query!=='string'||!args.query.trim()||args.query.length>500)return {valid:false,reason:'invalid_query'};
+  return {valid:true,args:{query:args.query.trim()}};
+ }
+ if(toolName==='open_module'){
+  if(!only(['key','action'])||typeof args.key!=='string'||!SME_ASSISTANT_MODULES.some(module=>module.key===args.key))return {valid:false,reason:'invalid_module'};
+  const action=args.action===undefined?'view':args.action;
+  if(action!=='view'&&action!=='create')return {valid:false,reason:'invalid_module_action'};
+  return {valid:true,args:{key:args.key,action}};
+ }
+ if(toolName==='prepare_budget_draft'){
+  if(!only(['raw'])||typeof args.raw!=='string'||!args.raw.trim()||args.raw.length>1200)return {valid:false,reason:'invalid_budget_request'};
+  return {valid:true,args:{raw:args.raw.trim()}};
+ }
+ return {valid:false,reason:'unknown_tool'};
+}
 function smeAssistantToolPermission(toolName,args={}){
  const tool=SME_ASSISTANT_TOOL_REGISTRY[toolName];
  if(!tool)return {allowed:false,reason:'unknown_tool'};
@@ -3249,7 +3270,7 @@ function smeAssistantToolPermission(toolName,args={}){
   return modules.some(key=>smeAssistantCan(key))?{allowed:true}:{allowed:false,reason:'no_operational_module_permitted'};
  }
  if(tool.permission.module==='dynamic'){
-  if(!args.key||!smeAssistantCan(args.key))return {allowed:false,reason:'module_not_permitted'};
+  if(!args.key||!SME_ASSISTANT_MODULES.some(module=>module.key===args.key)||!smeAssistantCan(args.key))return {allowed:false,reason:'module_not_permitted'};
   if(args.action==='create'&&!smeAssistantCan(args.key,'edit'))return {allowed:false,reason:'edit_not_permitted'};
   return {allowed:true};
  }
@@ -3270,10 +3291,14 @@ function smeAssistantToolResult(toolName,tool,values={}){
 }
 function smeAssistantInvokeTool(toolName,args={}){
  const tool=SME_ASSISTANT_TOOL_REGISTRY[toolName];
- const permission=smeAssistantToolPermission(toolName,args);
- if(!tool||!permission.allowed)return smeAssistantToolResult(toolName,tool,{ok:false,error:permission.reason||'unknown_tool'});
+ if(!tool)return smeAssistantToolResult(toolName,null,{ok:false,error:'unknown_tool'});
+ const validation=smeAssistantValidateToolArgs(toolName,args);
+ if(!validation.valid)return smeAssistantToolResult(toolName,tool,{ok:false,error:validation.reason||'invalid_arguments'});
+ const safeArgs=validation.args||{};
+ const permission=smeAssistantToolPermission(toolName,safeArgs);
+ if(!permission.allowed)return smeAssistantToolResult(toolName,tool,{ok:false,error:permission.reason||'permission_denied'});
  if(tool.requiresConfirmation)return smeAssistantToolResult(toolName,tool,{ok:false,error:'confirmation_required',requiresConfirmation:true});
- try{return smeAssistantToolResult(toolName,tool,{ok:true,data:tool.run(args)})}
+ try{return smeAssistantToolResult(toolName,tool,{ok:true,data:tool.run(safeArgs)})}
  catch(error){return smeAssistantToolResult(toolName,tool,{ok:false,error:'tool_execution_failed'})}
 }
 function smeAssistantClassifyIntent(raw){
