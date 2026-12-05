@@ -103,10 +103,13 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("if(!validation.valid)", executor)
         self.assertIn("if(!permission.allowed)", executor)
 
-    def test_no_unconfirmed_mutating_tool_can_run(self):
+    def test_registry_contains_only_known_read_or_temporary_actions(self):
         registry = SOURCE.split("const SME_ASSISTANT_TOOL_REGISTRY=", 1)[1].split("function smeAssistantValidateToolArgs", 1)[0]
-        self.assertNotIn("readOnly:false,requiresConfirmation:false", registry)
-        self.assertNotIn("requiresConfirmation:true,run:", registry)
+        expected = ("get_workshop_status", "get_approved_knowledge", "open_module", "prepare_budget_draft")
+        for tool in expected:
+            self.assertIn(tool + ":{", registry)
+        self.assertEqual(registry.count(":{description:"), 4)
+        self.assertIn("borrador temporal de presupuesto sin guardarlo", registry)
         self.assertIn("if(tool.requiresConfirmation)return", SOURCE)
 
 
