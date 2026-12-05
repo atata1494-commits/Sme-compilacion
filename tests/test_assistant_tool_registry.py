@@ -65,6 +65,19 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("args.raw.length>1200", SOURCE)
         self.assertIn("invalid_budget_request", SOURCE)
 
+    def test_navigation_rechecks_permissions_and_reports_failure(self):
+        self.assertIn("function smeAssistantNavigate(key,action='view')", SOURCE)
+        self.assertIn("if(!smeAssistantCan(key,action))", SOURCE)
+        self.assertIn("return {ok:false,error:'permission_denied'}", SOURCE)
+        self.assertIn("return {ok:true,navigatedTo:key,action}", SOURCE)
+
+    def test_reception_creation_requires_all_related_permissions(self):
+        self.assertIn("smeAssistantCan('recepciones','edit')&&smeAssistantCan('trabajos','edit')&&smeAssistantCan('presupuestos','edit')", SOURCE)
+        self.assertIn("return {ok:false,error:'reception_permissions_incomplete'}", SOURCE)
+
+    def test_module_navigation_is_read_only(self):
+        self.assertIn("open_module:{description:'Abrir un módulo habilitado para el usuario.',permission:{module:'dynamic',action:'view'},readOnly:true", SOURCE)
+
     def test_no_write_tool_is_registered(self):
         registry = SOURCE.split("const SME_ASSISTANT_TOOL_REGISTRY=", 1)[1].split("function smeAssistantToolPermission", 1)[0]
         self.assertNotIn("save_", registry)
