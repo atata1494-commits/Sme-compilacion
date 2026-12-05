@@ -3299,6 +3299,44 @@ function smeAssistantInvalidatePendingActions(reason='session_changed'){
  smeAssistantSessionToken=newRecordId();
  return {invalidated:true,reason};
 }
+function smeAssistantCancelActionProposal(proposalId){
+ if(typeof proposalId!=='string'||!smeAssistantPendingActionProposals.has(proposalId))return {ok:false,error:'proposal_not_found'};
+ smeAssistantPendingActionProposals.delete(proposalId);
+ const card=document.querySelector('[data-assistant-proposal="'+CSS.escape(proposalId)+'"]');
+ card?.remove();
+ return {ok:true,cancelled:true};
+}
+function smeAssistantRenderActionProposal(proposal){
+ if(!proposal||!proposal.id||!smeAssistantPendingActionProposals.has(proposal.id))return false;
+ const box=document.getElementById('smeAssistantMessages');
+ if(!box)return false;
+ box.querySelectorAll('[data-assistant-proposal]').forEach(node=>node.remove());
+ const card=document.createElement('section');
+ card.className='sme-assistant-message';
+ card.dataset.assistantProposal=proposal.id;
+ card.setAttribute('role','group');
+ card.setAttribute('aria-label','Propuesta de acción pendiente');
+ card.style.border='1px solid #c6a16a';
+ card.style.padding='12px';
+ card.style.marginTop='10px';
+ const heading=document.createElement('strong');
+ heading.textContent='Propuesta de acción';
+ const description=document.createElement('p');
+ description.textContent=proposal.summary;
+ description.style.whiteSpace='pre-wrap';
+ const risk=document.createElement('p');
+ risk.textContent='Nivel de riesgo: '+({low:'Bajo',medium:'Medio',high:'Alto'}[proposal.riskLevel]||'Alto');
+ const expiry=document.createElement('p');
+ expiry.textContent='Esta propuesta vence en 2 minutos. Confirmarla no reemplaza los controles de permisos.';
+ const cancel=document.createElement('button');
+ cancel.type='button';cancel.textContent='Cancelar';cancel.dataset.assistantProposalCancel=proposal.id;
+ const confirm=document.createElement('button');
+ confirm.type='button';confirm.textContent='Confirmar acción';confirm.dataset.assistantProposalConfirm=proposal.id;
+ card.append(heading,description,risk,expiry,cancel,confirm);
+ box.appendChild(card);
+ box.scrollTop=box.scrollHeight;
+ return true;
+}
 function smeAssistantCreateActionProposal(toolName,args,summary,riskLevel='medium'){
  const tool=SME_ASSISTANT_TOOL_REGISTRY[toolName];
  if(!smeAuthenticated||!smeCurrentUser)return {ok:false,error:'authentication_required'};
@@ -3311,7 +3349,9 @@ function smeAssistantCreateActionProposal(toolName,args,summary,riskLevel='mediu
  const proposalId=newRecordId(),now=Date.now();
  const proposal={id:proposalId,tool:toolName,args:validation.args||{},summary:summary.trim(),riskLevel:['low','medium','high'].includes(riskLevel)?riskLevel:'high',userId:String(smeCurrentUser.id),sessionToken:smeAssistantSessionToken,createdAt:now,expiresAt:now+120000};
  smeAssistantPendingActionProposals.set(proposalId,proposal);
- return {ok:true,proposal:{id:proposalId,tool:toolName,summary:proposal.summary,riskLevel:proposal.riskLevel,expiresAt:proposal.expiresAt}};
+ const publicProposal={id:proposalId,tool:toolName,summary:proposal.summary,riskLevel:proposal.riskLevel,expiresAt:proposal.expiresAt};
+ smeAssistantRenderActionProposal(publicProposal);
+ return {ok:true,proposal:publicProposal};
 }
 function smeAssistantConfirmActionProposal(proposalId){
  if(typeof proposalId!=='string'||!proposalId)return {ok:false,error:'invalid_proposal_id'};
@@ -3496,7 +3536,7 @@ function smeAssistantInit(){
  document.getElementById('smeAssistantLauncher')?.addEventListener('click',smeAssistantOpen);
  document.getElementById('smeAssistantClose')?.addEventListener('click',()=>{smeAssistantStopVoice();document.getElementById('smeAssistantPanel').hidden=true;document.getElementById('smeAssistantLauncher').setAttribute('aria-expanded','false')});
  document.getElementById('smeAssistantForm')?.addEventListener('submit',e=>{e.preventDefault();smeAssistantStopVoice();smeAssistantVoiceMessage('');const input=document.getElementById('smeAssistantInput'),value=input.value;input.value='';smeAssistantReply(value)});
- document.getElementById('smeAssistantSuggestions')?.addEventListener('click',e=>{const copy=e.target.closest('[data-assistant-copy]');if(copy){smeAssistantCopyText(copy.dataset.assistantCopy);return}const prompt=e.target.closest('[data-assistant-prompt]');if(prompt){const input=document.getElementById('smeAssistantInput');if(input){input.value=prompt.dataset.assistantPrompt;smeAssistantReply(input.value);input.value=''}return}const discardDraft=e.target.closest('[data-assistant-discard-draft]');if(discardDraft){smeAssistantConversationDraft=null;smePendingAssistantBudgetDraft=null;smeAssistantAppend('Borrador temporal descartado. No se guardó ningún presupuesto.');return}const draftButton=e.target.closest('[data-assistant-draft]');if(draftButton){smePendingAssistantBudgetDraft=draftButton._assistantDraft||null;smeAssistantNavigate('presupuestos','create');return}const b=e.target.closest('[data-assistant-go]');if(b)smeAssistantNavigate(b.dataset.assistantGo,b.dataset.assistantGo==='recepciones'?'create':'view')});
+ document.getElementById('smeAssistantSuggestions')?.addEventListener('click',e=>{const proposalCancel=e.target.closest('[data-assistant-proposal-cancel]');if(proposalCancel){smeAssistantCancelActionProposal(proposalCancel.dataset.assistantProposalCancel);return}const proposalConfirm=e.target.closest('[data-assistant-proposal-confirm]');if(proposalConfirm){const result=smeAssistantConfirmActionProposal(proposalConfirm.dataset.assistantProposalConfirm);if(result.ok){smeAssistantAppend('La acción fue ejecutada.')}else{smeAssistantAppend('No se ejecutó ninguna acción: '+({proposal_expired:'la propuesta venció',session_mismatch:'cambió la sesión o el usuario',proposal_not_found_or_already_used:'la propuesta ya no está disponible',tool_not_confirmable:'esta acción todavía no está habilitada',permission_denied:'faltan permisos'}[result.error]||'no se pudo validar la autorización')+'.')}proposalConfirm.closest('[data-assistant-proposal]')?.remove();return}const copy=e.target.closest('[data-assistant-copy]');if(copy){smeAssistantCopyText(copy.dataset.assistantCopy);return}const prompt=e.target.closest('[data-assistant-prompt]');if(prompt){const input=document.getElementById('smeAssistantInput');if(input){input.value=prompt.dataset.assistantPrompt;smeAssistantReply(input.value);input.value=''}return}const discardDraft=e.target.closest('[data-assistant-discard-draft]');if(discardDraft){smeAssistantConversationDraft=null;smePendingAssistantBudgetDraft=null;smeAssistantAppend('Borrador temporal descartado. No se guardó ningún presupuesto.');return}const draftButton=e.target.closest('[data-assistant-draft]');if(draftButton){smePendingAssistantBudgetDraft=draftButton._assistantDraft||null;smeAssistantNavigate('presupuestos','create');return}const b=e.target.closest('[data-assistant-go]');if(b)smeAssistantNavigate(b.dataset.assistantGo,b.dataset.assistantGo==='recepciones'?'create':'view')});
 }
 
 function smeShowContextHelp(){const map={inicio:['Inicio','Acá encontrás un resumen del taller y los accesos habilitados para tu puesto. Los avisos y pendientes importantes aparecen cuando corresponden.'],clientes:['Clientes','Buscá una persona o empresa y revisá sus datos antes de guardar cambios. Desde un registro podés abrir los vehículos y trabajos relacionados, siempre que tu cuenta tenga permiso.'],vehiculos:['Vehículos','Cada vehículo se vincula con su propietario y puede tener órdenes, presupuestos y antecedentes relacionados. Revisá la patente y los datos identificatorios para evitar duplicados.'],pedidosRepuestos:['Pedidos de repuestos','Armá un pedido rápido, anotá un repuesto por renglón y compartí la lista con el dueño. Los pedidos quedan guardados para consultarlos después.'],trabajos:['Órdenes de trabajo','La orden reúne el vehículo, el trabajo solicitado, el diagnóstico, el responsable y el estado. Actualizá solo los datos que correspondan a tu tarea y a tus permisos.'],presupuestos:['Presupuestos','Registrá los conceptos y sus importes con cuidado y revisá el total antes de compartirlo. Crear o modificar presupuestos requiere el permiso correspondiente.'],caja:['Caja y movimientos','Usá esta sección únicamente si tu puesto tiene permiso. Diferenciá ingresos y egresos, verificá fecha e importe y no registres un movimiento si no podés respaldarlo.'],cuentas:['Cuentas corrientes','Consultá saldos y movimientos de cuenta según los permisos de tu usuario. Verificá cliente, concepto e importe antes de registrar ajustes.'],agenda:['Agenda','Revisá las fechas y horarios antes de crear o modificar una cita. Confirmá a qué cliente o vehículo corresponde y avisá si necesitás reprogramar.'],recepciones:['Recepciones','Al recibir un vehículo, registrá los datos observados y el motivo de ingreso con claridad. Confirmá el vehículo y el cliente para evitar asociar la recepción al registro equivocado.'],diagnosticos:['Diagnósticos','Dejá asentados síntomas, comprobaciones, mediciones y conclusiones de forma clara. Separá lo observado de lo que todavía falta verificar.'],terceros:['Terceros y trabajos externos','Usá esta sección para documentar trabajos derivados o realizados por proveedores autorizados. Registrá responsable, concepto e importes solo cuando tengas la información confirmada.'],tareas:['Tareas del equipo','Consultá las tareas disponibles para tu puesto, su prioridad y sus plazos. Actualizá el avance si tenés permiso; si algo impide continuar, comunicalo mediante el canal habilitado.'],avisos:['Avisos internos','Comunicá faltantes, roturas, riesgos o asuntos que necesitan conocimiento del equipo. Elegí la categoría y prioridad con cuidado, y asigná responsables solo si corresponde.'],asistencias:['Control horario','Registrá tu jornada según el procedimiento del taller. Si una marca es incorrecta o falta una, informalo al responsable; no registres una asistencia por otra persona.'],gastos:['Autorizaciones de gastos','Antes de solicitar o autorizar un gasto, indicá el motivo y el importe estimado. Una solicitud no significa que el gasto ya esté aprobado; verificá el estado antes de avanzar.'],usuarios:['Usuarios y permisos','Cada persona debe usar su propia cuenta. Solo el administrador principal debe crear usuarios y ajustar permisos. Otorgá únicamente los accesos necesarios para las tareas del puesto.'],registros:['Registros','Clientes, vehículos y órdenes de trabajo están juntos para que puedas ir de la persona al vehículo y al trabajo relacionado sin llenar una sola pantalla de tarjetas.'],
