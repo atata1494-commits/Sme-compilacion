@@ -119,6 +119,8 @@ class AssistantKnowledgeSecurityTests(unittest.TestCase):
             "SELECT count(*) FROM vw_sme_conocimientos_aprobados"
         ).fetchone()[0], 0)
         with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE sme_conocimientos SET payload_json='{}' WHERE id='k-rejected'")
+        with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute(
                 """UPDATE sme_conocimientos SET estado='aprobado',
                    aprobado_por_usuario_id='owner', aprobado_at_utc='now',
