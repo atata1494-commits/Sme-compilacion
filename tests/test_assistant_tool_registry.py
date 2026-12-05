@@ -33,6 +33,18 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("permission_denied", SOURCE)
         self.assertIn("if(!tool||!permission.allowed)", SOURCE)
 
+    def test_tool_results_have_uniform_metadata_and_error_shape(self):
+        self.assertIn("function smeAssistantToolResult(toolName,tool,values={})", SOURCE)
+        for field in ("tool:toolName", "ok:!!values.ok", "data:values.ok?values.data:null",
+                      "error:values.ok?null:", "requiresConfirmation:!!values.requiresConfirmation",
+                      "readOnly:!!(tool&&tool.readOnly)", "source:'local'", "timestamp:new Date().toISOString()"):
+            self.assertIn(field, SOURCE)
+
+    def test_tool_executor_wraps_success_failure_and_confirmation(self):
+        self.assertIn("smeAssistantToolResult(toolName,tool,{ok:true,data:tool.run(args)})", SOURCE)
+        self.assertIn("smeAssistantToolResult(toolName,tool,{ok:false,error:'tool_execution_failed'})", SOURCE)
+        self.assertIn("requiresConfirmation:true", SOURCE)
+
     def test_no_write_tool_is_registered(self):
         registry = SOURCE.split("const SME_ASSISTANT_TOOL_REGISTRY=", 1)[1].split("function smeAssistantToolPermission", 1)[0]
         self.assertNotIn("save_", registry)
