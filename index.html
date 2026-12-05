@@ -2360,7 +2360,7 @@ let SME_IDLE_TIMEOUT_MS=SME_IDLE_TIMEOUT_SECONDS*1000;
   try{
    await smeRunBiometricPrompt('Desbloqueá tu cuenta de SME con la huella.');
    if(smeForcePasswordForNextLogin){smeAuthShowInlineError('Para cambiar de cuenta es obligatoria la contraseña.','password');return}
-   smeCurrentUser=user;smeSelectedLoginUsername=null;smePrimarySessionUser=null;smeAdminOverride=false;smeAuthenticated=true;
+   smeCurrentUser=user;smeSelectedLoginUsername=null;smePrimarySessionUser=null;smeAdminOverride=false;smeAuthenticated=true;smeAssistantInvalidatePendingActions('login');
    localStorage.setItem(SME_LAST_ACCOUNT_KEY,user.username);smeRequirePasswordForSwitch(false);
    if(smeAuthOverlay){smeAuthOverlay.remove();smeAuthOverlay=null}
    page=smeGetResumePage();smeResetNavigation();smeUpdateSessionBar();render();smeApplyPermissions();smeResetIdleTimer();smeShowWelcomeIfNeeded();void smeActivityEnsureLoaded().then(()=>{if(page==='inicio'||page==='actividad')render()}).catch(error=>console.error('No se pudo cargar el historial de actividad:',error));
@@ -2385,6 +2385,7 @@ function smeLockSession(message){
   localStorage.setItem(SME_LAST_ACCOUNT_KEY,lockedUser.username);
   if(!smeForcePasswordForNextLogin)smeSelectedLoginUsername=lockedUser.username;
  }
+ smeAssistantInvalidatePendingActions('logout');
  smeAuthenticated=false;
  smeCurrentUser=null;
  smePrimarySessionUser=null;
@@ -2633,6 +2634,7 @@ function smeAuthInlineError(form,message,fieldName='',clearFieldName=''){
     smeCurrentUser=admin;
    }
    smeAuthenticated=true;
+   smeAssistantInvalidatePendingActions('login');
    if(smeCurrentUser){localStorage.setItem(SME_LAST_ACCOUNT_KEY,smeCurrentUser.username);smeRequirePasswordForSwitch(false)}
    smeAuthOverlay.remove();smeAuthOverlay=null;
    page=smeGetResumePage();
@@ -2839,7 +2841,7 @@ const form=app.querySelector('#smeUserForm');
    if(!target||target.isPrimary||target.active===false||!smeCurrentUser||!smeCurrentUser.isPrimary)return;
    if(!await smeStyledConfirm('Cambiar de cuenta','Vas a cerrar tu sesión y cambiar a la cuenta de '+target.name+'. Para continuar, esta persona deberá ingresar su propia contraseña. ¿Continuar?'))return;
    smeRequirePasswordForSwitch(true);
-   smeAuthenticated=false;smeCurrentUser=null;smePrimarySessionUser=null;smeAdminOverride=false;
+   smeAssistantInvalidatePendingActions('logout');smeAuthenticated=false;smeCurrentUser=null;smePrimarySessionUser=null;smeAdminOverride=false;
    smeSelectedLoginUsername=target.username;page='inicio';smeResetNavigation();smeUpdateSessionBar();
    smeAuthScreen('login','Ingresá la contraseña de la cuenta de destino para cambiar de usuario.');
   }));
@@ -3287,6 +3289,48 @@ function smeAssistantToolPermission(toolName,args={}){
  }
  if(!smeAssistantCan(tool.permission.module,tool.permission.action==='edit'?'edit':undefined))return {allowed:false,reason:'permission_denied'};
  return {allowed:true};
+}
+// Las propuestas de acción viven únicamente en memoria y quedan ligadas a una sesión concreta.
+// Esta infraestructura no habilita escrituras: el registro actual no contiene herramientas mutantes.
+let smeAssistantSessionToken=newRecordId();
+let smeAssistantPendingActionProposals=new Map();
+function smeAssistantInvalidatePendingActions(reason='session_changed'){
+ smeAssistantPendingActionProposals.clear();
+ smeAssistantSessionToken=newRecordId();
+ return {invalidated:true,reason};
+}
+function smeAssistantCreateActionProposal(toolName,args,summary,riskLevel='medium'){
+ const tool=SME_ASSISTANT_TOOL_REGISTRY[toolName];
+ if(!smeAuthenticated||!smeCurrentUser)return {ok:false,error:'authentication_required'};
+ if(!tool||tool.readOnly||!tool.requiresConfirmation||typeof tool.run!=='function')return {ok:false,error:'tool_not_proposable'};
+ if(typeof summary!=='string'||!summary.trim()||summary.length>500)return {ok:false,error:'invalid_proposal_summary'};
+ const validation=smeAssistantValidateToolArgs(toolName,args);
+ if(!validation.valid)return {ok:false,error:validation.reason||'invalid_arguments'};
+ const permission=smeAssistantToolPermission(toolName,validation.args||{});
+ if(!permission.allowed)return {ok:false,error:permission.reason||'permission_denied'};
+ const proposalId=newRecordId(),now=Date.now();
+ const proposal={id:proposalId,tool:toolName,args:validation.args||{},summary:summary.trim(),riskLevel:['low','medium','high'].includes(riskLevel)?riskLevel:'high',userId:String(smeCurrentUser.id),sessionToken:smeAssistantSessionToken,createdAt:now,expiresAt:now+120000};
+ smeAssistantPendingActionProposals.set(proposalId,proposal);
+ return {ok:true,proposal:{id:proposalId,tool:toolName,summary:proposal.summary,riskLevel:proposal.riskLevel,expiresAt:proposal.expiresAt}};
+}
+function smeAssistantConfirmActionProposal(proposalId){
+ if(typeof proposalId!=='string'||!proposalId)return {ok:false,error:'invalid_proposal_id'};
+ const proposal=smeAssistantPendingActionProposals.get(proposalId);
+ if(!proposal)return {ok:false,error:'proposal_not_found_or_already_used'};
+ // Se consume antes de validar o ejecutar: una confirmación nunca puede reutilizarse.
+ smeAssistantPendingActionProposals.delete(proposalId);
+ if(!smeAuthenticated||!smeCurrentUser)return {ok:false,error:'authentication_required'};
+ if(proposal.sessionToken!==smeAssistantSessionToken||proposal.userId!==String(smeCurrentUser.id))return {ok:false,error:'session_mismatch'};
+ if(Date.now()>proposal.expiresAt)return {ok:false,error:'proposal_expired'};
+ const tool=SME_ASSISTANT_TOOL_REGISTRY[proposal.tool];
+ if(!tool||tool.readOnly||!tool.requiresConfirmation||typeof tool.run!=='function')return {ok:false,error:'tool_not_confirmable'};
+ const validation=smeAssistantValidateToolArgs(proposal.tool,proposal.args);
+ if(!validation.valid)return {ok:false,error:validation.reason||'invalid_arguments'};
+ const safeArgs=validation.args||{};
+ const permission=smeAssistantToolPermission(proposal.tool,safeArgs);
+ if(!permission.allowed)return {ok:false,error:permission.reason||'permission_denied'};
+ try{return {ok:true,tool:proposal.tool,data:tool.run(safeArgs),confirmedAt:Date.now()}}
+ catch(error){return {ok:false,error:'tool_execution_failed'}}
 }
 function smeAssistantToolResult(toolName,tool,values={}){
  return {
