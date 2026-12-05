@@ -88,7 +88,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
     def test_tool_argument_allowlists_reject_extra_fields(self):
         validator = SOURCE.split("function smeAssistantValidateToolArgs", 1)[1].split("function smeAssistantToolPermission", 1)[0]
         self.assertIn("const only=(allowed)=>keys.every(key=>allowed.includes(key))", validator)
-        self.assertIn("!only([])", validator)
+        self.assertIn("only([])?{valid:true}", validator)
         self.assertIn("!only(['query'])", validator)
         self.assertIn("!only(['key','action'])", validator)
         self.assertIn("!only(['raw'])", validator)
@@ -146,8 +146,8 @@ class AssistantToolRegistryTests(unittest.TestCase):
     def test_action_proposal_ui_uses_text_content_and_explicit_controls(self):
         renderer = SOURCE.split("function smeAssistantRenderActionProposal", 1)[1].split("function smeAssistantCreateActionProposal", 1)[0]
         self.assertIn("description.textContent=proposal.summary", renderer)
-        self.assertIn("data-assistant-proposal-cancel", renderer)
-        self.assertIn("data-assistant-proposal-confirm", renderer)
+        self.assertIn("dataset.assistantProposalCancel", renderer)
+        self.assertIn("dataset.assistantProposalConfirm", renderer)
         self.assertIn("role','group'", renderer)
         self.assertNotIn("innerHTML", renderer)
 
