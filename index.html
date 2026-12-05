@@ -3306,6 +3306,7 @@ let smeAssistantSessionToken=newRecordId();
 let smeAssistantPendingActionProposals=new Map();
 function smeAssistantInvalidatePendingActions(reason='session_changed'){
  smeAssistantPendingActionProposals.clear();
+ smeAssistantTaskDraft=null;
  smeAssistantSessionToken=newRecordId();
  return {invalidated:true,reason};
 }
@@ -3398,7 +3399,8 @@ let smeAssistantTaskDraft=null;
 function smeAssistantPrepareTaskDraft(args){
  const validation=smeAssistantValidateToolArgs('prepare_task_draft',args);
  if(!validation.valid)return {ok:false,error:validation.reason||'invalid_task_draft'};
- const data={...validation.args,preparedAt:Date.now(),persisted:false,responsibleUserId:null};
+ if(!smeAuthenticated||!smeCurrentUser)return {ok:false,error:'authentication_required'};
+ const data={...validation.args,preparedAt:Date.now(),expiresAt:Date.now()+10*60*1000,sessionToken:smeAssistantSessionToken,userId:String(smeCurrentUser.id),persisted:false,responsibleUserId:null};
  smeAssistantTaskDraft=data;
  return {...data};
 }
@@ -3451,7 +3453,7 @@ function smeAssistantHandleLocalIntent(raw){
  }
  if(has('crear tarea','nueva tarea','agregar tarea','preparar tarea','armar tarea','asignar tarea')){
   if(!smeAssistantCan('tareas','edit')){smeAssistantAppend('Tu usuario no tiene permiso para preparar tareas. Puedo orientarte, pero no crear ni guardar registros.');return}
-  const rawTitle=String(raw).replace(/^(por favor[, ]*)?(quiero|necesito|prepará|prepara|armá|arma|creá|crea|agregá|agrega|asigná|asigna)?\s*(una?\s+)?(nueva?\s+)?tarea\s*[:,-]?\s*/i,'').trim();
+  const rawTitle=String(raw).replace(/^(por favor[, ]*)?(quiero|necesito|prepará|prepara|armá|arma|creá|crea|crear|agregá|agrega|asigná|asigna)?\s*(una?\s+)?(nueva?\s+)?tarea\s*[:,-]?\s*/i,'').trim();
   if(rawTitle.length<3){smeAssistantAppend('Puedo preparar un borrador sin guardarlo. Decime el título concreto de la tarea y después revisamos descripción, prioridad, vencimiento y responsable.');return}
   const prepared=smeAssistantInvokeTool('prepare_task_draft',{title:rawTitle.slice(0,120)});
   if(!prepared.ok){smeAssistantAppend('No pude preparar el borrador de tarea: '+prepared.error+'.');return}
