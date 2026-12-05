@@ -441,7 +441,8 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("function smeAssistantRelevantKnowledge(raw)", self.html)
         self.assertIn("smeAssistantApprovedKnowledge().map(record", self.html)
         self.assertIn("String(record.revisadoPorUsuarioId||'')!==approvedBy", self.html)
-        self.assertIn("const learned=smeAssistantRelevantKnowledge(raw)", self.html)
+        self.assertIn("smeAssistantInvokeTool('get_approved_knowledge',{query:raw})", self.html)
+        self.assertIn("const learned=knowledgeResult.ok?knowledgeResult.data:[]", self.html)
 
     def test_expense_approval_icon_is_not_the_cash_register_icon(self):
         self.assertIn("expenseApproval:'<path", self.html)
