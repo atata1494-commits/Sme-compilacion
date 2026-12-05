@@ -430,6 +430,19 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("SME_ASSISTANT_RESERVED_KNOWLEDGE_CATEGORIES", self.html)
         self.assertIn("if(!(await save())){db=previous;return {saved:false,record:null};}", self.html)
 
+
+    def test_assistant_knowledge_screen_and_retrieval_require_audited_approval(self):
+        self.assertIn("function smeAssistantKnowledgePage()", self.html)
+        self.assertIn("id=\"smeKnowledgeForm\"", self.html)
+        self.assertIn("data-knowledge-review=\"aprobar\"", self.html)
+        self.assertIn("data-knowledge-review=\"rechazar\"", self.html)
+        self.assertIn("Propuestas pendientes", self.html)
+        self.assertIn("Conocimientos aprobados", self.html)
+        self.assertIn("function smeAssistantRelevantKnowledge(raw)", self.html)
+        self.assertIn("smeAssistantApprovedKnowledge().map(record", self.html)
+        self.assertIn("String(record.revisadoPorUsuarioId||'')!==approvedBy", self.html)
+        self.assertIn("const learned=smeAssistantRelevantKnowledge(raw)", self.html)
+
     def test_expense_approval_icon_is_not_the_cash_register_icon(self):
         self.assertIn("expenseApproval:'<path", self.html)
         self.assertIn("gastos:'expenseApproval'", self.html)
