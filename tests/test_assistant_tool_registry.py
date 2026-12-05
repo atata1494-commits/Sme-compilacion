@@ -187,5 +187,17 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("smeAssistantTaskDraft=null", handler)
 
 
+    def test_task_draft_is_bound_to_session_and_expires(self):
+        invalidation = SOURCE.split("function smeAssistantInvalidatePendingActions", 1)[1].split("function smeAssistantCancelActionProposal", 1)[0]
+        self.assertIn("smeAssistantTaskDraft=null", invalidation)
+        helper = SOURCE.split("function smeAssistantPrepareTaskDraft", 1)[1].split("function smeAssistantInvokeTool", 1)[0]
+        self.assertIn("authentication_required", helper)
+        self.assertIn("sessionToken:smeAssistantSessionToken", helper)
+        self.assertIn("userId:String(smeCurrentUser.id)", helper)
+        self.assertIn("expiresAt:Date.now()+10*60*1000", helper)
+        task_handler = SOURCE.split("function smeAssistantHandleLocalIntent", 1)[1].split("if(has('presupuesto'", 1)[0]
+        self.assertIn("crear", task_handler)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
