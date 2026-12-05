@@ -2841,7 +2841,7 @@ const form=app.querySelector('#smeUserForm');
    if(!target||target.isPrimary||target.active===false||!smeCurrentUser||!smeCurrentUser.isPrimary)return;
    if(!await smeStyledConfirm('Cambiar de cuenta','Vas a cerrar tu sesión y cambiar a la cuenta de '+target.name+'. Para continuar, esta persona deberá ingresar su propia contraseña. ¿Continuar?'))return;
    smeRequirePasswordForSwitch(true);
-   smeAssistantInvalidatePendingActions('logout');smeAuthenticated=false;smeCurrentUser=null;smePrimarySessionUser=null;smeAdminOverride=false;
+   smeAssistantInvalidatePendingActions('logout');smeAssistantInvalidatePendingActions('logout');smeAuthenticated=false;smeCurrentUser=null;smePrimarySessionUser=null;smeAdminOverride=false;
    smeSelectedLoginUsername=target.username;page='inicio';smeResetNavigation();smeUpdateSessionBar();
    smeAuthScreen('login','Ingresá la contraseña de la cuenta de destino para cambiar de usuario.');
   }));
@@ -2863,12 +2863,12 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#smeReturnAdmin')){
   const primary=smeUsers.find(u=>smePrimarySessionUser&&String(u.id)===String(smePrimarySessionUser.id)&&u.isPrimary);
   if(primary){smeCurrentUser=primary;smePrimarySessionUser=null;smeAdminOverride=false;page='usuarios';smeResetNavigation();smeUpdateSessionBar();render();return}
-  smeAuthenticated=false;smeCurrentUser=null;smePrimarySessionUser=null;smeAdminOverride=false;page='inicio';smeResetNavigation();smeUpdateSessionBar();smeAuthScreen('login','');return;
+  smeAssistantInvalidatePendingActions('logout');smeAuthenticated=false;smeCurrentUser=null;smePrimarySessionUser=null;smeAdminOverride=false;page='inicio';smeResetNavigation();smeUpdateSessionBar();smeAuthScreen('login','');return;
  }
  if(e.target.closest('#smeBiometricSettings')){smeConfigureBiometrics();return}
   if(e.target.closest('#smeLogout')){
    smeRequirePasswordForSwitch(true);smeSelectedLoginUsername=null;
-   smeAuthenticated=false;smeCurrentUser=null;smePrimarySessionUser=null;smeAdminOverride=false;page='inicio';smeUpdateSessionBar();
+   smeAssistantInvalidatePendingActions('logout');smeAuthenticated=false;smeCurrentUser=null;smePrimarySessionUser=null;smeAdminOverride=false;page='inicio';smeUpdateSessionBar();
    smeAuthScreen('login','Elegí la cuenta de destino e ingresá su contraseña.');return;
   }
   const go=e.target.closest('[data-go]');
