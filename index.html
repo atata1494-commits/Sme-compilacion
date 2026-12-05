@@ -3138,7 +3138,7 @@ function smeAssistantApprovedKnowledge(){
   const content=String(record.contenido||'').trim();
   const approvedBy=String(record.aprobadoPorUsuarioId||'').trim();
   const approvedAt=String(record.aprobadoAt||'').trim();
-  if(status!=='aprobado'||!approvedBy||!approvedAt||!content)return false;
+  if(status!=='aprobado'||!approvedBy||!approvedAt||!content||String(record.revisadoPorUsuarioId||'')!==approvedBy||String(record.revisadoAt||'')!==approvedAt||String(record.motivoRevision||'').trim().length<8)return false;
   // Los principios fundamentales y las reglas de permisos no se administran como conocimiento editable.
   if(['principios fundamentales','politica central','permisos','seguridad no negociable'].includes(category))return false;
   return true;
@@ -3220,6 +3220,16 @@ function smeAssistantSafetyReview(query){
  response+='Con los datos actuales no puedo certificar que sea seguro. Indique qué ocurrió, qué equipo está involucrado y qué medidas se tomaron. Puedo ayudarle a evaluar los pasos prudentes, sin reemplazar la inspección técnica ni las normas aplicables.';
  return response;
 }
+
+function smeAssistantRelevantKnowledge(raw){
+ const query=smeAssistantNormalize(raw),tokens=query.split(' ').filter(token=>token.length>=4);
+ if(!tokens.length)return [];
+ return smeAssistantApprovedKnowledge().map(record=>{
+  const searchable=smeAssistantNormalize([record.titulo,record.categoria,record.contenido].join(' '));
+  const matched=[...new Set(tokens.filter(token=>searchable.includes(token)))];
+  return {record,score:matched.length,matched};
+ }).filter(item=>item.score>=2).sort((a,b)=>b.score-a.score).slice(0,3);
+}
 function smeAssistantReply(raw){
  const query=smeAssistantNormalize(raw);if(!query)return;
  smeAssistantAppend(raw,'user');
@@ -3275,6 +3285,11 @@ function smeAssistantReply(raw){
  }
  if(has('por que','como hago','como se hace','como puedo','explicame')){
   smeAssistantAppend('Puedo darte una guía concreta si me decís qué querés hacer y en qué sección estás. Por ejemplo: “¿Cómo preparo un presupuesto?” o “¿Cómo registro la recepción de un vehículo?”. La ayuda contextual (?) sigue disponible para explicar la pantalla actual.');
+  return;
+ }
+ const learned=smeAssistantRelevantKnowledge(raw);
+ if(learned.length){
+  smeAssistantAppend('Encontré conocimiento operativo aprobado que puede orientar esta consulta. Verificá que corresponda al vehículo y al trabajo concreto:\n\n'+learned.map((item,index)=>(index+1)+'. '+item.record.titulo+' (v'+item.record.version+')\n'+item.record.contenido+'\nFuente: '+item.record.fuente).join('\n\n'));
   return;
  }
  smeAssistantAppend('Todavía no tengo una regla definida para interpretar esa consulta. Probá con una acción concreta, por ejemplo: “crear un cliente”, “abrir presupuestos”, “organizar el día” o “ver órdenes pendientes”. Voy a ir ampliando las instrucciones y acciones sin incorporar inteligencia artificial.');
