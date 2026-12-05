@@ -143,5 +143,27 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("tool_not_proposable", SOURCE)
 
 
+    def test_action_proposal_ui_uses_text_content_and_explicit_controls(self):
+        renderer = SOURCE.split("function smeAssistantRenderActionProposal", 1)[1].split("function smeAssistantCreateActionProposal", 1)[0]
+        self.assertIn("description.textContent=proposal.summary", renderer)
+        self.assertIn("data-assistant-proposal-cancel", renderer)
+        self.assertIn("data-assistant-proposal-confirm", renderer)
+        self.assertIn("role','group'", renderer)
+        self.assertNotIn("innerHTML", renderer)
+
+    def test_proposal_controls_are_explicitly_handled_and_cancellation_removes_proposal(self):
+        cancel = SOURCE.split("function smeAssistantCancelActionProposal", 1)[1].split("function smeAssistantRenderActionProposal", 1)[0]
+        self.assertIn("smeAssistantPendingActionProposals.delete(proposalId)", cancel)
+        self.assertIn("card?.remove()", cancel)
+        init = SOURCE.split("function smeAssistantInit()", 1)[1].split("function smeShowContextHelp", 1)[0]
+        self.assertIn("data-assistant-proposal-cancel", init)
+        self.assertIn("data-assistant-proposal-confirm", init)
+        self.assertIn("smeAssistantConfirmActionProposal", init)
+
+    def test_proposal_creation_renders_only_after_storage_in_session_memory(self):
+        create = SOURCE.split("function smeAssistantCreateActionProposal", 1)[1].split("function smeAssistantConfirmActionProposal", 1)[0]
+        self.assertLess(create.index("smeAssistantPendingActionProposals.set"), create.index("smeAssistantRenderActionProposal"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
