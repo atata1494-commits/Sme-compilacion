@@ -65,7 +65,13 @@ BEGIN
   SELECT CASE WHEN NEW.motivo_decision IS NULL OR length(trim(NEW.motivo_decision)) = 0
     THEN RAISE(ABORT, 'Falta motivo de decision') END;
   SELECT CASE WHEN NEW.contenido_sha256 IS NULL OR length(trim(NEW.contenido_sha256)) <> 64
+      OR NEW.contenido_sha256 GLOB '*[^0-9a-fA-F]*'
     THEN RAISE(ABORT, 'Huella SHA-256 invalida o ausente') END;
+  SELECT CASE WHEN NEW.estado = 'aprobado' AND (
+      NEW.titulo <> OLD.titulo OR NEW.categoria <> OLD.categoria OR
+      NEW.fuente IS NOT OLD.fuente OR NEW.payload_json <> OLD.payload_json OR
+      NEW.version <> OLD.version
+    ) THEN RAISE(ABORT, 'No se puede editar el contenido al aprobarlo; cree una nueva version pendiente') END;
   SELECT CASE WHEN NEW.estado = 'aprobado' AND (
       NEW.aprobado_por_usuario_id IS NULL OR
       NEW.aprobado_at_utc IS NULL OR
@@ -73,8 +79,14 @@ BEGIN
       NEW.aprobado_contenido_sha256 <> NEW.contenido_sha256
     )
     THEN RAISE(ABORT, 'Aprobacion sin identidad, fecha o huella coincidente') END;
+  SELECT CASE WHEN OLD.estado IN ('rechazado','archivado')
+    THEN RAISE(ABORT, 'Una decision final no se puede reactivar') END;
   SELECT CASE WHEN OLD.estado = 'aprobado' AND NEW.estado <> 'archivado'
     THEN RAISE(ABORT, 'Una version aprobada solo puede archivarse') END;
+  SELECT CASE WHEN NEW.estado = 'aprobado' AND (
+      NEW.revisado_por_usuario_id <> NEW.aprobado_por_usuario_id OR
+      NEW.revisado_at_utc <> NEW.aprobado_at_utc
+    ) THEN RAISE(ABORT, 'La identidad y fecha de aprobacion deben coincidir con la revision') END;
 END;
 
 -- Una versión aprobada es inmutable. Las correcciones se presentan como nueva
