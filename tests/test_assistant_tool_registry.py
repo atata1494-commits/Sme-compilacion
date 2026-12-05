@@ -31,7 +31,8 @@ class AssistantToolRegistryTests(unittest.TestCase):
     def test_unknown_or_unauthorized_tools_are_rejected(self):
         self.assertIn("unknown_tool", SOURCE)
         self.assertIn("permission_denied", SOURCE)
-        self.assertIn("if(!tool||!permission.allowed)", SOURCE)
+        self.assertIn("if(!permission.allowed)", SOURCE)
+        self.assertIn("unknown_tool", SOURCE)
 
     def test_tool_results_have_uniform_metadata_and_error_shape(self):
         self.assertIn("function smeAssistantToolResult(toolName,tool,values={})", SOURCE)
@@ -41,9 +42,28 @@ class AssistantToolRegistryTests(unittest.TestCase):
             self.assertIn(field, SOURCE)
 
     def test_tool_executor_wraps_success_failure_and_confirmation(self):
-        self.assertIn("smeAssistantToolResult(toolName,tool,{ok:true,data:tool.run(args)})", SOURCE)
+        self.assertIn("smeAssistantToolResult(toolName,tool,{ok:true,data:tool.run(safeArgs)})", SOURCE)
         self.assertIn("smeAssistantToolResult(toolName,tool,{ok:false,error:'tool_execution_failed'})", SOURCE)
         self.assertIn("requiresConfirmation:true", SOURCE)
+
+    def test_tool_arguments_are_validated_before_permissions_and_execution(self):
+        self.assertIn("function smeAssistantValidateToolArgs(toolName,args)", SOURCE)
+        self.assertIn("const validation=smeAssistantValidateToolArgs(toolName,args)", SOURCE)
+        self.assertIn("if(!validation.valid)", SOURCE)
+        self.assertIn("const safeArgs=validation.args||{}", SOURCE)
+        self.assertIn("tool.run(safeArgs)", SOURCE)
+
+    def test_module_navigation_rejects_unknown_modules_and_actions(self):
+        self.assertIn("SME_ASSISTANT_MODULES.some(module=>module.key===args.key)", SOURCE)
+        self.assertIn("action!=='view'&&action!=='create'", SOURCE)
+        self.assertIn("invalid_module_action", SOURCE)
+
+    def test_text_arguments_have_type_and_length_limits(self):
+        self.assertIn("typeof args.query!=='string'", SOURCE)
+        self.assertIn("args.query.length>500", SOURCE)
+        self.assertIn("typeof args.raw!=='string'", SOURCE)
+        self.assertIn("args.raw.length>1200", SOURCE)
+        self.assertIn("invalid_budget_request", SOURCE)
 
     def test_no_write_tool_is_registered(self):
         registry = SOURCE.split("const SME_ASSISTANT_TOOL_REGISTRY=", 1)[1].split("function smeAssistantToolPermission", 1)[0]
