@@ -4205,7 +4205,8 @@ document.getElementById('smeHelpButton')?.addEventListener('click',smeShowContex
    const active=document.activeElement;
    const editable=isEditable(active);
    const viewportHeight=vv?vv.height:window.innerHeight;
-   const viewportReduced=viewportHeight<baselineViewportHeight*.85||window.innerHeight<baselineViewportHeight*.85;
+   // Si existe visualViewport, usarlo como fuente principal: Android WebView puede dejar innerHeight reducido tras ocultar el teclado.
+   const viewportReduced=vv?viewportHeight<baselineViewportHeight*.85:window.innerHeight<baselineViewportHeight*.85;
    const keyboardOpen=viewportReduced||(keyboardLikely(active)&&Date.now()<keyboardFocusPendingUntil);
    document.body.classList.toggle('sme-keyboard-open',keyboardOpen);
    const assistant=document.getElementById('smeAssistantPanel');
