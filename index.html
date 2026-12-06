@@ -29,7 +29,7 @@ header{background-color:#102d31;background-image:
  repeating-linear-gradient(2deg,rgba(4,17,19,.22) 0 2px,transparent 3px 13px,rgba(133,91,48,.13) 14px 15px,transparent 16px 29px),
  linear-gradient(110deg,#0b2429 0%,#15383d 48%,#102b30 100%);
  color:var(--ink);padding:14px 16px 13px;border-bottom:3px solid #a98a58;box-shadow:0 5px 18px #0005}
-.header-inner{max-width:900px;margin:auto;display:flex;align-items:center;gap:13px}
+.header-inner{max-width:900px;margin:auto;display:flex;align-items:center;gap:13px}.header-inner{position:relative}.sme-header-actions{margin-left:auto;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px}#smeHelpButton{margin-left:0!important}#smeAssistantRestore{width:34px;height:34px;padding:5px;display:grid;place-items:center;border:1px solid #9a7a4c;border-radius:50%;background:linear-gradient(135deg,#1d4140,#102d30);color:#f1dfbd;box-shadow:0 2px 8px #0007}#smeAssistantRestore[hidden]{display:none!important}#smeAssistantRestore svg{width:23px;height:23px;fill:none;stroke:#e2bd79;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .brand-logo{width:122px;height:70px;object-fit:contain;flex:0 0 auto;filter:saturate(.68) brightness(.92) contrast(.96) drop-shadow(0 2px 2px #0009)}
 .header-copy{min-width:0;flex:1}
 .brand{font-size:11px;letter-spacing:2px;color:#d9bb85;text-transform:uppercase}
@@ -163,6 +163,7 @@ form button{margin-top:10px;width:100%}
 
 /* Asistente operativo local de SME: reglas determinísticas, sin servicios externos. */
 #smeAssistantLauncher[hidden]{display:none!important}
+#smeAssistantLauncher.is-minimized{display:none!important}
 #smeAssistantLauncher{position:fixed;right:13px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:11990;width:43px;height:43px;display:grid;place-items:center;padding:0;border:1px solid #9a7a4c;border-radius:50%;background:linear-gradient(135deg,#1d4140,#102d30);color:#f1dfbd;box-shadow:0 3px 12px #0007}
 #smeAssistantLauncher svg{width:21px;height:21px;stroke:#e2bd79;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #smeAssistantLauncher .sme-automaton-icon{width:31px;height:31px;stroke:none;fill:none}
@@ -261,7 +262,7 @@ form button{margin-top:10px;width:100%}
 </style>
 </head>
 <body>
-<header><div class="header-inner"><img class="brand-logo" src="./logo.svg" alt="Emblema de Servicios Mecánicos Enzo"><div class="header-copy"><div class="brand">Sistema de gestión</div><h1 class="title">Servicios Mecánicos Enzo</h1><div class="subtitle">El oficio de siempre, al servicio de hoy.</div></div><button type="button" id="smeHelpButton" aria-label="Ayuda de SME" title="Ayuda">?</button></div></header>
+<header><div class="header-inner"><img class="brand-logo" src="./logo.svg" alt="Emblema de Servicios Mecánicos Enzo"><div class="header-copy"><div class="brand">Sistema de gestión</div><h1 class="title">Servicios Mecánicos Enzo</h1><div class="subtitle">El oficio de siempre, al servicio de hoy.</div></div><div class="sme-header-actions"><button type="button" id="smeHelpButton" aria-label="Ayuda de SME" title="Ayuda">?</button><button type="button" id="smeAssistantRestore" hidden aria-label="Mostrar Asistente SME" title="Mostrar Asistente SME"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 20 20 12Q32 5 44 12l3 8M12 25Q12 17 21 17H43Q52 17 52 25V43Q52 49 45 50H19Q12 49 12 43Z" fill="#173638" stroke="#d3ad69" stroke-width="3"/><circle cx="23" cy="33" r="8" fill="#c18e45" stroke="#e4c27f" stroke-width="2"/><circle cx="41" cy="33" r="8" fill="#c18e45" stroke="#e4c27f" stroke-width="2"/><path d="M20 50 17 56H47L44 50M25 9h14" fill="none" stroke="#d3ad69" stroke-width="3" stroke-linecap="round"/></svg></button></div></div></header>
 <main id="app"></main>
 <nav id="nav" aria-label="Navegación principal">
 <button class="active" data-page="inicio"><span class="nav-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7"/></svg></span>Inicio</button>
@@ -272,7 +273,7 @@ form button{margin-top:10px;width:100%}
 </nav>
 <button type="button" id="smeAssistantLauncher" aria-label="Abrir Asistente SME" aria-controls="smeAssistantPanel" aria-expanded="false" title="Asistente SME"><svg class="sme-automaton-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M17 20 20 12Q32 5 44 12l3 8" fill="#183b3a" stroke="#c59a58" stroke-width="2.4" stroke-linejoin="round"/><rect x="25" y="5" width="14" height="9" rx="4" fill="#b98743" stroke="#e1bd79" stroke-width="1.5"/><circle cx="32" cy="9" r="3" fill="#ffe0a0"/><path d="M12 25Q12 17 21 17H43Q52 17 52 25V43Q52 49 45 50H19Q12 49 12 43Z" fill="#173638" stroke="#b58a4e" stroke-width="2.5"/><circle cx="23" cy="33" r="9" fill="#c18e45" stroke="#e4c27f" stroke-width="2"/><circle cx="41" cy="33" r="9" fill="#c18e45" stroke="#e4c27f" stroke-width="2"/><circle cx="23" cy="33" r="5.7" fill="#302a20"/><circle cx="41" cy="33" r="5.7" fill="#302a20"/><circle cx="24.5" cy="31" r="2" fill="#ffe4ad"/><circle cx="42.5" cy="31" r="2" fill="#ffe4ad"/><path d="M7 28h5M52 28h5M7 39h5M52 39h5" stroke="#c59a58" stroke-width="3" stroke-linecap="round"/><path d="M20 50 17 56H47L44 50" fill="#263d36" stroke="#b58a4e" stroke-width="2"/><rect x="24" y="52" width="16" height="7" rx="2" fill="#a8793d" stroke="#e0bd79" stroke-width="1.2"/><path d="M27 55h10" stroke="#3b2d1c" stroke-width="1.4"/></svg><span id="smeAssistantBadge" hidden aria-hidden="true"></span></button>
 <section id="smeAssistantPanel" hidden aria-label="Asistente operativo SME">
- <div class="sme-assistant-head"><span class="sme-assistant-mark"><svg class="sme-automaton-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M17 20 20 12Q32 5 44 12l3 8" fill="#183b3a" stroke="#c59a58" stroke-width="2.4" stroke-linejoin="round"/><rect x="25" y="5" width="14" height="9" rx="4" fill="#b98743" stroke="#e1bd79" stroke-width="1.5"/><circle cx="32" cy="9" r="3" fill="#ffe0a0"/><path d="M12 25Q12 17 21 17H43Q52 17 52 25V43Q52 49 45 50H19Q12 49 12 43Z" fill="#173638" stroke="#b58a4e" stroke-width="2.5"/><circle cx="23" cy="33" r="9" fill="#c18e45" stroke="#e4c27f" stroke-width="2"/><circle cx="41" cy="33" r="9" fill="#c18e45" stroke="#e4c27f" stroke-width="2"/><circle cx="23" cy="33" r="5.7" fill="#302a20"/><circle cx="41" cy="33" r="5.7" fill="#302a20"/><circle cx="24.5" cy="31" r="2" fill="#ffe4ad"/><circle cx="42.5" cy="31" r="2" fill="#ffe4ad"/><path d="M7 28h5M52 28h5M7 39h5M52 39h5" stroke="#c59a58" stroke-width="3" stroke-linecap="round"/><path d="M20 50 17 56H47L44 50" fill="#263d36" stroke="#b58a4e" stroke-width="2"/><rect x="24" y="52" width="16" height="7" rx="2" fill="#a8793d" stroke="#e0bd79" stroke-width="1.2"/><path d="M27 55h10" stroke="#3b2d1c" stroke-width="1.4"/></svg></span><span class="sme-assistant-head-copy"><strong>Asistente SME</strong><small>Ayuda operativa local. No soy IA ni invento datos: trabajo con la información disponible y señalo lo que falta.</small></span><button type="button" class="sme-assistant-close" id="smeAssistantClose" aria-label="Cerrar">×</button></div>
+ <div class="sme-assistant-head"><button type="button" id="smeAssistantMinimize" class="sme-assistant-close" aria-label="Minimizar asistente" title="Minimizar">−</button><span class="sme-assistant-mark"><svg class="sme-automaton-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M17 20 20 12Q32 5 44 12l3 8" fill="#183b3a" stroke="#c59a58" stroke-width="2.4" stroke-linejoin="round"/><rect x="25" y="5" width="14" height="9" rx="4" fill="#b98743" stroke="#e1bd79" stroke-width="1.5"/><circle cx="32" cy="9" r="3" fill="#ffe0a0"/><path d="M12 25Q12 17 21 17H43Q52 17 52 25V43Q52 49 45 50H19Q12 49 12 43Z" fill="#173638" stroke="#b58a4e" stroke-width="2.5"/><circle cx="23" cy="33" r="9" fill="#c18e45" stroke="#e4c27f" stroke-width="2"/><circle cx="41" cy="33" r="9" fill="#c18e45" stroke="#e4c27f" stroke-width="2"/><circle cx="23" cy="33" r="5.7" fill="#302a20"/><circle cx="41" cy="33" r="5.7" fill="#302a20"/><circle cx="24.5" cy="31" r="2" fill="#ffe4ad"/><circle cx="42.5" cy="31" r="2" fill="#ffe4ad"/><path d="M7 28h5M52 28h5M7 39h5M52 39h5" stroke="#c59a58" stroke-width="3" stroke-linecap="round"/><path d="M20 50 17 56H47L44 50" fill="#263d36" stroke="#b58a4e" stroke-width="2"/><rect x="24" y="52" width="16" height="7" rx="2" fill="#a8793d" stroke="#e0bd79" stroke-width="1.2"/><path d="M27 55h10" stroke="#3b2d1c" stroke-width="1.4"/></svg></span><span class="sme-assistant-head-copy"><strong>Asistente SME</strong><small>Ayuda operativa local. No soy IA ni invento datos: trabajo con la información disponible y señalo lo que falta.</small></span><button type="button" class="sme-assistant-close" id="smeAssistantClose" aria-label="Cerrar">×</button></div>
  <div class="sme-assistant-messages" id="smeAssistantMessages" aria-live="polite"></div>
  <div class="sme-assistant-actions" id="smeAssistantSuggestions"></div>
  <form class="sme-assistant-compose" id="smeAssistantForm"><button type="button" id="smeAssistantMic" class="sme-assistant-mic" aria-label="Hablarle al asistente" title="Dictar consulta">🎙</button><input id="smeAssistantInput" type="text" autocomplete="off" placeholder="Escribí o hablá con el asistente…" aria-label="Escribí tu consulta"><button type="submit" aria-label="Enviar">➜</button></form><div id="smeAssistantVoiceStatus" class="sme-assistant-voice-status" role="status" aria-live="polite" hidden></div>
@@ -3681,11 +3682,24 @@ function smeAssistantHandleLocalIntent(raw){
  }
  smeAssistantAppend('Esta consulta todavía no puede resolverse con las reglas ni los conocimientos locales disponibles. No voy a inventar una respuesta. Puedo continuar si precisás qué resultado buscás o aportar el contexto técnico necesario. Cuando exista un proveedor inteligente conectado de forma segura, esta consulta podrá derivarse para un análisis más amplio; por ahora no hay un modelo generativo conectado.');
 }
+function smeAssistantIsMinimized(){
+ try{return localStorage.getItem('sme_assistant_minimized_v1')==='1'}catch(_){return false}
+}
+function smeAssistantSetMinimized(minimized){
+ const launcher=document.getElementById('smeAssistantLauncher'),restore=document.getElementById('smeAssistantRestore'),panel=document.getElementById('smeAssistantPanel');
+ if(!launcher||!restore)return;
+ try{localStorage.setItem('sme_assistant_minimized_v1',minimized?'1':'0')}catch(_){}
+ launcher.classList.toggle('is-minimized',!!minimized);
+ restore.hidden=!smeAuthenticated||!smeCurrentUser||!minimized;
+ if(minimized&&panel&&!panel.hidden){smeAssistantStopVoice();panel.hidden=true;launcher.setAttribute('aria-expanded','false')}
+}
 function smeAssistantRefreshIndicator(){
- const launcher=document.getElementById('smeAssistantLauncher'),badge=document.getElementById('smeAssistantBadge');
+ const launcher=document.getElementById('smeAssistantLauncher'),badge=document.getElementById('smeAssistantBadge'),restore=document.getElementById('smeAssistantRestore');
  if(!launcher||!badge)return;
- launcher.hidden=!smeAuthenticated||!smeCurrentUser;
- if(!smeAuthenticated||!smeCurrentUser){badge.hidden=true;const panel=document.getElementById('smeAssistantPanel');if(panel)panel.hidden=true;return}
+ const authenticated=!!(smeAuthenticated&&smeCurrentUser);
+ launcher.hidden=!authenticated||smeAssistantIsMinimized();
+ if(restore)restore.hidden=!authenticated||!smeAssistantIsMinimized();
+ if(!authenticated){badge.hidden=true;const panel=document.getElementById('smeAssistantPanel');if(panel)panel.hidden=true;return}
  const state=smeAssistantStatus(),count=state.alerts.length;
  badge.hidden=count===0;
  badge.textContent=count>9?'9+':String(count);
@@ -3725,6 +3739,8 @@ function smeAssistantStartVoice(){
  }catch(error){smeAssistantListening=false;smeAssistantVoiceMessage('No pude iniciar el micrófono. Revisá los permisos del dispositivo o usá el dictado del teclado.')}
 }
 function smeAssistantInit(){
+ document.getElementById('smeAssistantRestore')?.addEventListener('click',()=>smeAssistantSetMinimized(false));
+ document.getElementById('smeAssistantMinimize')?.addEventListener('click',()=>smeAssistantSetMinimized(true));
  document.getElementById('smeAssistantMic')?.addEventListener('click',smeAssistantStartVoice);
  const launcher=document.getElementById('smeAssistantLauncher');
  if(launcher){
