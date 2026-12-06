@@ -202,7 +202,7 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("smeAssistantCan('pedidosRepuestos')", self.html)
 
     def test_assistant_launcher_supports_reliable_long_press_drag_and_haptic_feedback(self):
-        self.assertIn("const holdDuration=350;", self.html)
+        self.assertIn("const holdDuration=450;", self.html)
         self.assertIn("try{launcher.setPointerCapture(event.pointerId)}catch(_){}", self.html)
         self.assertIn("holdTimer=setTimeout(()=>{holdTimer=null;signalDragReady()},holdDuration);", self.html)
         self.assertIn("if(!holdStarted)return;", self.html)
