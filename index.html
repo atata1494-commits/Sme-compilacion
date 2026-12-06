@@ -193,6 +193,9 @@ form button{margin-top:10px;width:100%}
 .sme-assistant-message.assistant{align-self:flex-start}
 .sme-assistant-actions{display:flex;flex-wrap:wrap;gap:7px;padding:0 13px 10px}
 .sme-assistant-actions button{border:1px solid #756345;border-radius:18px;background:#2b3832;color:#e8d7b8;padding:7px 10px;font-size:11px}
+.sme-assistant-actions .sme-assistant-more-toggle{width:36px;height:36px;flex:0 0 36px;padding:0;border-radius:50%;font-size:23px;line-height:1;color:#e8c78e;background:#183b3b;border-color:#98794c}
+.sme-assistant-more-menu{display:flex;flex-wrap:wrap;gap:7px;width:100%;padding-top:2px}
+.sme-assistant-more-menu[hidden]{display:none!important}
 .sme-assistant-compose{display:flex;gap:7px;padding:10px;border-top:1px solid #514b3e;background:#19211e}
 .sme-assistant-compose input{min-width:0;flex:1;background:#273630;border:1px solid #746346;border-radius:10px;color:#f1e6d3;padding:11px;font:14px inherit}
 .sme-assistant-compose button{width:43px;flex:0 0 43px;border:0;border-radius:10px;background:#c6a16a;color:#20251f;font-size:18px;font-weight:800}
@@ -3010,8 +3013,27 @@ function smeAssistantAppend(text,who='assistant',actions=[]){
 function smeAssistantSuggestions(){
  const box=document.getElementById('smeAssistantSuggestions');if(!box)return;
  box.innerHTML='';
- const prompts=[['Organizame el día','Organizame el día'],['Prepará lista de repuestos','Prepará una lista de repuestos'],['Detectá qué necesita atención','¿Qué necesita atención ahora?']];
- prompts.forEach(([label,prompt])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.assistantPrompt=prompt;box.appendChild(b)});
+ const makePrompt=([label,prompt])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.assistantPrompt=prompt;return b};
+ const primary=[['Organizame el día','Organizame el día'],['Prepará lista de repuestos','Prepará una lista de repuestos'],['Detectá qué necesita atención','¿Qué necesita atención ahora?']];
+ const extra=[
+  ['Revisar órdenes activas','Mostrame las órdenes de trabajo activas'],
+  ['Preparar un presupuesto','Ayudame a preparar un presupuesto'],
+  ['Revisar presupuestos enviados','¿Qué presupuestos enviados esperan respuesta?'],
+  ['Buscar un cliente','Necesito buscar un cliente'],
+  ['Consultar un vehículo','Necesito consultar un vehículo'],
+  ['Registrar una recepción','Ayudame a registrar una recepción'],
+  ['Revisar tareas pendientes','¿Qué tareas están pendientes?'],
+  ['Consultar turnos','¿Qué turnos tenemos próximos?'],
+  ['Revisar pedidos de repuestos','¿Qué pedidos de repuestos están en seguimiento?'],
+  ['Organizar trabajos del taller','Ayudame a organizar los trabajos del taller'],
+  ['Ver actividad diaria','Mostrame la actividad diaria'],
+  ['Detectar trabajos demorados','¿Hay órdenes demoradas o esperando repuestos?']
+ ];
+ primary.forEach(item=>box.appendChild(makePrompt(item)));
+ const toggle=document.createElement('button');toggle.type='button';toggle.className='sme-assistant-more-toggle';toggle.textContent='+';toggle.setAttribute('aria-label','Mostrar más sugerencias');toggle.setAttribute('aria-expanded','false');toggle.dataset.assistantMoreToggle='true';box.appendChild(toggle);
+ const menu=document.createElement('div');menu.className='sme-assistant-more-menu';menu.hidden=true;menu.id='smeAssistantMoreMenu';
+ extra.forEach(item=>menu.appendChild(makePrompt(item)));
+ box.appendChild(menu);
 }
 function smeAssistantStatus(){
  const canJobs=smeAssistantCan('trabajos'),canBudgets=smeAssistantCan('presupuestos'),canTasks=smeAssistantCan('tareas'),canParts=smeAssistantCan('pedidosRepuestos'),canAgenda=smeAssistantCan('agenda');
@@ -3824,7 +3846,7 @@ function smeAssistantInit(){
  }
  document.getElementById('smeAssistantClose')?.addEventListener('click',()=>{smeAssistantStopVoice();document.getElementById('smeAssistantPanel').hidden=true;document.getElementById('smeAssistantLauncher').setAttribute('aria-expanded','false')});
  document.getElementById('smeAssistantForm')?.addEventListener('submit',e=>{e.preventDefault();smeAssistantStopVoice();smeAssistantVoiceMessage('');const input=document.getElementById('smeAssistantInput'),value=input.value;input.value='';smeAssistantReply(value)});
- document.getElementById('smeAssistantSuggestions')?.addEventListener('click',e=>{const discardTask=e.target.closest('[data-assistant-discard-task-draft]');if(discardTask){smeAssistantTaskDraft=null;smeAssistantAppend('Borrador temporal de tarea descartado. No se guardó ningún registro.');return}const proposalCancel=e.target.closest('[data-assistant-proposal-cancel]');if(proposalCancel){smeAssistantCancelActionProposal(proposalCancel.dataset.assistantProposalCancel);return}const proposalConfirm=e.target.closest('[data-assistant-proposal-confirm]');if(proposalConfirm){const result=smeAssistantConfirmActionProposal(proposalConfirm.dataset.assistantProposalConfirm);if(result.ok){smeAssistantAppend('La acción fue ejecutada.')}else{smeAssistantAppend('No se ejecutó ninguna acción: '+({proposal_expired:'la propuesta venció',session_mismatch:'cambió la sesión o el usuario',proposal_not_found_or_already_used:'la propuesta ya no está disponible',tool_not_confirmable:'esta acción todavía no está habilitada',permission_denied:'faltan permisos'}[result.error]||'no se pudo validar la autorización')+'.')}proposalConfirm.closest('[data-assistant-proposal]')?.remove();return}const copy=e.target.closest('[data-assistant-copy]');if(copy){smeAssistantCopyText(copy.dataset.assistantCopy);return}const prompt=e.target.closest('[data-assistant-prompt]');if(prompt){const input=document.getElementById('smeAssistantInput');if(input){input.value=prompt.dataset.assistantPrompt;smeAssistantReply(input.value);input.value=''}return}const discardDraft=e.target.closest('[data-assistant-discard-draft]');if(discardDraft){smeAssistantConversationDraft=null;smePendingAssistantBudgetDraft=null;smeAssistantAppend('Borrador temporal descartado. No se guardó ningún presupuesto.');return}const draftButton=e.target.closest('[data-assistant-draft]');if(draftButton){smePendingAssistantBudgetDraft=draftButton._assistantDraft||null;smeAssistantNavigate('presupuestos','create');return}const b=e.target.closest('[data-assistant-go]');if(b)smeAssistantNavigate(b.dataset.assistantGo,b.dataset.assistantGo==='recepciones'?'create':'view')});
+ document.getElementById('smeAssistantSuggestions')?.addEventListener('click',e=>{const discardTask=e.target.closest('[data-assistant-discard-task-draft]');if(discardTask){smeAssistantTaskDraft=null;smeAssistantAppend('Borrador temporal de tarea descartado. No se guardó ningún registro.');return}const proposalCancel=e.target.closest('[data-assistant-proposal-cancel]');if(proposalCancel){smeAssistantCancelActionProposal(proposalCancel.dataset.assistantProposalCancel);return}const proposalConfirm=e.target.closest('[data-assistant-proposal-confirm]');if(proposalConfirm){const result=smeAssistantConfirmActionProposal(proposalConfirm.dataset.assistantProposalConfirm);if(result.ok){smeAssistantAppend('La acción fue ejecutada.')}else{smeAssistantAppend('No se ejecutó ninguna acción: '+({proposal_expired:'la propuesta venció',session_mismatch:'cambió la sesión o el usuario',proposal_not_found_or_already_used:'la propuesta ya no está disponible',tool_not_confirmable:'esta acción todavía no está habilitada',permission_denied:'faltan permisos'}[result.error]||'no se pudo validar la autorización')+'.')}proposalConfirm.closest('[data-assistant-proposal]')?.remove();return}const copy=e.target.closest('[data-assistant-copy]');if(copy){smeAssistantCopyText(copy.dataset.assistantCopy);return}const moreToggle=e.target.closest('[data-assistant-more-toggle]');if(moreToggle){const menu=document.getElementById('smeAssistantMoreMenu');if(menu){menu.hidden=!menu.hidden;moreToggle.setAttribute('aria-expanded',String(!menu.hidden));moreToggle.textContent=menu.hidden?'+':'−';moreToggle.setAttribute('aria-label',menu.hidden?'Mostrar más sugerencias':'Ocultar sugerencias adicionales')}return}const prompt=e.target.closest('[data-assistant-prompt]');if(prompt){const input=document.getElementById('smeAssistantInput');if(input){input.value=prompt.dataset.assistantPrompt;smeAssistantReply(input.value);input.value=''}return}const discardDraft=e.target.closest('[data-assistant-discard-draft]');if(discardDraft){smeAssistantConversationDraft=null;smePendingAssistantBudgetDraft=null;smeAssistantAppend('Borrador temporal descartado. No se guardó ningún presupuesto.');return}const draftButton=e.target.closest('[data-assistant-draft]');if(draftButton){smePendingAssistantBudgetDraft=draftButton._assistantDraft||null;smeAssistantNavigate('presupuestos','create');return}const b=e.target.closest('[data-assistant-go]');if(b)smeAssistantNavigate(b.dataset.assistantGo,b.dataset.assistantGo==='recepciones'?'create':'view')});
  // Las tarjetas de propuesta se dibujan dentro de #smeAssistantMessages,
  // por eso sus controles necesitan delegación de eventos en ese contenedor.
  document.getElementById('smeAssistantMessages')?.addEventListener('click',e=>{
