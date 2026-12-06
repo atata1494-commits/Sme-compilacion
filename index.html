@@ -3748,7 +3748,15 @@ function smeAssistantRefreshIndicator(){
  launcher.title=count?'Asistente SME: '+count+' asuntos para revisar':'Asistente SME';
 }
 let smeAssistantRecognition=null,smeAssistantListening=false;
-function smeAssistantVoiceMessage(message){const status=document.getElementById('smeAssistantVoiceStatus');if(!status)return;status.textContent=message;status.hidden=!message}
+let smeAssistantVoiceStatusTimer=null;
+function smeAssistantVoiceMessage(message){
+ const status=document.getElementById('smeAssistantVoiceStatus');if(!status)return;
+ if(smeAssistantVoiceStatusTimer){clearTimeout(smeAssistantVoiceStatusTimer);smeAssistantVoiceStatusTimer=null}
+ status.textContent=message;status.hidden=!message;
+ if(message&&!message.startsWith('Te escucho')){
+  smeAssistantVoiceStatusTimer=setTimeout(()=>{status.hidden=true;status.textContent='';smeAssistantVoiceStatusTimer=null},6500);
+ }
+}
 function smeAssistantStopVoice(){
  if(smeAssistantRecognition){try{smeAssistantRecognition.stop()}catch(_){}}
  smeAssistantListening=false;smeAssistantSetState('attentive');
@@ -3758,6 +3766,7 @@ function smeAssistantStartVoice(){
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  const input=document.getElementById('smeAssistantInput');
  if(!input)return;
+ smeAssistantVoiceMessage('');
  if(!SpeechRecognition){
   smeAssistantVoiceMessage('El reconocimiento de voz directo no está disponible en este dispositivo. Tocá el campo de texto y usá el micrófono del teclado de Android para dictar; después podés corregir el texto antes de enviarlo.');
   input.focus();return;
@@ -3783,6 +3792,7 @@ function smeAssistantInit(){
  document.getElementById('smeAssistantRestore')?.addEventListener('click',()=>smeAssistantSetMinimized(false));
  document.getElementById('smeAssistantMinimize')?.addEventListener('click',()=>smeAssistantSetMinimized(true));
  document.getElementById('smeAssistantMic')?.addEventListener('click',smeAssistantStartVoice);
+ document.getElementById('smeAssistantInput')?.addEventListener('input',()=>smeAssistantVoiceMessage(''));
  const launcher=document.getElementById('smeAssistantLauncher');
  if(launcher){
   const positionKey='sme_assistant_bubble_position_v1';

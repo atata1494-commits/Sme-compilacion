@@ -155,6 +155,10 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("Dictado listo. Revisá o corregí el texto", self.html)
         self.assertIn("usá el micrófono del teclado de Android", self.html)
         self.assertIn("smeAssistantStopVoice();smeAssistantVoiceMessage('');", self.html)
+        self.assertIn("let smeAssistantVoiceStatusTimer=null;", self.html)
+        self.assertIn("startsWith('Te escucho')", self.html)
+        self.assertIn("smeAssistantVoiceStatusTimer=setTimeout", self.html)
+        self.assertIn("addEventListener('input',()=>smeAssistantVoiceMessage(''))", self.html)
 
     def test_assistant_launcher_is_compact_and_shows_attention_badge(self):
         self.assertIn('id="smeAssistantBadge"', self.html)
