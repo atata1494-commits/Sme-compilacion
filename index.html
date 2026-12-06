@@ -3105,19 +3105,23 @@ function smeAssistantCurrentContext(){
 }
 function smeAssistantResolveFollowUp(raw){
  const query=smeAssistantNormalize(raw);
- if(!/\b(ese|esa|este|esta|el anterior|la anterior|ese mismo|esa misma)\b/.test(query))return null;
+ const demonstrative=/\b(ese|esa|este|esta|el anterior|la anterior|ese mismo|esa misma)\b/.test(query);
+ const asksProgress=/\b(que falta|que se hizo|que hicieron|como va|en que quedo|cual es el estado|que queda pendiente|que falta hacer)\b/.test(query);
+ if(!demonstrative&&!asksProgress)return null;
  const context=smeAssistantCurrentContext();
- const wantsWork=/\b(orden|ot|trabajo)\b/.test(query);
- const wantsVehicle=/\b(vehiculo|auto|camioneta)\b/.test(query);
- const wantsClient=/\b(cliente|persona)\b/.test(query);
- const wantsBudget=/\b(presupuesto|cotizacion)\b/.test(query);
+ const wantsWork=/\b(orden|ot|trabajo)\b/.test(query),wantsVehicle=/\b(vehiculo|auto|camioneta)\b/.test(query),wantsClient=/\b(cliente|persona)\b/.test(query),wantsBudget=/\b(presupuesto|cotizacion)\b/.test(query);
  const candidates=[];
  if(wantsWork&&context.work)candidates.push({type:'work',record:context.work,label:'la OT '+(context.work.numero||context.work.id)});
  if(wantsVehicle&&context.vehicle)candidates.push({type:'vehicle',record:context.vehicle,label:'el vehículo '+vehicleName(context.vehicle.id)});
  if(wantsClient&&context.client)candidates.push({type:'client',record:context.client,label:'el cliente '+(context.client.nombre||'sin nombre')});
  if(wantsBudget&&context.budget)candidates.push({type:'budget',record:context.budget,label:'el presupuesto '+(context.budget.numero||context.budget.id)});
- if(candidates.length!==1)return {ambiguous:true,types:[wantsWork?'orden':null,wantsVehicle?'vehículo':null,wantsClient?'cliente':null,wantsBudget?'presupuesto':null].filter(Boolean)};
- return {ambiguous:false,...candidates[0]};
+ if(!wantsWork&&!wantsVehicle&&!wantsClient&&!wantsBudget&&asksProgress){
+  if(context.work)candidates.push({type:'work',record:context.work,label:'la OT '+(context.work.numero||context.work.id)});
+  else if(context.budget)candidates.push({type:'budget',record:context.budget,label:'el presupuesto '+(context.budget.numero||context.budget.id)});
+ }
+ if(!candidates.length)return null;
+ if(candidates.length!==1)return {ambiguous:true,types:candidates.map(x=>x.label)};
+ return {ambiguous:false,asksProgress,...candidates[0]};
 }
 
 function smeAssistantNavigate(key,action='view'){
@@ -3525,6 +3529,11 @@ function smeAssistantHandleLocalIntent(raw){
   if(followUp.type==='vehicle'&&!smeAssistantCan('vehiculos','view')){smeAssistantAppend('No tenés permiso para consultar ese vehículo.');return}
   if(followUp.type==='client'&&!smeAssistantCan('clientes','view')){smeAssistantAppend('No tenés permiso para consultar ese cliente.');return}
   if(followUp.type==='budget'&&!smeAssistantCan('presupuestos','view')){smeAssistantAppend('No tenés permiso para consultar ese presupuesto.');return}
+  if(followUp.asksProgress&&followUp.type==='work'){
+   const work=followUp.record,parts=Array.isArray(work.repuestos)?work.repuestos.map(x=>typeof x==='string'?x:(x?.nombre||x?.texto||'')).filter(Boolean):String(work.repuestos||'').split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);
+   const details=['OT '+(work.numero||work.id),'Estado: '+(work.estado||'No registrado'),'Trabajo solicitado: '+(work.trabajo||work.problema||'No registrado'),'Diagnóstico: '+(work.diagnostico||'No registrado'),'Repuestos registrados: '+(parts.length?parts.join(', '):'Ninguno')];
+   smeAssistantAppend('Esto es lo que figura actualmente en '+followUp.label+':\n\n'+details.join('\n')+'\n\nNo puedo asegurar que una tarea esté terminada si no fue registrada. Si querés, revisamos un punto concreto.');return;
+  }
   smeAssistantAppend('Puedo continuar con '+followUp.label+'. Decime qué necesitás revisar o hacer.');return;
  }
  if(smeAssistantConversationDraft&&smeAssistantUpdateBudgetDraft(raw))return;
