@@ -3608,6 +3608,7 @@ function smeAssistantInvokeTool(toolName,args={}){
 function smeAssistantClassifyIntent(raw){
  const query=smeAssistantNormalize(raw);
  if(!query)return {intent:'empty',confidence:1,requiresModel:false};
+ if(/^(hola|buen dia|buenas|buenas tardes|buenas noches|que tal|como estas|como va)$/.test(query))return {intent:'greeting',confidence:0.99,requiresModel:false};
  const has=(...terms)=>terms.some(term=>query.includes(smeAssistantNormalize(term)));
  if(smeAssistantSafetyReview(query))return {intent:'safety_review',confidence:0.98,requiresModel:false,riskLevel:'high'};
  if(smeAssistantConversationDraft)return {intent:'budget_draft_followup',confidence:0.9,requiresModel:false};
@@ -3634,6 +3635,7 @@ function smeAssistantHandleLocalIntent(raw){
  smeAssistantAppend(raw,'user');
  const has=(...words)=>words.some(w=>query.includes(smeAssistantNormalize(w)));
  const safetyReview=smeAssistantSafetyReview(query);if(safetyReview){smeAssistantAppend(safetyReview);smeAssistantSetState('alert');return;}
+ if(/^(hola|buen dia|buenas|buenas tardes|buenas noches|que tal|como estas|como va)$/.test(query)){smeAssistantAppend('¡Hola! ¿Qué necesitás resolver en el taller? Puedo ayudarte a revisar pendientes, consultar información o preparar un borrador. Si una acción requiere modificar datos, primero te la voy a proponer para que la confirmes.');return;}
  const asksAudit=/\\b(historial|auditoria|modific(o|aron|acion|aciones)|cambi(o|os|aron|ada|ado)|quien\\s+(?:la\\s+)?(?:cambio|modifico|actualizo)|cuando\\s+(?:(?:se|la)\\s+)?(?:cambio|modifico|actualizo))\\b/.test(query);
  if(asksAudit){
   const context=smeAssistantCurrentContext();
