@@ -2482,6 +2482,9 @@ function smeAuthInlineError(form,message,fieldName='',clearFieldName=''){
   smeAuthScreen('login',message);
  }
  function smeAuthScreen(mode,errorText='',autoBiometric=false){
+ const assistantLauncher=document.getElementById('smeAssistantLauncher'),assistantPanel=document.getElementById('smeAssistantPanel');
+ if(assistantLauncher)assistantLauncher.hidden=true;
+ if(assistantPanel)assistantPanel.hidden=true;
  const firstSetup=mode==='setup';
  const migration=mode==='migrate';
  const loggingIn=mode==='login';
@@ -3665,7 +3668,8 @@ function smeAssistantHandleLocalIntent(raw){
 function smeAssistantRefreshIndicator(){
  const launcher=document.getElementById('smeAssistantLauncher'),badge=document.getElementById('smeAssistantBadge');
  if(!launcher||!badge)return;
- if(!smeAuthenticated||!smeCurrentUser){badge.hidden=true;return}
+ launcher.hidden=!smeAuthenticated||!smeCurrentUser;
+ if(!smeAuthenticated||!smeCurrentUser){badge.hidden=true;const panel=document.getElementById('smeAssistantPanel');if(panel)panel.hidden=true;return}
  const state=smeAssistantStatus(),count=state.alerts.length;
  badge.hidden=count===0;
  badge.textContent=count>9?'9+':String(count);
