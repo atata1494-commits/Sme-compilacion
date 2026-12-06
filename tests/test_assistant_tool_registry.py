@@ -405,6 +405,18 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("search.value=String(item.recordId)", opener)
 
 
+    def test_waiting_parts_observation_explains_cause_and_safe_resolution(self):
+        opener = SOURCE.split("function smeAssistantOpenObservation", 1)[1].split("function smeAssistantRenderObservations", 1)[0]
+        self.assertIn("smeAssistantActiveObservationKey=item.key", opener)
+        handler = SOURCE.split("function smeAssistantHandleLocalIntent", 1)[1].split("function smeAssistantPrepareBudgetDraft", 1)[0]
+        self.assertIn("work_waiting_parts_without_request", handler)
+        self.assertIn("La revisión no encontró un pedido de repuestos", handler)
+        self.assertIn("Esto no demuestra que los repuestos no se hayan pedido por otro medio", handler)
+        self.assertIn("Para resolverlo", handler)
+        self.assertIn("No modifiqué la OT ni creé pedidos", handler)
+        self.assertIn("smeAssistantCanReviewObservation(item)", handler)
+
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
