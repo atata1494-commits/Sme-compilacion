@@ -182,10 +182,11 @@ form button{margin-top:10px;width:100%}
 #smeAssistantPanel .sme-assistant-mark{width:32px;height:32px;flex:0 0 32px;overflow:hidden}
 #smeAssistantPanel .sme-assistant-mark .sme-automaton-icon{display:block;width:25px;height:25px;max-width:25px;max-height:25px;overflow:hidden}
 #smeAssistantLauncher .sme-automaton-icon{display:block;width:27px;height:27px;max-width:27px;max-height:27px}
-.sme-assistant-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;padding:0 13px 9px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sme-assistant-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;padding:0 13px 9px;overflow:visible;box-sizing:border-box}
 .sme-assistant-actions::-webkit-scrollbar{display:none}
-.sme-assistant-actions>button{flex:0 0 auto;white-space:nowrap;padding:5px 8px;font-size:10px;line-height:1.2;min-height:30px;border-radius:16px}
-.sme-assistant-actions .sme-assistant-more-toggle{width:auto;height:30px;min-width:30px;flex:0 0 30px;padding:0 8px;border-radius:16px;font-size:18px;line-height:1;background:#2b3832;color:#e8d7b8;border-color:#756345}
+.sme-assistant-actions>button:not(.sme-assistant-more-toggle){flex:0 1 auto;min-width:0;max-width:calc(50% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 7px;font-size:10px;line-height:1.2;min-height:30px;border-radius:16px}
+.sme-assistant-actions .sme-assistant-more-toggle{order:0;width:30px;height:30px;min-width:30px;flex:0 0 30px;padding:0;border-radius:50%;font-size:18px;line-height:1;background:#2b3832;color:#e8d7b8;border-color:#756345}
+.sme-assistant-actions>button[data-assistant-prompt]{order:1}
 .sme-assistant-more-menu{flex:0 0 100%;width:100%;max-width:100%;flex-wrap:wrap;overflow-y:auto}
 .sme-assistant-compose button.sme-assistant-mic{display:grid;place-items:center}
 .sme-assistant-compose button.sme-assistant-mic svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -3027,7 +3028,7 @@ function smeAssistantSuggestions(){
  const box=document.getElementById('smeAssistantSuggestions');if(!box)return;
  box.innerHTML='';
  const makePrompt=([label,prompt])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.assistantPrompt=prompt;return b};
- const primary=[['Organizame el día','Organizame el día'],['Prepará lista de repuestos','Prepará una lista de repuestos'],['Detectá qué necesita atención','¿Qué necesita atención ahora?']];
+ const primary=[['Organizar día','Organizame el día'],['Ver pendientes','¿Qué necesita atención ahora?']];
  const extra=[
   ['Revisar órdenes activas','Mostrame las órdenes de trabajo activas'],
   ['Preparar un presupuesto','Ayudame a preparar un presupuesto'],
@@ -3042,8 +3043,8 @@ function smeAssistantSuggestions(){
   ['Ver actividad diaria','Mostrame la actividad diaria'],
   ['Detectar trabajos demorados','¿Hay órdenes demoradas o esperando repuestos?']
  ];
- primary.forEach(item=>box.appendChild(makePrompt(item)));
  const toggle=document.createElement('button');toggle.type='button';toggle.className='sme-assistant-more-toggle';toggle.textContent='+';toggle.setAttribute('aria-label','Mostrar más sugerencias');toggle.setAttribute('aria-expanded','false');toggle.dataset.assistantMoreToggle='true';box.appendChild(toggle);
+ primary.forEach(item=>box.appendChild(makePrompt(item)));
  const menu=document.createElement('div');menu.className='sme-assistant-more-menu';menu.hidden=true;menu.id='smeAssistantMoreMenu';
  extra.forEach(item=>menu.appendChild(makePrompt(item)));
  box.appendChild(menu);
