@@ -3207,6 +3207,7 @@ function smeAssistantRenderObservations(){
  const wrap=document.createElement('section');wrap.className='sme-assistant-message assistant';wrap.setAttribute('aria-label','Observaciones propias del asistente');
  const heading=document.createElement('strong');heading.textContent='Observaciones para revisar';wrap.appendChild(heading);
  items.slice(0,8).forEach(item=>{
+  if(!smeAssistantActiveObservationKey)smeAssistantActiveObservationKey=item.key;
   if(Array.from(box.querySelectorAll('[data-assistant-observation-card]')).some(node=>node.dataset.assistantObservationCard===item.key))return;
   const card=document.createElement('div');card.className='sme-assistant-observation';card.dataset.assistantObservationCard=item.key;
   const title=document.createElement('strong');title.textContent=item.title;card.appendChild(title);
@@ -3809,7 +3810,7 @@ function smeAssistantHandleLocalIntent(raw){
  const has=(...words)=>words.some(w=>query.includes(smeAssistantNormalize(w)));
  const safetyReview=smeAssistantSafetyReview(query);if(safetyReview){smeAssistantAppend(safetyReview);smeAssistantSetState('alert');return;}
  if(/^(hola|buen dia|buenas|buenas tardes|buenas noches|que tal|como estas|como va)$/.test(query)){smeAssistantAppend(greetedBefore?'¡Hola de nuevo! ¿Qué necesitás resolver?':'¡Hola! ¿Qué necesitás resolver en el taller? Puedo ayudarte a revisar pendientes, consultar información o preparar un borrador.');return;}
- if(/\\b(que paso|por que|como resolver|como solucion|como lo solucion|que hago|como lo arreglo|como corregir|explicame)\\b/.test(query)){
+ if(['que paso','por que','como resolver','como solucion','como lo solucion','que hago','como lo arreglo','como corregir','explicame'].some(term=>query.includes(term))){
   const observations=smeAssistantReadObservations();
   const active=observations.find(item=>item.key===smeAssistantActiveObservationKey&&smeAssistantCanReviewObservation(item));
   const mentioned=observations.find(item=>item.rule==='work_waiting_parts_without_request'&&smeAssistantCanReviewObservation(item)&&query.includes(smeAssistantNormalize(item.title).replace('ot ','').split(' · ')[0]));
