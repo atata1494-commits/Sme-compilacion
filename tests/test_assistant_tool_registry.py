@@ -206,6 +206,8 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("requiresModel:false", classifier)
         self.assertIn("¡Hola! ¿Qué necesitás resolver en el taller?", handler)
         self.assertIn("if(/^(hola|buen dia|buenas|buenas tardes|buenas noches|que tal|como estas|como va)$/.test(query))", handler)
+        self.assertIn("No tengo información suficiente para responder eso con seguridad.", handler)
+        self.assertNotIn("no hay un modelo generativo conectado", handler)
 
 
 if __name__ == "__main__":
