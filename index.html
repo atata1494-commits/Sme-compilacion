@@ -3133,7 +3133,8 @@ function smeAssistantRenderObservations(){
  const wrap=document.createElement('section');wrap.className='sme-assistant-message assistant';wrap.setAttribute('aria-label','Observaciones propias del asistente');
  const heading=document.createElement('strong');heading.textContent='Observaciones para revisar';wrap.appendChild(heading);
  items.slice(0,8).forEach(item=>{
-  const card=document.createElement('div');card.className='sme-assistant-observation';
+  if(Array.from(box.querySelectorAll('[data-assistant-observation-card]')).some(node=>node.dataset.assistantObservationCard===item.key))return;
+  const card=document.createElement('div');card.className='sme-assistant-observation';card.dataset.assistantObservationCard=item.key;
   const title=document.createElement('strong');title.textContent=item.title;card.appendChild(title);
   const detail=document.createElement('p');detail.textContent=item.detail;card.appendChild(detail);
   const actions=document.createElement('div');actions.className='quick';
