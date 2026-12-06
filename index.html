@@ -3089,12 +3089,12 @@ function smeAssistantCurrentContext(){
 }
 function smeAssistantResolveFollowUp(raw){
  const query=smeAssistantNormalize(raw);
- if(!/\\b(ese|esa|este|esta|el anterior|la anterior|ese mismo|esa misma)\\b/.test(query))return null;
+ if(!/\b(ese|esa|este|esta|el anterior|la anterior|ese mismo|esa misma)\b/.test(query))return null;
  const context=smeAssistantCurrentContext();
- const wantsWork=/\\b(orden|ot|trabajo)\\b/.test(query);
- const wantsVehicle=/\\b(vehiculo|auto|camioneta)\\b/.test(query);
- const wantsClient=/\\b(cliente|persona)\\b/.test(query);
- const wantsBudget=/\\b(presupuesto|cotizacion)\\b/.test(query);
+ const wantsWork=/\b(orden|ot|trabajo)\b/.test(query);
+ const wantsVehicle=/\b(vehiculo|auto|camioneta)\b/.test(query);
+ const wantsClient=/\b(cliente|persona)\b/.test(query);
+ const wantsBudget=/\b(presupuesto|cotizacion)\b/.test(query);
  const candidates=[];
  if(wantsWork&&context.work)candidates.push({type:'work',record:context.work,label:'la OT '+(context.work.numero||context.work.id)});
  if(wantsVehicle&&context.vehicle)candidates.push({type:'vehicle',record:context.vehicle,label:'el vehículo '+vehicleName(context.vehicle.id)});
