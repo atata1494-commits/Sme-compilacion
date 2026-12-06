@@ -301,7 +301,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
         status = SOURCE.split("function smeAssistantSetObservationStatus", 1)[1].split("function smeAssistantRenderObservations", 1)[0]
         self.assertIn("['reviewed','snoozed'].includes(status)", status)
         self.assertIn("smeAssistantIsPrimaryAdmin()", status)
-        self.assertIn("smeAssistantCan(module,'view')", status)
+        self.assertIn("smeAssistantCanReviewObservation(item)", status)
         self.assertIn("smeAssistantWriteObservations(items)", status)
         self.assertNotIn("db.", status)
         self.assertNotIn("save()", status)
@@ -322,7 +322,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
         sync = SOURCE.split("function smeAssistantSyncObservations()", 1)[1].split("function smeAssistantIsPrimaryAdmin", 1)[0]
         status = SOURCE.split("function smeAssistantSetObservationStatus", 1)[1].split("function smeAssistantOpenObservation", 1)[0]
         renderer = SOURCE.split("function smeAssistantRenderObservations()", 1)[1].split("function smeAssistantStatus()", 1)[0]
-        self.assertIn("return next.filter(item=>permitted[item.category]", sync)
+        self.assertIn("return next.filter(item=>smeAssistantCanReviewObservation(item)", sync)
         self.assertIn("!smeAssistantIsPrimaryAdmin()", status)
         self.assertIn("snoozedUntil", status)
         self.assertIn("[3600000,86400000,604800000]", status)
@@ -332,10 +332,29 @@ class AssistantToolRegistryTests(unittest.TestCase):
 
     def test_open_observation_rechecks_permissions_and_navigates_to_its_module(self):
         opener = SOURCE.split("function smeAssistantOpenObservation", 1)[1].split("function smeAssistantRenderObservations", 1)[0]
-        self.assertIn("smeAssistantCan(target,'view')", opener)
+        self.assertIn("smeAssistantCanReviewObservation(item)", opener)
         self.assertIn("smeNavigateTo(target)", opener)
         self.assertIn("search.dispatchEvent(new Event('input'", opener)
         self.assertIn("search.value=String(item.recordId)", opener)
+
+
+    def test_assistant_never_analyzes_related_entities_without_their_view_permission(self):
+        review = SOURCE.split("function smeAssistantReviewRecords()", 1)[1].split("function smeAssistantSyncObservations()", 1)[0]
+        self.assertIn("const canClients=smeAssistantCan('clientes','view')", review)
+        self.assertIn("const canVehicles=smeAssistantCan('vehiculos','view')", review)
+        self.assertIn("const canWorks=smeAssistantCan('trabajos','view')", review)
+        self.assertIn("canVehicles&&vehicleId&&!vehicle", review)
+        self.assertIn("canClients&&clientId&&!findClient(clientId)", review)
+        self.assertIn("canWorks&&workId&&!work", review)
+        self.assertIn("canWorks&&canClients", review)
+        self.assertIn("canWorks&&canVehicles", review)
+
+    def test_hidden_observations_are_preserved_when_related_permissions_are_removed(self):
+        helper = SOURCE.split("function smeAssistantCanReviewObservation", 1)[1].split("function smeAssistantSyncObservations()", 1)[0]
+        sync = SOURCE.split("function smeAssistantSyncObservations()", 1)[1].split("function smeAssistantIsPrimaryAdmin", 1)[0]
+        self.assertIn("return needs.every(module=>smeAssistantCan(module,'view'))", helper)
+        self.assertIn("if(!smeAssistantCanReviewObservation(item))return item", sync)
+        self.assertIn("return next.filter(item=>smeAssistantCanReviewObservation(item)", sync)
 
     def test_implicit_followups_stay_within_the_active_module(self):
         resolver = SOURCE.split("function smeAssistantResolveFollowUp", 1)[1].split("function smeAssistantNavigate", 1)[0]
@@ -371,8 +390,8 @@ class AssistantToolRegistryTests(unittest.TestCase):
         review = SOURCE.split("function smeAssistantReviewRecords()", 1)[1].split("function smeAssistantSyncObservations()", 1)[0]
         self.assertIn("filter(q=>q&&q.tipo!=='Orientativo')", review)
         self.assertIn("filter(p=>p&&p.tipo!=='taller')", review)
-        self.assertIn("if(clientId&&!client)", review)
-        self.assertIn("if(vehicleId&&!vehicle)", review)
+        self.assertIn("if(canClients&&clientId&&!findClient(clientId))", review)
+        self.assertIn("if(canVehicles&&vehicleId&&!vehicle)", review)
 
 
 if __name__ == "__main__":
