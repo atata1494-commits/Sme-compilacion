@@ -210,6 +210,30 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("no se asignó ningún precio automáticamente", summary)
         self.assertIn("Todavía no se guardó ningún presupuesto.", SOURCE)
 
+    def test_send_control_is_a_centered_subtle_gold_icon_without_button_plate(self):
+        compose = SOURCE.split('<form class="sme-assistant-compose"', 1)[1].split('</form>', 1)[0]
+        self.assertIn('class="sme-assistant-send"', compose)
+        self.assertIn('<svg viewBox="0 0 24 24"', compose)
+        self.assertIn('.sme-assistant-compose button.sme-assistant-send{', SOURCE)
+        self.assertIn('place-items:center', SOURCE)
+        self.assertIn('background:transparent!important;border:0!important', SOURCE)
+        self.assertIn('color:#dfbd82', SOURCE)
+
+    def test_alert_badge_survives_assistant_minimization_and_is_accessible(self):
+        self.assertIn('id="smeAssistantRestoreBadge"', SOURCE)
+        refresh = SOURCE.split('function smeAssistantRefreshIndicator()', 1)[1].split('let smeAssistantRecognition', 1)[0]
+        self.assertIn("const available=authenticated&&contextAllowed", refresh)
+        self.assertIn('[badge,restoreBadge].forEach(node=>', refresh)
+        self.assertIn("restore.setAttribute('aria-label','Mostrar '+label)", refresh)
+        self.assertIn('smeAssistantRefreshIndicator();', SOURCE.split('function smeAssistantSetMinimized(minimized)',1)[1].split('function smeAssistantRefreshIndicator()',1)[0])
+
+    def test_assistant_shortcut_is_limited_to_five_contextual_workflow_pages(self):
+        refresh = SOURCE.split('function smeAssistantRefreshIndicator()', 1)[1].split('let smeAssistantRecognition', 1)[0]
+        for page in ("'clientes'", "'vehiculos'", "'recepciones'", "'presupuestos'", "'trabajos'"):
+            self.assertIn(page, refresh)
+        self.assertIn('if(!available){badge.hidden=true;restoreBadge.hidden=true;if(panel)panel.hidden=true;return}', refresh)
+        self.assertNotIn("'inicio'", refresh)
+
     def test_simple_greetings_are_handled_locally_without_model_fallback(self):
         classifier = SOURCE.split("function smeAssistantClassifyIntent", 1)[1].split("function smeAssistantReply", 1)[0]
         handler = SOURCE.split("function smeAssistantHandleLocalIntent", 1)[1].split("function smeAssistantIsMinimized", 1)[0]
