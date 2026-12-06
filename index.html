@@ -191,7 +191,7 @@ form button{margin-top:10px;width:100%}
 .sme-assistant-compose button.sme-assistant-mic{display:grid;place-items:center}
 .sme-assistant-compose button.sme-assistant-mic svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sme-assistant-compose button.sme-assistant-mic[aria-pressed="true"] svg{stroke:#fff}
-#smeAssistantLauncher{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}#smeAssistantLauncher.sme-assistant-drag-ready{box-shadow:0 0 0 5px rgba(226,189,121,.28),0 3px 14px #0009}#smeAssistantLauncher.sme-assistant-drag-ready::after{content:'';position:absolute;inset:-14px;border:2px solid rgba(226,189,121,.9);border-radius:50%;box-shadow:0 0 0 4px rgba(226,189,121,.16),0 0 16px rgba(226,189,121,.38);pointer-events:none}#smeAssistantLauncher.sme-assistant-dragging{cursor:grabbing;touch-action:none;transition:none}
+#smeAssistantLauncher{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}#smeAssistantLauncher.sme-assistant-drag-ready{box-shadow:0 0 0 5px rgba(226,189,121,.28),0 3px 14px #0009}#smeAssistantLauncher.sme-assistant-drag-ready::after{content:'';position:absolute;inset:-14px;border:2px solid rgba(226,189,121,.9);border-radius:50%;box-shadow:0 0 0 4px rgba(226,189,121,.16),0 0 16px rgba(226,189,121,.38);pointer-events:none}#smeAssistantLauncher.sme-assistant-dragging{cursor:grabbing;touch-action:none;transition:none}
 #smeAssistantBadge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border:1px solid #202925;border-radius:12px;background:#b64b37;color:#fff4e9;font:700 10px/1 Arial,sans-serif}
 #smeAssistantBadge[hidden]{display:none}
 #smeAssistantRestore{position:relative}
@@ -3895,8 +3895,8 @@ function smeAssistantInit(){
  const launcher=document.getElementById('smeAssistantLauncher');
  if(launcher){
   const positionKey='sme_assistant_bubble_position_v1';
-  const holdDuration=900,hapticDuration=1000;
-  let holdTimer=null,hapticTimer=null,holdStarted=false,dragging=false,moved=false,startX=0,startY=0,originX=0,originY=0,suppressClick=false;
+  const holdDuration=900;
+  let holdTimer=null,holdStarted=false,dragging=false,moved=false,startX=0,startY=0,originX=0,originY=0,suppressClick=false;
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const savePosition=()=>{
    // No guardar rectángulos de elementos ocultos: Android/WebView informa (0,0)
@@ -3921,25 +3921,24 @@ function smeAssistantInit(){
   const signalDragReady=()=>{
    holdStarted=true;
    launcher.classList.add('sme-assistant-drag-ready');
+   // Esperar al primer repintado del aro antes de dar la confirmación táctil.
+   requestAnimationFrame(()=>{
+    if(!holdStarted)return;
+    try{
+     if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate(35);
+     else if(window.Capacitor?.Plugins?.Haptics?.impact)window.Capacitor.Plugins.Haptics.impact({style:'LIGHT'}).catch(()=>{});
+    }catch(_){}
+   });
   };
-  const signalDragHaptic=()=>{
-   if(!holdStarted)return;
-   try{
-    if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate(35);
-    else if(window.Capacitor?.Plugins?.Haptics?.impact)window.Capacitor.Plugins.Haptics.impact({style:'LIGHT'}).catch(()=>{});
-   }catch(_){}
-  };
-  const clearHold=()=>{
-   if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null}
-   if(hapticTimer!==null){clearTimeout(hapticTimer);hapticTimer=null}
-  };
+  const clearHold=()=>{if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null}};
+  launcher.addEventListener('contextmenu',event=>event.preventDefault());
+  launcher.addEventListener('selectstart',event=>event.preventDefault());
   launcher.addEventListener('pointerdown',event=>{
    if(event.button!==undefined&&event.button!==0)return;
    clearHold();holdStarted=false;dragging=false;moved=false;suppressClick=false;
    startX=event.clientX;startY=event.clientY;
    const rect=launcher.getBoundingClientRect();originX=rect.left;originY=rect.top;
-   holdTimer=setTimeout(()=>{holdTimer=null;signalDragReady();try{launcher.setPointerCapture(event.pointerId)}catch(_){}},holdDuration);
-   hapticTimer=setTimeout(()=>{hapticTimer=null;signalDragHaptic()},hapticDuration);
+   holdTimer=setTimeout(()=>{holdTimer=null;try{launcher.setPointerCapture(event.pointerId)}catch(_){}signalDragReady()},holdDuration);
   });
   launcher.addEventListener('pointermove',event=>{
    if(holdTimer!==null&&!holdStarted){
