@@ -199,6 +199,17 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("crear", task_handler)
 
 
+    def test_active_budget_draft_answers_completeness_before_generic_follow_up(self):
+        handler = SOURCE.split("function smeAssistantHandleLocalIntent", 1)[1].split("function smeShowContextHelp", 1)[0]
+        self.assertIn("smeAssistantSummarizeBudgetDraft()", handler)
+        self.assertIn("estado del borrador", handler)
+        self.assertLess(handler.index("smeAssistantSummarizeBudgetDraft()"), handler.index("smeAssistantResolveFollowUp(raw)"))
+        summary = SOURCE.split("function smeAssistantSummarizeBudgetDraft()", 1)[1].split("function smeAssistantUpdateBudgetDraft(raw)", 1)[0]
+        for field in ("trabajoOrientativo", "vehiculoReferencia", "estimacionMinima", "clienteId", "_clientReference"):
+            self.assertIn(field, summary)
+        self.assertIn("no se asignó ningún precio automáticamente", summary)
+        self.assertIn("Todavía no se guardó ningún presupuesto.", SOURCE)
+
     def test_simple_greetings_are_handled_locally_without_model_fallback(self):
         classifier = SOURCE.split("function smeAssistantClassifyIntent", 1)[1].split("function smeAssistantReply", 1)[0]
         handler = SOURCE.split("function smeAssistantHandleLocalIntent", 1)[1].split("function smeAssistantIsMinimized", 1)[0]
