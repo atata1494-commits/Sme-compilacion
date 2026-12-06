@@ -2928,7 +2928,9 @@ const SME_ASSISTANT_MODULES=[
  {key:'actividad',label:'Actividad diaria',terms:['actividad','auditoria','resumen diario','quien hizo'],create:[]}
 ];
 let smeAssistantMessages=[];
+let smeAssistantContextMemory=null;
 function smeAssistantResetConversation(){
+ smeAssistantContextMemory=null;
  smeAssistantMessages.length=0;
  const messages=document.getElementById('smeAssistantMessages'),suggestions=document.getElementById('smeAssistantSuggestions');
  if(messages)messages.innerHTML='';
@@ -3078,13 +3080,27 @@ async function smeAssistantCopyText(value){
 function smeAssistantCurrentContext(){
  const labels={inicio:'Inicio',registros:'Registros',clientes:'Clientes',vehiculos:'Vehículos',trabajos:'Órdenes de trabajo',taller:'Taller',pedidosRepuestos:'Pedidos de repuestos',recepciones:'Recepción',diagnosticos:'Diagnósticos',tareas:'Tareas',gestion:'Gestión',presupuestos:'Presupuestos',agenda:'Agenda',caja:'Caja'};
  const related=smeRelatedFilter||{};
- const workId=related.workId,work=workId?(db.trabajos||[]).find(x=>String(x.id)===String(workId)):null;
- const vehicleId=related.vehicleId||work?.vehiculoId||null;
+ const uid=String(smeCurrentUser&&smeCurrentUser.id||'');
+ const hasExplicitReference=!!(related.workId||related.vehicleId||related.clientId||related.budgetId||related.presupuestoId);
+ if(hasExplicitReference&&uid){
+  const workId=related.workId||null;
+  const work=workId?(db.trabajos||[]).find(x=>String(x.id)===String(workId)):null;
+  const vehicleId=related.vehicleId||work?.vehiculoId||null;
+  const vehicle=vehicleId?(db.vehiculos||[]).find(x=>String(x.id)===String(vehicleId)):null;
+  const clientId=related.clientId||work?.clienteId||vehicle?.clienteId||null;
+  const client=clientId?(db.clientes||[]).find(x=>String(x.id)===String(clientId)):null;
+  smeAssistantContextMemory={userId:uid,at:Date.now(),workId:work?String(work.id):null,vehicleId:vehicle?String(vehicle.id):null,clientId:client?String(client.id):null,budgetId:(related.budgetId||related.presupuestoId)?String(related.budgetId||related.presupuestoId):null};
+ }
+ const memory=smeAssistantContextMemory&&smeAssistantContextMemory.userId===uid?smeAssistantContextMemory:null;
+ const workId=related.workId||memory?.workId||null;
+ const work=workId?(db.trabajos||[]).find(x=>String(x.id)===String(workId)):null;
+ const vehicleId=related.vehicleId||work?.vehiculoId||memory?.vehicleId||null;
  const vehicle=vehicleId?(db.vehiculos||[]).find(x=>String(x.id)===String(vehicleId)):null;
- const clientId=related.clientId||work?.clienteId||vehicle?.clienteId||null;
+ const clientId=related.clientId||work?.clienteId||vehicle?.clienteId||memory?.clientId||null;
  const client=clientId?(db.clientes||[]).find(x=>String(x.id)===String(clientId)):null;
- const budgetId=related.budgetId||related.presupuestoId||null;
+ const budgetId=related.budgetId||related.presupuestoId||memory?.budgetId||null;
  const budget=budgetId?(db.presupuestos||[]).find(x=>String(x.id)===String(budgetId)):null;
+ if(memory&&memory.at<Date.now()-30*60*1000)smeAssistantContextMemory=null;
  return {page:labels[page]||'la sección actual',work,vehicle,client,budget};
 }
 function smeAssistantResolveFollowUp(raw){
