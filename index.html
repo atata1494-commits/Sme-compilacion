@@ -3117,7 +3117,7 @@ function smeAssistantResolveFollowUp(raw){
  if(wantsBudget&&context.budget)candidates.push({type:'budget',record:context.budget,label:'el presupuesto '+(context.budget.numero||context.budget.id)});
  if(!wantsWork&&!wantsVehicle&&!wantsClient&&!wantsBudget&&asksProgress){
   if(context.work)candidates.push({type:'work',record:context.work,label:'la OT '+(context.work.numero||context.work.id)});
-  else if(context.budget)candidates.push({type:'budget',record:context.budget,label:'el presupuesto '+(context.budget.numero||context.budget.id)});
+  if(context.budget)candidates.push({type:'budget',record:context.budget,label:'el presupuesto '+(context.budget.numero||context.budget.id)});
  }
  if(!candidates.length)return null;
  if(candidates.length!==1)return {ambiguous:true,types:candidates.map(x=>x.label)};
