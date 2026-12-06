@@ -3111,6 +3111,7 @@ function smeAssistantReviewRecords(){
   if(canVehicles&&vehicleId&&!vehicle)add('trabajos',id,'work_vehicle_missing','OT '+(work.numero||id)+' · Vehículo no encontrado','La orden conserva una referencia a un vehículo que ya no está disponible en los registros.');
   if(canClients&&clientId&&!findClient(clientId))add('trabajos',id,'work_client_missing','OT '+(work.numero||id)+' · Cliente no encontrado','La orden conserva una referencia a un cliente que ya no está disponible en los registros.');
   if(canVehicles&&canClients&&vehicle&&clientId&&vehicle.clienteId&&String(vehicle.clienteId)!==clientId)add('trabajos',id,'work_owner_mismatch','OT '+(work.numero||id)+' · Cliente y vehículo no coinciden','El cliente de la orden es distinto del propietario asociado al vehículo. Conviene verificar la relación antes de continuar.');
+  if(smeAssistantCan('pedidosRepuestos','view')&&smeAssistantNormalize(work.estado)==='esperando repuesto'&&!(db.pedidosRepuestos||[]).some(p=>p&&p.tipo!=='taller'&&String(p.trabajoId||'')===id&&!['entregado','cancelado','completado','cerrado'].includes(smeAssistantNormalize(p.estado))))add('trabajos',id,'work_waiting_parts_without_request','OT '+(work.numero||id)+' · Espera repuestos sin pedido vinculado','La orden está esperando repuestos y no se detecta un pedido de cliente activo vinculado. Abrí la orden para verificar y, si corresponde, registrar el pedido.');
  });
  if(smeAssistantCan('presupuestos','view'))(db.presupuestos||[]).filter(q=>q&&q.tipo!=='Orientativo').forEach(q=>{
   const id=String(q.id||'');if(!id)return;
