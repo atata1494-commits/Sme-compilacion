@@ -207,6 +207,7 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("hapticTimer=setTimeout(()=>{hapticTimer=null;signalDragHaptic()},hapticDuration);", self.html)
         self.assertIn("const signalDragHaptic=()=>{", self.html)
         self.assertIn("if(!holdStarted)return;", self.html)
+        self.assertIn("if(hapticTimer!==null){clearTimeout(hapticTimer);hapticTimer=null}", self.html)
         self.assertIn("launcher.classList.add('sme-assistant-drag-ready')", self.html)
         self.assertIn('#smeAssistantLauncher.sme-assistant-drag-ready::after', self.html)
         self.assertIn('inset:-14px', self.html)
