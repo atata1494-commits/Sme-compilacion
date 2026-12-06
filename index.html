@@ -163,7 +163,17 @@ form button{margin-top:10px;width:100%}
 /* Asistente operativo local de SME: reglas determinísticas, sin servicios externos. */
 #smeAssistantLauncher{position:fixed;right:13px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:11990;width:43px;height:43px;display:grid;place-items:center;padding:0;border:1px solid #9a7a4c;border-radius:50%;background:linear-gradient(135deg,#1d4140,#102d30);color:#f1dfbd;box-shadow:0 3px 12px #0007}
 #smeAssistantLauncher svg{width:21px;height:21px;stroke:#e2bd79;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#smeAssistantLauncher .sme-automaton-icon{width:31px;height:31px;stroke:none;fill:none}#smeAssistantPanel .sme-assistant-mark .sme-automaton-icon{width:34px;height:34px;stroke:none;fill:none}
+#smeAssistantLauncher .sme-automaton-icon{width:31px;height:31px;stroke:none;fill:none}
+#smeAssistantLauncher[data-assistant-state="thinking"] .sme-automaton-icon{animation:smeAutomatonThink 1.15s ease-in-out infinite}
+#smeAssistantLauncher[data-assistant-state="listening"] .sme-automaton-icon{animation:smeAutomatonListen .8s ease-in-out infinite}
+#smeAssistantLauncher[data-assistant-state="alert"]{border-color:#c47c48;box-shadow:0 0 0 2px #c47c4844,0 3px 12px #0007}
+#smeAssistantLauncher[data-assistant-state="alert"] .sme-automaton-icon{filter:sepia(.35) saturate(1.35)}
+#smeAssistantPanel[data-assistant-state="thinking"] .sme-assistant-mark{box-shadow:0 0 0 2px #c59a5844}
+#smeAssistantPanel[data-assistant-state="listening"] .sme-assistant-mark{box-shadow:0 0 0 3px #c59a5866}
+@keyframes smeAutomatonThink{0%,100%{transform:rotate(0) translateY(0)}35%{transform:rotate(-5deg) translateY(-1px)}70%{transform:rotate(4deg) translateY(0)}}
+@keyframes smeAutomatonListen{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+@media(prefers-reduced-motion:reduce){#smeAssistantLauncher .sme-automaton-icon{animation:none!important}}
+#smeAssistantPanel .sme-assistant-mark .sme-automaton-icon{width:34px;height:34px;stroke:none;fill:none}
 #smeAssistantLauncher{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}#smeAssistantLauncher.sme-assistant-drag-ready{box-shadow:0 0 0 3px rgba(226,189,121,.3),0 3px 14px #0009}#smeAssistantLauncher.sme-assistant-dragging{cursor:grabbing;touch-action:none;transition:none}
 #smeAssistantBadge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border:1px solid #202925;border-radius:12px;background:#b64b37;color:#fff4e9;font:700 10px/1 Arial,sans-serif}
 #smeAssistantBadge[hidden]{display:none}
@@ -2918,6 +2928,13 @@ const SME_ASSISTANT_MODULES=[
 let smeAssistantMessages=[];
 function smeAssistantNormalize(value){return normalizeSearch(String(value||'')).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
 function smeAssistantCan(key,action='view'){return smeCan(key,action)}
+function smeAssistantSetState(state='attentive'){
+ const launcher=document.getElementById('smeAssistantLauncher'),panel=document.getElementById('smeAssistantPanel');
+ const allowed=['attentive','thinking','listening','alert'];
+ const next=allowed.includes(state)?state:'attentive';
+ if(launcher){launcher.dataset.assistantState=next;launcher.setAttribute('aria-label',next==='listening'?'Asistente SME escuchando':next==='thinking'?'Asistente SME procesando':next==='alert'?'Asistente SME: atención requerida':'Abrir Asistente SME');}
+ if(panel)panel.dataset.assistantState=next;
+}
 function smeAssistantAppend(text,who='assistant',actions=[]){
  const box=document.getElementById('smeAssistantMessages');if(!box)return;
  const item=document.createElement('div');item.className='sme-assistant-message '+who;item.textContent=String(text||'').replace(/\\n/g,'\n');box.appendChild(item);
@@ -3070,7 +3087,7 @@ function smeAssistantNavigate(key,action='view'){
 function smeAssistantOpen(){
  if(!smeAuthenticated||!smeCurrentUser)return;
  const panel=document.getElementById('smeAssistantPanel'),launcher=document.getElementById('smeAssistantLauncher');
- panel.hidden=!panel.hidden;launcher.setAttribute('aria-expanded',String(!panel.hidden));
+ panel.hidden=!panel.hidden;launcher.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)smeAssistantSetState('attentive');
  if(!panel.hidden){if(!smeAssistantMessages.length){const state=smeAssistantStatus(),context=smeAssistantCurrentContext(),firstName=String(smeCurrentUser.name||smeCurrentUser.username||'').split(' ')[0];const greetingParts=['¡Buen día, '+firstName+'! Soy el Asistente SME. Estoy listo para ayudarte a organizar el trabajo, revisar pendientes y evaluar el próximo paso.'];if(state.alerts.length)greetingParts.push('🚨 Hay '+state.alerts.length+' asunto(s) para revisar: '+state.alerts.slice(0,4).join(' · ')+'. Los vemos por partes.');else greetingParts.push('Por ahora no detecto alertas prioritarias en los datos disponibles.');greetingParts.push('Estás en '+context.page+'. '+(state.lines.length?'Panorama: '+state.lines.join(' · ')+'.':'Todavía no hay actividad visible para tu usuario.'));greetingParts.push('Tengo iniciativa, pero no hago cambios delicados a escondidas: te propongo, preparo y vos confirmás.');smeAssistantAppend(greetingParts.join('\n\n'));smeAssistantSuggestions()}}
 }
 function smeAssistantPrepareBudgetDraft(raw){
@@ -3445,7 +3462,7 @@ function smeAssistantHandleLocalIntent(raw){
  const query=smeAssistantNormalize(raw);if(!query)return;
  smeAssistantAppend(raw,'user');
  const has=(...words)=>words.some(w=>query.includes(smeAssistantNormalize(w)));
- const safetyReview=smeAssistantSafetyReview(query);if(safetyReview){smeAssistantAppend(safetyReview);return;}
+ const safetyReview=smeAssistantSafetyReview(query);if(safetyReview){smeAssistantAppend(safetyReview);smeAssistantSetState('alert');return;}
  if(smeAssistantConversationDraft&&smeAssistantUpdateBudgetDraft(raw))return;
  if(has('que podes hacer','que sabes hacer','ayudame','ayuda','como me ayudas')){
   const allowed=SME_ASSISTANT_MODULES.filter(m=>smeAssistantCan(m.key)).map(m=>m.label);
@@ -3550,15 +3567,15 @@ function smeAssistantStartVoice(){
   const recognition=new SpeechRecognition();smeAssistantRecognition=recognition;
   recognition.lang='es-AR';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
   const previous=input.value.trim();
-  recognition.onstart=()=>{smeAssistantListening=true;const mic=document.getElementById('smeAssistantMic');if(mic){mic.setAttribute('aria-pressed','true');mic.title='Detener dictado'}smeAssistantVoiceMessage('Te escucho… Hablá con naturalidad. El texto aparecerá para que lo revises antes de enviarlo.')};
+  recognition.onstart=()=>{smeAssistantListening=true;smeAssistantSetState('listening');const mic=document.getElementById('smeAssistantMic');if(mic){mic.setAttribute('aria-pressed','true');mic.title='Detener dictado'}smeAssistantVoiceMessage('Te escucho… Hablá con naturalidad. El texto aparecerá para que lo revises antes de enviarlo.')};
   recognition.onresult=event=>{
    let finalText='',interimText='';
    for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i];if(result.isFinal)finalText+=result[0].transcript;else interimText+=result[0].transcript}
    const transcript=(finalText||interimText).trim();
    if(transcript)input.value=(previous?previous+' ':'')+transcript;
   };
-  recognition.onerror=event=>{smeAssistantListening=false;const mic=document.getElementById('smeAssistantMic');if(mic)mic.setAttribute('aria-pressed','false');const message=event.error==='not-allowed'?'No se concedió permiso para usar el micrófono. Podés dictar desde el teclado o escribir.':event.error==='no-speech'?'No llegué a escuchar palabras. Probá de nuevo, acercándote al micrófono.':'No se pudo completar el dictado. Podés usar el micrófono del teclado o escribir.';smeAssistantVoiceMessage(message)};
-  recognition.onend=()=>{smeAssistantListening=false;const mic=document.getElementById('smeAssistantMic');if(mic){mic.setAttribute('aria-pressed','false');mic.title='Dictar consulta'}if(input.value.trim())smeAssistantVoiceMessage('Dictado listo. Revisá o corregí el texto y tocá enviar cuando esté bien.');};
+  recognition.onerror=event=>{smeAssistantListening=false;smeAssistantSetState('attentive');const mic=document.getElementById('smeAssistantMic');if(mic)mic.setAttribute('aria-pressed','false');const message=event.error==='not-allowed'?'No se concedió permiso para usar el micrófono. Podés dictar desde el teclado o escribir.':event.error==='no-speech'?'No llegué a escuchar palabras. Probá de nuevo, acercándote al micrófono.':'No se pudo completar el dictado. Podés usar el micrófono del teclado o escribir.';smeAssistantVoiceMessage(message)};
+  recognition.onend=()=>{smeAssistantListening=false;smeAssistantSetState('attentive');const mic=document.getElementById('smeAssistantMic');if(mic){mic.setAttribute('aria-pressed','false');mic.title='Dictar consulta'}if(input.value.trim())smeAssistantVoiceMessage('Dictado listo. Revisá o corregí el texto y tocá enviar cuando esté bien.');};
   recognition.start();
  }catch(error){smeAssistantListening=false;smeAssistantVoiceMessage('No pude iniciar el micrófono. Revisá los permisos del dispositivo o usá el dictado del teclado.')}
 }
