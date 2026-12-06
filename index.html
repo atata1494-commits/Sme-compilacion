@@ -3077,8 +3077,31 @@ async function smeAssistantCopyText(value){
 }
 function smeAssistantCurrentContext(){
  const labels={inicio:'Inicio',registros:'Registros',clientes:'Clientes',vehiculos:'Vehículos',trabajos:'Órdenes de trabajo',taller:'Taller',pedidosRepuestos:'Pedidos de repuestos',recepciones:'Recepción',diagnosticos:'Diagnósticos',tareas:'Tareas',gestion:'Gestión',presupuestos:'Presupuestos',agenda:'Agenda',caja:'Caja'};
- const workId=smeRelatedFilter&&smeRelatedFilter.workId,work=workId?(db.trabajos||[]).find(x=>String(x.id)===String(workId)):null;
- return {page:labels[page]||'la sección actual',work};
+ const related=smeRelatedFilter||{};
+ const workId=related.workId,work=workId?(db.trabajos||[]).find(x=>String(x.id)===String(workId)):null;
+ const vehicleId=related.vehicleId||work?.vehiculoId||null;
+ const vehicle=vehicleId?(db.vehiculos||[]).find(x=>String(x.id)===String(vehicleId)):null;
+ const clientId=related.clientId||work?.clienteId||vehicle?.clienteId||null;
+ const client=clientId?(db.clientes||[]).find(x=>String(x.id)===String(clientId)):null;
+ const budgetId=related.budgetId||related.presupuestoId||null;
+ const budget=budgetId?(db.presupuestos||[]).find(x=>String(x.id)===String(budgetId)):null;
+ return {page:labels[page]||'la sección actual',work,vehicle,client,budget};
+}
+function smeAssistantResolveFollowUp(raw){
+ const query=smeAssistantNormalize(raw);
+ if(!/\\b(ese|esa|este|esta|el anterior|la anterior|ese mismo|esa misma)\\b/.test(query))return null;
+ const context=smeAssistantCurrentContext();
+ const wantsWork=/\\b(orden|ot|trabajo)\\b/.test(query);
+ const wantsVehicle=/\\b(vehiculo|auto|camioneta)\\b/.test(query);
+ const wantsClient=/\\b(cliente|persona)\\b/.test(query);
+ const wantsBudget=/\\b(presupuesto|cotizacion)\\b/.test(query);
+ const candidates=[];
+ if(wantsWork&&context.work)candidates.push({type:'work',record:context.work,label:'la OT '+(context.work.numero||context.work.id)});
+ if(wantsVehicle&&context.vehicle)candidates.push({type:'vehicle',record:context.vehicle,label:'el vehículo '+vehicleName(context.vehicle.id)});
+ if(wantsClient&&context.client)candidates.push({type:'client',record:context.client,label:'el cliente '+(context.client.nombre||'sin nombre')});
+ if(wantsBudget&&context.budget)candidates.push({type:'budget',record:context.budget,label:'el presupuesto '+(context.budget.numero||context.budget.id)});
+ if(candidates.length!==1)return {ambiguous:true,types:[wantsWork?'orden':null,wantsVehicle?'vehículo':null,wantsClient?'cliente':null,wantsBudget?'presupuesto':null].filter(Boolean)};
+ return {ambiguous:false,...candidates[0]};
 }
 
 function smeAssistantNavigate(key,action='view'){
@@ -3479,6 +3502,15 @@ function smeAssistantHandleLocalIntent(raw){
  smeAssistantAppend(raw,'user');
  const has=(...words)=>words.some(w=>query.includes(smeAssistantNormalize(w)));
  const safetyReview=smeAssistantSafetyReview(query);if(safetyReview){smeAssistantAppend(safetyReview);smeAssistantSetState('alert');return;}
+ const followUp=smeAssistantResolveFollowUp(raw);
+ if(followUp){
+  if(followUp.ambiguous){smeAssistantAppend('Quiero asegurarme de trabajar sobre el registro correcto. ¿Te referís a '+followUp.types.join(' o ')+'? No voy a elegir uno por suposición.');return}
+  if(followUp.type==='work'&&!smeAssistantCan('trabajos','view')){smeAssistantAppend('No tenés permiso para consultar esa orden.');return}
+  if(followUp.type==='vehicle'&&!smeAssistantCan('vehiculos','view')){smeAssistantAppend('No tenés permiso para consultar ese vehículo.');return}
+  if(followUp.type==='client'&&!smeAssistantCan('clientes','view')){smeAssistantAppend('No tenés permiso para consultar ese cliente.');return}
+  if(followUp.type==='budget'&&!smeAssistantCan('presupuestos','view')){smeAssistantAppend('No tenés permiso para consultar ese presupuesto.');return}
+  smeAssistantAppend('Puedo continuar con '+followUp.label+'. Decime qué necesitás revisar o hacer.');return;
+ }
  if(smeAssistantConversationDraft&&smeAssistantUpdateBudgetDraft(raw))return;
  if(has('que podes hacer','que sabes hacer','ayudame','ayuda','como me ayudas')){
   const allowed=SME_ASSISTANT_MODULES.filter(m=>smeAssistantCan(m.key)).map(m=>m.label);
