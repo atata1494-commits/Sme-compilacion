@@ -235,6 +235,20 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertNotIn('contextualPages', refresh)
         self.assertNotIn('contextAllowed', refresh)
 
+    def test_initial_alert_summary_uses_correct_singular_and_clean_punctuation(self):
+        formatter = SOURCE.split("function smeAssistantFormatAlertSummary", 1)[1].split("function smeAssistantStatus", 1)[0]
+        self.assertIn("list.length===1?' asunto':' asuntos'", formatter)
+        self.assertIn("replace(/[.!?…]+$/,'')", formatter)
+        self.assertIn("items.join(' · ')+'. Los vemos por partes.'", formatter)
+        self.assertIn("smeAssistantFormatAlertSummary(state.alerts)", SOURCE)
+        self.assertNotIn("asunto(s)", SOURCE)
+
+    def test_greeting_after_initial_introduction_does_not_repeat_full_presentation(self):
+        handler = SOURCE.split("function smeAssistantHandleLocalIntent", 1)[1].split("function smeAssistantIsMinimized", 1)[0]
+        self.assertIn("const greetedBefore=smeAssistantMessages.some", handler)
+        self.assertIn("greetedBefore?'¡Hola de nuevo! ¿Qué necesitás resolver?'", handler)
+        self.assertIn("message.text.includes('Soy el Asistente SME.')", handler)
+
     def test_simple_greetings_are_handled_locally_without_model_fallback(self):
         classifier = SOURCE.split("function smeAssistantClassifyIntent", 1)[1].split("function smeAssistantReply", 1)[0]
         handler = SOURCE.split("function smeAssistantHandleLocalIntent", 1)[1].split("function smeAssistantIsMinimized", 1)[0]
