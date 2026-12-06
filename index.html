@@ -3084,6 +3084,13 @@ function smeAssistantSuggestions(){
  extra.forEach(item=>menu.appendChild(makePrompt(item)));
  box.appendChild(menu);
 }
+function smeAssistantFormatAlertSummary(alerts){
+ const list=Array.isArray(alerts)?alerts:[];
+ const items=list.slice(0,4).map(item=>String(item||'').trim().replace(/[.!?…]+$/,'')).filter(Boolean);
+ if(!items.length)return '';
+ if(list.length>4)items.push('y '+(list.length-4)+' más');
+ return '🚨 Hay '+list.length+(list.length===1?' asunto':' asuntos')+' para revisar: '+items.join(' · ')+'. Los vemos por partes.';
+}
 function smeAssistantStatus(){
  const canJobs=smeAssistantCan('trabajos'),canBudgets=smeAssistantCan('presupuestos'),canTasks=smeAssistantCan('tareas'),canParts=smeAssistantCan('pedidosRepuestos'),canAgenda=smeAssistantCan('agenda');
  const jobs=canJobs?(db.trabajos||[]).filter(smeAssistantOpenWork):[],budgets=canBudgets?(db.presupuestos||[]).filter(x=>x.estado==='Enviado al cliente'):[],tasks=canTasks?(db.tareas||[]).filter(smeAssistantTaskVisible).filter(x=>!['completada','rechazada','cancelada'].includes(String(x.estado||'').toLowerCase())):[],parts=canParts?(db.pedidosRepuestos||[]).filter(x=>!['entregado','cancelado','completado','cerrado'].includes(smeAssistantNormalize(x.estado))):[],events=canAgenda?(db.eventos||[]).filter(x=>x.fecha&&String(x.fecha)>=todayLocal()):[];
@@ -3100,7 +3107,7 @@ function smeAssistantStatus(){
  });
  const notices=smeAssistantCan('avisos')?(db.avisos||[]).filter(a=>!['resuelto','no_resuelto','cerrado','cancelado'].includes(String(a.estado||'').toLowerCase())):[];
  notices.filter(a=>['urgente','alta'].includes(String(a.prioridad||'').toLowerCase())||['critico','alto'].includes(String(a.impactoOperativo||'').toLowerCase())||['critico','alto'].includes(String(a.riesgoSeguridad||'').toLowerCase())).forEach(a=>alerts.push('Aviso prioritario: '+(a.titulo||a.tipo||'Requiere atención')));
- if(canJobs&&canParts)jobs.filter(w=>smeAssistantNormalize(w.estado)==='esperando repuesto'&&!parts.some(p=>String(p.trabajoId||'')===String(w.id))).forEach(w=>alerts.push('OT '+(w.numero||w.id)+' espera repuestos y no tiene un pedido vinculado detectable.'));
+ if(canJobs&&canParts)jobs.filter(w=>smeAssistantNormalize(w.estado)==='esperando repuesto'&&!parts.some(p=>String(p.trabajoId||'')===String(w.id))).forEach(w=>alerts.push('OT '+(w.numero||w.id)+' espera repuestos y no tiene un pedido vinculado detectable'));
  return {lines,jobs,budgets,tasks,parts,events,alerts:[...new Set(alerts)]};
 }
 
@@ -3266,7 +3273,7 @@ function smeAssistantOpen(){
  if(!smeAuthenticated||!smeCurrentUser)return;
  const panel=document.getElementById('smeAssistantPanel'),launcher=document.getElementById('smeAssistantLauncher');
  panel.hidden=!panel.hidden;launcher.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)smeAssistantSetState('attentive');
- if(!panel.hidden){if(!smeAssistantMessages.length){const state=smeAssistantStatus(),context=smeAssistantCurrentContext(),firstName=String(smeCurrentUser.name||smeCurrentUser.username||'').split(' ')[0];const greetingParts=['¡Buen día, '+firstName+'! Soy el Asistente SME. Estoy listo para ayudarte a organizar el trabajo, revisar pendientes y evaluar el próximo paso.'];if(state.alerts.length)greetingParts.push('🚨 Hay '+state.alerts.length+' asunto(s) para revisar: '+state.alerts.slice(0,4).join(' · ')+'. Los vemos por partes.');else greetingParts.push('Por ahora no detecto alertas prioritarias en los datos disponibles.');greetingParts.push('Estás en '+context.page+'. '+(state.lines.length?'Panorama: '+state.lines.join(' · ')+'.':'Todavía no hay actividad visible para tu usuario.'));greetingParts.push('Tengo iniciativa, pero no hago cambios delicados a escondidas: te propongo, preparo y vos confirmás.');smeAssistantAppend(greetingParts.join('\n\n'));smeAssistantSuggestions()}}
+ if(!panel.hidden){if(!smeAssistantMessages.length){const state=smeAssistantStatus(),context=smeAssistantCurrentContext(),firstName=String(smeCurrentUser.name||smeCurrentUser.username||'').split(' ')[0];const greetingParts=['¡Buen día, '+firstName+'! Soy el Asistente SME. Estoy listo para ayudarte a organizar el trabajo, revisar pendientes y evaluar el próximo paso.'];if(state.alerts.length)greetingParts.push(smeAssistantFormatAlertSummary(state.alerts));else greetingParts.push('Por ahora no detecto alertas prioritarias en los datos disponibles.');greetingParts.push('Estás en '+context.page+'. '+(state.lines.length?'Panorama: '+state.lines.join(' · ')+'.':'Todavía no hay actividad visible para tu usuario.'));greetingParts.push('Tengo iniciativa, pero no hago cambios delicados a escondidas: te propongo, preparo y vos confirmás.');smeAssistantAppend(greetingParts.join('\\n\\n'));smeAssistantSuggestions()}}
 }
 function smeAssistantPrepareBudgetDraft(raw){
  const normalized=smeAssistantNormalize(raw);
@@ -3659,10 +3666,11 @@ function smeAssistantReply(raw){
 }
 function smeAssistantHandleLocalIntent(raw){
  const query=smeAssistantNormalize(raw);if(!query)return;
+ const greetedBefore=smeAssistantMessages.some(message=>message.who==='assistant'&&message.text.includes('Soy el Asistente SME.'));
  smeAssistantAppend(raw,'user');
  const has=(...words)=>words.some(w=>query.includes(smeAssistantNormalize(w)));
  const safetyReview=smeAssistantSafetyReview(query);if(safetyReview){smeAssistantAppend(safetyReview);smeAssistantSetState('alert');return;}
- if(/^(hola|buen dia|buenas|buenas tardes|buenas noches|que tal|como estas|como va)$/.test(query)){smeAssistantAppend('¡Hola! ¿Qué necesitás resolver en el taller? Puedo ayudarte a revisar pendientes, consultar información o preparar un borrador. Si una acción requiere modificar datos, primero te la voy a proponer para que la confirmes.');return;}
+ if(/^(hola|buen dia|buenas|buenas tardes|buenas noches|que tal|como estas|como va)$/.test(query)){smeAssistantAppend(greetedBefore?'¡Hola de nuevo! ¿Qué necesitás resolver?':'¡Hola! ¿Qué necesitás resolver en el taller? Puedo ayudarte a revisar pendientes, consultar información o preparar un borrador.');return;}
  const asksAudit=/\\b(historial|auditoria|modific(o|aron|acion|aciones)|cambi(o|os|aron|ada|ado)|quien\\s+(?:la\\s+)?(?:cambio|modifico|actualizo)|cuando\\s+(?:(?:se|la)\\s+)?(?:cambio|modifico|actualizo))\\b/.test(query);
  if(asksAudit){
   const context=smeAssistantCurrentContext();
