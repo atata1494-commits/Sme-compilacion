@@ -3091,6 +3091,7 @@ function smeAssistantCurrentContext(){
   const client=clientId?(db.clientes||[]).find(x=>String(x.id)===String(clientId)):null;
   smeAssistantContextMemory={userId:uid,at:Date.now(),workId:work?String(work.id):null,vehicleId:vehicle?String(vehicle.id):null,clientId:client?String(client.id):null,budgetId:(related.budgetId||related.presupuestoId)?String(related.budgetId||related.presupuestoId):null};
  }
+ if(smeAssistantContextMemory&&smeAssistantContextMemory.at<Date.now()-30*60*1000)smeAssistantContextMemory=null;
  const memory=smeAssistantContextMemory&&smeAssistantContextMemory.userId===uid?smeAssistantContextMemory:null;
  const workId=related.workId||memory?.workId||null;
  const work=workId?(db.trabajos||[]).find(x=>String(x.id)===String(workId)):null;
@@ -3100,7 +3101,6 @@ function smeAssistantCurrentContext(){
  const client=clientId?(db.clientes||[]).find(x=>String(x.id)===String(clientId)):null;
  const budgetId=related.budgetId||related.presupuestoId||memory?.budgetId||null;
  const budget=budgetId?(db.presupuestos||[]).find(x=>String(x.id)===String(budgetId)):null;
- if(memory&&memory.at<Date.now()-30*60*1000)smeAssistantContextMemory=null;
  return {page:labels[page]||'la sección actual',work,vehicle,client,budget};
 }
 function smeAssistantResolveFollowUp(raw){
