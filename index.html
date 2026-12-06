@@ -3750,17 +3750,23 @@ function smeAssistantInit(){
   let holdTimer=null,holdStarted=false,dragging=false,moved=false,startX=0,startY=0,originX=0,originY=0,suppressClick=false;
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const savePosition=()=>{
+   // No guardar rectángulos de elementos ocultos: Android/WebView informa (0,0)
+   // durante minimización, cierre de la app y cambios de viewport.
+   if(!launcher.isConnected||launcher.hidden||launcher.classList.contains('is-minimized'))return;
    const rect=launcher.getBoundingClientRect();
+   if(rect.width<1||rect.height<1)return;
    try{localStorage.setItem(positionKey,JSON.stringify({left:Math.round(rect.left),top:Math.round(rect.top)}))}catch(_){}
   };
   const restorePosition=()=>{
    try{
     const saved=JSON.parse(localStorage.getItem(positionKey)||'null');
-    if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){
-     const maxLeft=Math.max(0,innerWidth-launcher.offsetWidth),maxTop=Math.max(0,innerHeight-launcher.offsetHeight);
+    // (0,0) es el valor espurio que podía guardarse al reanudar Android con el botón oculto.
+    if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)&&!(saved.left===0&&saved.top===0)){
+     const width=launcher.offsetWidth||43,height=launcher.offsetHeight||43;
+     const maxLeft=Math.max(0,innerWidth-width),maxTop=Math.max(0,innerHeight-height);
      launcher.style.left=clamp(saved.left,0,maxLeft)+'px';launcher.style.top=clamp(saved.top,0,maxTop)+'px';
      launcher.style.right='auto';launcher.style.bottom='auto';
-    }
+    }else if(saved&&saved.left===0&&saved.top===0){localStorage.removeItem(positionKey)}
    }catch(_){}
   };
   const signalDragReady=()=>{
@@ -3806,10 +3812,12 @@ function smeAssistantInit(){
    smeAssistantOpen();
   });
   window.addEventListener('resize',()=>{
-   if(!launcher.style.left)return;
+   if(!launcher.style.left||launcher.hidden||launcher.classList.contains('is-minimized'))return;
    const rect=launcher.getBoundingClientRect();
-   launcher.style.left=clamp(rect.left,0,innerWidth-launcher.offsetWidth)+'px';
-   launcher.style.top=clamp(rect.top,0,innerHeight-launcher.offsetHeight)+'px';
+   // Ignorar el resize que Android emite mientras la WebView aún está oculta.
+   if(rect.width<1||rect.height<1)return;
+   launcher.style.left=clamp(rect.left,0,innerWidth-rect.width)+'px';
+   launcher.style.top=clamp(rect.top,0,innerHeight-rect.height)+'px';
    savePosition();
   });
   restorePosition();
