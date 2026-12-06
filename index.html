@@ -3232,19 +3232,24 @@ function smeAssistantCurrentContext(){
 }
 function smeAssistantResolveFollowUp(raw){
  const query=smeAssistantNormalize(raw);
- const demonstrative=/\b(ese|esa|este|esta|el anterior|la anterior|ese mismo|esa misma)\b/.test(query);
- const asksProgress=/\b(que falta|que se hizo|que hicieron|como va|en que quedo|cual es el estado|que queda pendiente|que falta hacer)\b/.test(query);
+ const demonstrative=/\\b(ese|esa|este|esta|el anterior|la anterior|ese mismo|esa misma)\\b/.test(query);
+ const asksProgress=/\\b(que falta|que se hizo|que hicieron|como va|en que quedo|cual es el estado|que queda pendiente|que falta hacer)\\b/.test(query);
  if(!demonstrative&&!asksProgress)return null;
  const context=smeAssistantCurrentContext();
- const wantsWork=/\b(orden|ot|trabajo)\b/.test(query),wantsVehicle=/\b(vehiculo|auto|camioneta)\b/.test(query),wantsClient=/\b(cliente|persona)\b/.test(query),wantsBudget=/\b(presupuesto|cotizacion)\b/.test(query);
+ const wantsWork=/\\b(orden|ot|trabajo)\\b/.test(query),wantsVehicle=/\\b(vehiculo|auto|camioneta)\\b/.test(query),wantsClient=/\\b(cliente|persona)\\b/.test(query),wantsBudget=/\\b(presupuesto|cotizacion)\\b/.test(query);
  const candidates=[];
  if(wantsWork&&context.work)candidates.push({type:'work',record:context.work,label:'la OT '+(context.work.numero||context.work.id)});
  if(wantsVehicle&&context.vehicle)candidates.push({type:'vehicle',record:context.vehicle,label:'el vehículo '+vehicleName(context.vehicle.id)});
  if(wantsClient&&context.client)candidates.push({type:'client',record:context.client,label:'el cliente '+(context.client.nombre||'sin nombre')});
  if(wantsBudget&&context.budget)candidates.push({type:'budget',record:context.budget,label:'el presupuesto '+(context.budget.numero||context.budget.id)});
  if(!wantsWork&&!wantsVehicle&&!wantsClient&&!wantsBudget&&asksProgress){
-  if(context.work)candidates.push({type:'work',record:context.work,label:'la OT '+(context.work.numero||context.work.id)});
-  if(context.budget)candidates.push({type:'budget',record:context.budget,label:'el presupuesto '+(context.budget.numero||context.budget.id)});
+  // La referencia implícita queda limitada al módulo activo: no mezcla registros relacionados.
+  const pageFocus={ 'Órdenes de trabajo':'work','Presupuestos':'budget','Clientes':'client','Vehículos':'vehicle' }[context.page]||null;
+  if(pageFocus==='work'&&context.work)candidates.push({type:'work',record:context.work,label:'la OT '+(context.work.numero||context.work.id)});
+  if(pageFocus==='budget'&&context.budget)candidates.push({type:'budget',record:context.budget,label:'el presupuesto '+(context.budget.numero||context.budget.id)});
+  if(pageFocus==='client'&&context.client)candidates.push({type:'client',record:context.client,label:'el cliente '+(context.client.nombre||'sin nombre')});
+  if(pageFocus==='vehicle'&&context.vehicle)candidates.push({type:'vehicle',record:context.vehicle,label:'el vehículo '+vehicleName(context.vehicle.id)});
+  if(!pageFocus||!candidates.length)return {ambiguous:true,types:['el registro de '+context.page]};
  }
  if(!candidates.length)return null;
  if(candidates.length!==1)return {ambiguous:true,types:candidates.map(x=>x.label)};
