@@ -3925,6 +3925,12 @@ function smeAssistantInit(){
  // Las tarjetas de propuesta se dibujan dentro de #smeAssistantMessages,
  // por eso sus controles necesitan delegación de eventos en ese contenedor.
  document.getElementById('smeAssistantMessages')?.addEventListener('click',e=>{
+  const copy=e.target.closest('[data-assistant-copy]');if(copy){smeAssistantCopyText(copy.dataset.assistantCopy);return}
+  const discardTask=e.target.closest('[data-assistant-discard-task-draft]');if(discardTask){smeAssistantTaskDraft=null;smeAssistantAppend('Borrador temporal de tarea descartado. No se guardó ningún registro.');return}
+  const discardDraft=e.target.closest('[data-assistant-discard-draft]');if(discardDraft){smeAssistantConversationDraft=null;smePendingAssistantBudgetDraft=null;smeAssistantAppend('Borrador temporal descartado. No se guardó ningún presupuesto.');return}
+  const prompt=e.target.closest('[data-assistant-prompt]');if(prompt){const input=document.getElementById('smeAssistantInput');if(input){input.value=prompt.dataset.assistantPrompt;smeAssistantReply(input.value);input.value=''}return}
+  const draftButton=e.target.closest('[data-assistant-draft]');if(draftButton){smePendingAssistantBudgetDraft=draftButton._assistantDraft||null;smeAssistantNavigate('presupuestos','create');return}
+  const go=e.target.closest('[data-assistant-go]');if(go){smeAssistantNavigate(go.dataset.assistantGo,go.dataset.assistantGo==='recepciones'?'create':'view');return}
   const cancel=e.target.closest('[data-assistant-proposal-cancel]');
   if(cancel){smeAssistantCancelActionProposal(cancel.dataset.assistantProposalCancel);return}
   const confirm=e.target.closest('[data-assistant-proposal-confirm]');
