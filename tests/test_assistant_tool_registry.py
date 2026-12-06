@@ -320,6 +320,28 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertNotIn("if(context.budget)candidates.push", resolver)
 
 
+    def test_assistant_review_expands_to_formal_budgets_receptions_and_parts(self):
+        review = SOURCE.split("function smeAssistantReviewRecords()", 1)[1].split("function smeAssistantSyncObservations()", 1)[0]
+        for permission in ("presupuestos", "recepciones", "pedidosRepuestos"):
+            self.assertIn("smeAssistantCan('" + permission + "','view')", review)
+        for rule in (
+            "budget_client_missing", "budget_vehicle_missing", "budget_work_missing",
+            "budget_work_client_mismatch", "budget_work_vehicle_mismatch",
+            "reception_client_missing", "reception_vehicle_missing", "reception_work_missing",
+            "reception_owner_mismatch", "parts_client_missing", "parts_vehicle_missing",
+            "parts_work_missing", "parts_work_client_mismatch", "parts_work_vehicle_mismatch"
+        ):
+            self.assertIn(rule, review)
+        self.assertIn("q.tipo!=='Orientativo'", review)
+        self.assertIn("p.tipo!=='taller'", review)
+
+    def test_assistant_observation_review_does_not_flag_unlinked_orientative_and_workshop_restock_records(self):
+        review = SOURCE.split("function smeAssistantReviewRecords()", 1)[1].split("function smeAssistantSyncObservations()", 1)[0]
+        self.assertIn("filter(q=>q&&q.tipo!=='Orientativo')", review)
+        self.assertIn("filter(p=>p&&p.tipo!=='taller')", review)
+        self.assertIn("if(clientId&&!client)", review)
+        self.assertIn("if(vehicleId&&!vehicle)", review)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
