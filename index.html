@@ -219,6 +219,11 @@ form button{margin-top:10px;width:100%}
 .sme-assistant-compose button.sme-assistant-mic[aria-pressed="true"]{background:transparent!important;color:#d79a79}
 .sme-assistant-compose button.sme-assistant-mic[aria-pressed="true"]{background:#8d392e;color:#fff}.sme-assistant-voice-status{padding:0 12px 9px;background:#19211e;color:#d9c69f;font-size:11px;line-height:1.4}.sme-assistant-voice-status[hidden],.sme-assistant-voice-help[hidden],.sme-assistant-voice-help-toggle[hidden]{display:none}.sme-assistant-voice-help-toggle{display:block;margin:5px 0 0;padding:2px 0;border:0;background:transparent;color:#e5c58f;text-decoration:underline;font:inherit;font-weight:600}.sme-assistant-voice-help{margin-top:6px;padding:8px 10px;border-left:2px solid #b99762;background:#222d29;color:#e2d8c7;white-space:pre-line;font-size:11px;line-height:1.5}
 @media(max-width:520px){#smeAssistantLauncher{right:10px;bottom:calc(72px + env(safe-area-inset-bottom))}#smeAssistantPanel{right:8px;bottom:calc(78px + env(safe-area-inset-bottom));width:calc(100vw - 16px);height:min(76dvh,680px);max-height:calc(100dvh - 102px - env(safe-area-inset-bottom))}}
+/* El panel conserva su altura de diseño; al abrir el teclado solo usa el área realmente visible. */
+#smeAssistantPanel{height:min(76vh,680px);max-height:calc(var(--sme-assistant-visible-height,100dvh) - 24px - env(safe-area-inset-bottom))}
+body.sme-keyboard-open #smeAssistantPanel{bottom:calc(var(--sme-assistant-keyboard-inset,0px) + 12px)}
+body.sme-keyboard-open #smeAssistantPanel .sme-assistant-messages{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+
 
 #smeHelpButton{margin-left:auto;flex:0 0 auto;padding:5px;border:1px solid #786548;border-radius:50%;width:40px;height:40px;background:#163438;color:#e6c68e;font-size:18px}.sme-info-overlay{position:fixed;inset:0;z-index:12000;background:#0009;display:flex;align-items:center;justify-content:center;padding:18px}.sme-info-dialog{width:min(100%,430px);max-height:82vh;overflow:auto;background:#222925;color:#eee4d1;border:1px solid #806b49;border-radius:17px;padding:21px;box-shadow:0 16px 50px #0008}.sme-info-dialog h2{font:600 24px Georgia,serif;color:#e5c58f;margin:0 0 10px}.sme-info-dialog p{font-size:14px;line-height:1.55;color:#d0c6b4}.sme-info-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.sme-info-actions button{flex:1}
 @media(max-width:520px){.home-layout{grid-template-columns:minmax(0,1fr)}.home-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.home-side .home-widget{margin:0}.home-metrics{gap:6px}.home-metrics .dashboard-stat{padding:8px;min-height:80px}.home-metrics .dashboard-stat .stat-label{font-size:10px}.home-metrics .dashboard-stat .stat-value{font-size:20px}.home-feature{min-height:135px;padding:16px}.home-feature strong{font-size:21px}.home-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-side .home-shift{grid-column:1/-1}}
@@ -4128,7 +4133,8 @@ document.getElementById('smeHelpButton')?.addEventListener('click',smeShowContex
 
 // Mantiene visible el campo al tocarlo, antes de empezar a escribir, incluso al final de formularios.
 (function installKeyboardViewportFix(){
- let scheduled=false,forceNext=false,focusToken=0;
+ let scheduled=false,forceNext=false,focusToken=0,keyboardFocusPendingUntil=0;
+ let baselineViewportHeight=window.innerHeight;
  const vv=window.visualViewport;
  const isEditable=el=>!!(el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&!el.readOnly&&el.type!=='checkbox'&&el.type!=='radio');
  const keyboardLikely=el=>!!(el&&(/^(INPUT|TEXTAREA)$/.test(el.tagName))&&el.type!=='checkbox'&&el.type!=='radio');
@@ -4171,8 +4177,21 @@ document.getElementById('smeHelpButton')?.addEventListener('click',smeShowContex
    const forceNow=forceNext;forceNext=false;
    const active=document.activeElement;
    const editable=isEditable(active);
-   const keyboardOpen=keyboardLikely(active)||!!(vv&&(window.innerHeight-vv.height>100||vv.height<window.innerHeight*.85));
+   const viewportHeight=vv?vv.height:window.innerHeight;
+   const viewportReduced=viewportHeight<baselineViewportHeight*.85||window.innerHeight<baselineViewportHeight*.85;
+   const keyboardOpen=viewportReduced||(keyboardLikely(active)&&Date.now()<keyboardFocusPendingUntil);
    document.body.classList.toggle('sme-keyboard-open',keyboardOpen);
+   const assistant=document.getElementById('smeAssistantPanel');
+   if(assistant){
+    if(keyboardOpen){
+     assistant.style.setProperty('--sme-assistant-visible-height',Math.max(180,viewportHeight)+'px');
+     const keyboardInset=vv?Math.max(0,window.innerHeight-(vv.height+vv.offsetTop)):Math.max(0,baselineViewportHeight-window.innerHeight);
+     assistant.style.setProperty('--sme-assistant-keyboard-inset',keyboardInset+'px');
+    }else{
+     assistant.style.removeProperty('--sme-assistant-visible-height');
+     assistant.style.removeProperty('--sme-assistant-keyboard-inset');
+    }
+   }
    if(editable&&(keyboardOpen||forceNow))keepFieldVisible(active);
   });
  };
@@ -4181,8 +4200,11 @@ document.getElementById('smeHelpButton')?.addEventListener('click',smeShowContex
   const token=++focusToken;
   // En Android WebView el visualViewport no siempre cambia al abrir el teclado.
   // Activar el modo teclado desde el foco y ajustar el campo en varios momentos.
-  if(keyboardLikely(e.target))document.body.classList.add('sme-keyboard-open');
-  [0,80,160,280,420,600].forEach(delay=>setTimeout(()=>{
+  if(keyboardLikely(e.target)){
+   keyboardFocusPendingUntil=Date.now()+900;
+   document.body.classList.add('sme-keyboard-open');
+  }
+  [0,80,160,280,420,600,850].forEach(delay=>setTimeout(()=>{
    if(token===focusToken)adjust(true);
   },delay));
  });
@@ -4191,13 +4213,18 @@ document.getElementById('smeHelpButton')?.addEventListener('click',smeShowContex
   setTimeout(()=>{
    if(token!==focusToken)return;
    const active=document.activeElement;
-   if(!isEditable(active))document.body.classList.remove('sme-keyboard-open');
-   else adjust(true);
+   if(!isEditable(active)){
+    keyboardFocusPendingUntil=0;
+    document.body.classList.remove('sme-keyboard-open');
+    const assistant=document.getElementById('smeAssistantPanel');
+    assistant?.style.removeProperty('--sme-assistant-visible-height');
+    assistant?.style.removeProperty('--sme-assistant-keyboard-inset');
+   }else adjust(true);
   },120);
  });
  vv?.addEventListener('resize',()=>adjust(true));vv?.addEventListener('scroll',()=>adjust(true));
  window.addEventListener('resize',()=>adjust(true));
- window.addEventListener('orientationchange',()=>setTimeout(()=>adjust(true),250));
+ window.addEventListener('orientationchange',()=>setTimeout(()=>{baselineViewportHeight=window.innerHeight;keyboardFocusPendingUntil=0;adjust(true)},350));
 })();
 function requireLocalAdmin(){
  try{
