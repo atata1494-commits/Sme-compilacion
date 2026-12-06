@@ -3146,18 +3146,30 @@ function smeAssistantReviewRecords(){
  });
  return findings;
 }
+function smeAssistantCanReviewObservation(item){
+ const category=item&&item.category,rule=String(item&&item.rule||'');
+ if(!['trabajos','presupuestos','recepciones','pedidosRepuestos'].includes(category)||!smeAssistantCan(category,'view'))return false;
+ const needs=[];
+ if(/(?:client|owner)/.test(rule))needs.push('clientes');
+ if(/(?:vehicle|owner)/.test(rule))needs.push('vehiculos');
+ if(/(?:work|_mismatch)/.test(rule)&&category!=='trabajos')needs.push('trabajos');
+ if(rule==='work_vehicle_missing')needs.push('vehiculos');
+ if(rule==='work_client_missing')needs.push('clientes');
+ return needs.every(module=>smeAssistantCan(module,'view'));
+}
 function smeAssistantSyncObservations(){
  if(!smeAuthenticated||!smeCurrentUser)return [];
  const previous=smeAssistantReadObservations(),now=new Date().toISOString(),findings=smeAssistantReviewRecords(),active=new Map(findings.map(item=>[item.key,item]));
  const permitted={trabajos:smeAssistantCan('trabajos','view'),presupuestos:smeAssistantCan('presupuestos','view'),recepciones:smeAssistantCan('recepciones','view'),pedidosRepuestos:smeAssistantCan('pedidosRepuestos','view')};
  const next=previous.map(item=>{
+  if(!smeAssistantCanReviewObservation(item))return item;
   if(active.has(item.key)){const current=active.get(item.key);active.delete(item.key);return {...item,...current,status:item.status==='reviewed'||item.status==='dismissed'?'reviewed':item.status==='snoozed'&&item.snoozedUntil&&new Date(item.snoozedUntil).getTime()>Date.now()?'snoozed':'pending',updatedAt:now,resolvedAt:''}}
   if(!permitted[item.category])return item;
   return item.status==='resolved'?item:{...item,status:'resolved',resolvedAt:now,updatedAt:now};
  });
  active.forEach(item=>next.push({...item,status:'pending',createdAt:now,updatedAt:now,seenAt:'',resolvedAt:''}));
  smeAssistantWriteObservations(next.slice(-100));
- return next.filter(item=>permitted[item.category]&&(item.status==='pending'||item.status==='reviewed'));
+ return next.filter(item=>smeAssistantCanReviewObservation(item)&&(item.status==='pending'||item.status==='reviewed'));
 }
 function smeAssistantIsPrimaryAdmin(){
  if(!smeAuthenticated||!smeCurrentUser)return false;
@@ -3169,7 +3181,7 @@ function smeAssistantSetObservationStatus(key,status,delayMs=0){
  const items=smeAssistantReadObservations(),index=items.findIndex(item=>item.key===key);
  if(index<0)return false;
  const item=items[index],module=item.category;
- if(!['trabajos','presupuestos','recepciones','pedidosRepuestos'].includes(module)||!smeAssistantCan(module,'view'))return false;
+ if(!['trabajos','presupuestos','recepciones','pedidosRepuestos'].includes(module)||!smeAssistantCanReviewObservation(item))return false;
  if(status==='snoozed'&&(!smeAssistantIsPrimaryAdmin()||![3600000,86400000,604800000].includes(Number(delayMs))))return false;
  items[index]={...item,status,updatedAt:new Date().toISOString(),snoozedUntil:status==='snoozed'?new Date(Date.now()+Number(delayMs)).toISOString():'',seenAt:new Date().toISOString()};
  smeAssistantWriteObservations(items);smeAssistantRefreshIndicator();return true;
@@ -3177,9 +3189,9 @@ function smeAssistantSetObservationStatus(key,status,delayMs=0){
 function smeAssistantOpenObservation(item){
  const pages={trabajos:'trabajos',presupuestos:'presupuestos',recepciones:'recepciones',pedidosRepuestos:'pedidosRepuestos'};
  const target=pages[item.category];
- if(!target||!smeAssistantCan(target,'view'))return false;
+ if(!target||!smeAssistantCanReviewObservation(item))return false;
  const current=smeAssistantReadObservations().find(x=>x.key===item.key);
- if(!current||!smeAssistantCan(target,'view'))return false;
+ if(!current||!smeAssistantCanReviewObservation(current))return false;
  smeAssistantSetObservationStatus(item.key,'reviewed');
  smeNavigateTo(target);
  const search=document.getElementById('searchRecords');
