@@ -282,6 +282,13 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertNotIn("diagnostico", review)
         self.assertNotIn("estado==='Finalizado'", review)
 
+
+    def test_assistant_observations_are_not_resolved_when_module_permission_is_unavailable(self):
+        sync = SOURCE.split("function smeAssistantSyncObservations()", 1)[1].split("function smeAssistantSetObservationStatus", 1)[0]
+        self.assertIn("const permitted={trabajos:smeAssistantCan('trabajos','view')", sync)
+        self.assertIn("if(!permitted[item.category])return item", sync)
+        self.assertIn("if(active.has(item.key))", sync)
+
     def test_assistant_observations_resolve_when_the_issue_disappears(self):
         sync = SOURCE.split("function smeAssistantSyncObservations()", 1)[1].split("function smeAssistantSetObservationStatus", 1)[0]
         self.assertIn("status:'resolved'", sync)
