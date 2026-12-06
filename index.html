@@ -3182,7 +3182,7 @@ function smeAssistantOpenObservation(item){
  smeAssistantSetObservationStatus(item.key,'reviewed');
  smeNavigateTo(target);
  const search=document.getElementById('searchRecords');
- if(search){search.value=String(item.title||'').split(' · ')[0];search.dispatchEvent(new Event('input',{bubbles:true}));}
+ if(search&&item.recordId){search.value=String(item.recordId);search.dispatchEvent(new Event('input',{bubbles:true}));}
  return true;
 }
 function smeAssistantRenderObservations(){
