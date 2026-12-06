@@ -227,12 +227,13 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("restore.setAttribute('aria-label','Mostrar '+label)", refresh)
         self.assertIn('smeAssistantRefreshIndicator();', SOURCE.split('function smeAssistantSetMinimized(minimized)',1)[1].split('function smeAssistantRefreshIndicator()',1)[0])
 
-    def test_assistant_shortcut_is_limited_to_five_contextual_workflow_pages(self):
+    def test_assistant_remains_available_across_the_authenticated_app(self):
         refresh = SOURCE.split('function smeAssistantRefreshIndicator()', 1)[1].split('let smeAssistantRecognition', 1)[0]
-        for page in ("'clientes'", "'vehiculos'", "'recepciones'", "'presupuestos'", "'trabajos'"):
-            self.assertIn(page, refresh)
-        self.assertIn('if(!available){badge.hidden=true;restoreBadge.hidden=true;if(panel)panel.hidden=true;return}', refresh)
-        self.assertNotIn("'inicio'", refresh)
+        self.assertIn('const authenticated=!!(smeAuthenticated&&smeCurrentUser);', refresh)
+        self.assertIn('launcher.hidden=!authenticated||minimized;', refresh)
+        self.assertIn('restore.hidden=!authenticated||!minimized;', refresh)
+        self.assertNotIn('contextualPages', refresh)
+        self.assertNotIn('contextAllowed', refresh)
 
     def test_simple_greetings_are_handled_locally_without_model_fallback(self):
         classifier = SOURCE.split("function smeAssistantClassifyIntent", 1)[1].split("function smeAssistantReply", 1)[0]
