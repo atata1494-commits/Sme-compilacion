@@ -210,6 +210,11 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("no se asignó ningún precio automáticamente", summary)
         self.assertIn("Todavía no se guardó ningún presupuesto.", SOURCE)
 
+    def test_assistant_message_input_is_slightly_shorter_without_changing_panel_geometry(self):
+        self.assertIn('#smeAssistantPanel .sme-assistant-compose input{padding:8px 10px;min-height:42px;line-height:1.25;font-size:14px}', SOURCE)
+        self.assertIn('height:min(76vh,680px)', SOURCE)
+        self.assertIn('width:calc(100vw - 16px)', SOURCE)
+
     def test_send_control_is_a_centered_subtle_gold_icon_without_button_plate(self):
         compose = SOURCE.split('<form class="sme-assistant-compose"', 1)[1].split('</form>', 1)[0]
         self.assertIn('class="sme-assistant-send"', compose)
