@@ -58,12 +58,13 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("'pedidosRepuestos','recepciones'", self.html)
 
     def test_new_management_shortcut_starts_reception_only_with_full_workflow_permissions(self):
-        self.assertIn("const newManagement=smeCan('recepciones','edit')&&smeCan('trabajos','edit')&&smeCan('presupuestos','edit')?", self.html)
-        self.assertIn('id="smeNewManagement"', self.html)
+        self.assertIn("const managementSteps=[['clientes','Cliente'],['vehiculos','Vehículo'],['recepciones','Recepción'],['trabajos','Orden'],['presupuestos','Presupuesto']].filter(([key])=>smeCan(key,'view'))", self.html)
+        self.assertIn('aria-label="Atajos del circuito de nueva gestión"', self.html)
         self.assertIn("Nueva gestión", self.html)
-        self.assertIn("newManagement:'<circle cx=\"12\" cy=\"12\" r=\"9\"/>", self.html)
-        self.assertIn("smeRelatedFilter=null;smeNavigateTo('recepciones')", self.html)
-        self.assertIn("Iniciar una recepción y continuar con la orden y el presupuesto", self.html)
+        self.assertIn("data-go=\"'+key+'\"", self.html)
+        self.assertIn("['recepciones','Recepción']", self.html)
+        self.assertIn("['trabajos','Orden']", self.html)
+        self.assertIn("['presupuestos','Presupuesto']", self.html)
 
     def test_dashboard_is_asymmetric_and_can_leave_space_empty(self):
         self.assertIn("home-layout", self.html)
@@ -128,7 +129,7 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("const SME_ASSISTANT_CORE_POLICY=Object.freeze(", self.html)
         self.assertIn("function smeAssistantSafetyReview(query)", self.html)
         self.assertIn("La seguridad de las personas prevalece sobre la rapidez, el costo y la complacencia.", self.html)
-        self.assertIn("const safetyReview=smeAssistantSafetyReview(query);if(safetyReview){smeAssistantAppend(safetyReview);return;}", self.html)
+        self.assertIn("const safetyReview=smeAssistantSafetyReview(query);if(safetyReview){smeAssistantAppend(safetyReview);smeAssistantSetState('alert');return;}", self.html)
         self.assertIn("No voy a darte un visto bueno por compromiso.", self.html)
         self.assertIn("mantené a menores y personas vulnerables fuera del área de trabajo", self.html)
         self.assertIn("No aprobar ni normalizar una condición insegura para agradar al usuario.", self.html)
