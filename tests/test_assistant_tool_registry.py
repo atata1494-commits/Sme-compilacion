@@ -411,8 +411,8 @@ class AssistantToolRegistryTests(unittest.TestCase):
         handler = SOURCE.split("function smeAssistantHandleLocalIntent", 1)[1].split("function smeAssistantPrepareBudgetDraft", 1)[0]
         self.assertIn("work_waiting_parts_without_request", handler)
         helper = SOURCE.split("function smeAssistantExplainObservation", 1)[1].split("function smeAssistantOpenObservation", 1)[0]
-        self.assertIn("La revisión no encontró un pedido de repuestos", helper)
-        self.assertIn("Esto no demuestra que los repuestos no se hayan pedido por otro medio", handler)
+        self.assertIn("work_waiting_parts_without_request", helper)
+        self.assertIn("Esto no demuestra que no se hayan pedido por otro medio", helper)
         self.assertIn("Cómo revisarlo:", helper)
         self.assertIn("No modifiqué ningún registro", helper)
         self.assertIn("smeAssistantCanReviewObservation(item)", handler)
