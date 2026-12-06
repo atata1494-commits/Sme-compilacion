@@ -182,6 +182,9 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("if(!authenticated){badge.hidden=true;restoreBadge.hidden=true;if(panel)panel.hidden=true;return}", self.html)
         self.assertIn("if(assistantLauncher)assistantLauncher.hidden=true;", self.html)
         self.assertIn("#smeAssistantLauncher[hidden]{display:none!important}", self.html)
+        self.assertIn("#smeAssistantLauncher{position:fixed;", self.html)
+        self.assertIn("#smeAssistantRestore{position:relative}", self.html)
+        self.assertNotIn("#smeAssistantLauncher,#smeAssistantRestore{position:relative}", self.html)
 
     def test_assistant_generates_structured_work_and_spare_parts_lists(self):
         self.assertIn("function smeAssistantBuildLists(kind='both')", self.html)
