@@ -79,6 +79,7 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("['presupuestos','Presupuesto']", self.html)
         self.assertIn("#smeManagementDock{position:fixed", self.html)
         self.assertIn("#smeManagementMenu[hidden]{display:none!important}", self.html)
+        self.assertIn("#smeAuthOverlay{position:fixed;inset:0;z-index:13000;", self.html)
 
     def test_dashboard_is_asymmetric_and_can_leave_space_empty(self):
         self.assertIn("home-layout", self.html)
@@ -166,6 +167,7 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("launcher.hidden=!smeAuthenticated||!smeCurrentUser;", self.html)
         self.assertIn("if(!smeAuthenticated||!smeCurrentUser){badge.hidden=true;", self.html)
         self.assertIn("if(assistantLauncher)assistantLauncher.hidden=true;", self.html)
+        self.assertIn("#smeAssistantLauncher[hidden]{display:none!important}", self.html)
 
     def test_assistant_generates_structured_work_and_spare_parts_lists(self):
         self.assertIn("function smeAssistantBuildLists(kind='both')", self.html)
