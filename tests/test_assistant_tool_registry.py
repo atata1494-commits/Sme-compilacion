@@ -265,6 +265,46 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertNotIn("no hay un modelo generativo conectado", handler)
 
 
+    def test_assistant_own_observations_are_user_scoped_and_local(self):
+        self.assertIn("const SME_ASSISTANT_OBSERVATIONS_KEY='sme_assistant_observations_v1:'", SOURCE)
+        self.assertIn("function smeAssistantObservationKey()", SOURCE)
+        self.assertIn("return uid?SME_ASSISTANT_OBSERVATIONS_KEY+uid:''", SOURCE)
+        self.assertIn("function smeAssistantReadObservations()", SOURCE)
+        self.assertIn("function smeAssistantWriteObservations(items)", SOURCE)
+        self.assertIn("items.slice(-100)", SOURCE)
+
+    def test_assistant_review_flags_only_objective_work_order_link_errors(self):
+        review = SOURCE.split("function smeAssistantReviewRecords()", 1)[1].split("function smeAssistantSyncObservations()", 1)[0]
+        self.assertIn("smeAssistantCan('trabajos','view')", review)
+        self.assertIn("work_vehicle_missing", review)
+        self.assertIn("work_client_missing", review)
+        self.assertIn("work_owner_mismatch", review)
+        self.assertNotIn("diagnostico", review)
+        self.assertNotIn("estado==='Finalizado'", review)
+
+    def test_assistant_observations_resolve_when_the_issue_disappears(self):
+        sync = SOURCE.split("function smeAssistantSyncObservations()", 1)[1].split("function smeAssistantSetObservationStatus", 1)[0]
+        self.assertIn("status:'resolved'", sync)
+        self.assertIn("resolvedAt:now", sync)
+        self.assertIn("item.status==='reviewed'||item.status==='dismissed'", sync)
+        self.assertIn("active.delete(item.key)", sync)
+
+    def test_assistant_observation_actions_never_modify_business_records(self):
+        status = SOURCE.split("function smeAssistantSetObservationStatus", 1)[1].split("function smeAssistantRenderObservations", 1)[0]
+        self.assertIn("['reviewed','dismissed'].includes(status)", status)
+        self.assertIn("smeAssistantWriteObservations(items)", status)
+        self.assertNotIn("db.", status)
+        self.assertNotIn("save()", status)
+
+    def test_assistant_observations_are_displayed_only_when_the_user_opens_assistant(self):
+        opener = SOURCE.split("function smeAssistantOpen()", 1)[1].split("function smeAssistantPrepareBudgetDraft", 1)[0]
+        self.assertIn("smeAssistantRenderObservations()", opener)
+        renderer = SOURCE.split("function smeAssistantRenderObservations()", 1)[1].split("function smeAssistantStatus()", 1)[0]
+        self.assertIn("Marcar revisado", renderer)
+        self.assertIn("Descartar", renderer)
+        self.assertIn("textContent=item.detail", renderer)
+        self.assertIn("data-assistant-observation-key", SOURCE)
+
     def test_implicit_followups_stay_within_the_active_module(self):
         resolver = SOURCE.split("function smeAssistantResolveFollowUp", 1)[1].split("function smeAssistantNavigate", 1)[0]
         self.assertIn("'Órdenes de trabajo':'work'", resolver)
