@@ -176,7 +176,7 @@ form button{margin-top:10px;width:100%}
 @keyframes smeAutomatonListen{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
 @media(prefers-reduced-motion:reduce){#smeAssistantLauncher .sme-automaton-icon{animation:none!important}}
 #smeAssistantPanel .sme-assistant-mark .sme-automaton-icon{width:34px;height:34px;stroke:none;fill:none}
-#smeAssistantLauncher{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}#smeAssistantLauncher.sme-assistant-drag-ready{box-shadow:0 0 0 3px rgba(226,189,121,.3),0 3px 14px #0009}#smeAssistantLauncher.sme-assistant-dragging{cursor:grabbing;touch-action:none;transition:none}
+#smeAssistantLauncher{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}#smeAssistantLauncher.sme-assistant-drag-ready{box-shadow:0 0 0 3px rgba(226,189,121,.3),0 3px 14px #0009}#smeAssistantLauncher.sme-assistant-dragging{cursor:grabbing;touch-action:none;transition:none}
 #smeAssistantBadge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border:1px solid #202925;border-radius:12px;background:#b64b37;color:#fff4e9;font:700 10px/1 Arial,sans-serif}
 #smeAssistantBadge[hidden]{display:none}
 #smeAssistantPanel{position:fixed;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:11995;width:min(440px,calc(100vw - 24px));height:min(58dvh,560px);max-height:calc(100dvh - 100px - env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:hidden;border:1px solid #8c714a;border-radius:17px;background:#202925;color:#eee4d1;box-shadow:0 16px 48px #000b}
@@ -3729,6 +3729,7 @@ function smeAssistantInit(){
  const launcher=document.getElementById('smeAssistantLauncher');
  if(launcher){
   const positionKey='sme_assistant_bubble_position_v1';
+  const holdDuration=1200;
   let holdTimer=null,holdStarted=false,dragging=false,moved=false,startX=0,startY=0,originX=0,originY=0,suppressClick=false;
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const savePosition=()=>{
@@ -3745,20 +3746,25 @@ function smeAssistantInit(){
     }
    }catch(_){}
   };
+  const signalDragReady=()=>{
+   holdStarted=true;
+   launcher.classList.add('sme-assistant-drag-ready');
+   try{
+    if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate(35);
+    else if(window.Capacitor?.Plugins?.Haptics?.impact)window.Capacitor.Plugins.Haptics.impact({style:'LIGHT'}).catch(()=>{});
+   }catch(_){}
+  };
   const clearHold=()=>{if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null}};
   launcher.addEventListener('pointerdown',event=>{
    if(event.button!==undefined&&event.button!==0)return;
    clearHold();holdStarted=false;dragging=false;moved=false;suppressClick=false;
    startX=event.clientX;startY=event.clientY;
    const rect=launcher.getBoundingClientRect();originX=rect.left;originY=rect.top;
-   holdTimer=setTimeout(()=>{
-    holdStarted=true;launcher.classList.add('sme-assistant-drag-ready');
-    try{launcher.setPointerCapture(event.pointerId)}catch(_){}
-   },1500);
+   holdTimer=setTimeout(()=>{holdTimer=null;signalDragReady();try{launcher.setPointerCapture(event.pointerId)}catch(_){}},holdDuration);
   });
   launcher.addEventListener('pointermove',event=>{
    if(holdTimer!==null&&!holdStarted){
-    if(Math.hypot(event.clientX-startX,event.clientY-startY)>9)clearHold();
+    if(Math.hypot(event.clientX-startX,event.clientY-startY)>22)clearHold();
     return;
    }
    if(!holdStarted)return;
