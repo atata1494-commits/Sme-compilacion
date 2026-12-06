@@ -206,7 +206,7 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("try{launcher.setPointerCapture(event.pointerId)}catch(_){}", self.html)
         self.assertIn("holdTimer=setTimeout(()=>{holdTimer=null;signalDragReady()},holdDuration);", self.html)
         self.assertIn("if(!holdStarted)return;", self.html)
-        self.assertIn("launcher.classList.add('sme-assistant-drag-ready')", self.html)
+        self.assertIn("launcher.classList.add('sme-assistant-drag-ready','sme-assistant-dragging')", self.html)
         self.assertIn('#smeAssistantLauncher.sme-assistant-drag-ready::after', self.html)
         self.assertIn('inset:-14px', self.html)
         self.assertIn("requestAnimationFrame(()=>{", self.html)
