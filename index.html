@@ -3895,7 +3895,7 @@ function smeAssistantInit(){
  const launcher=document.getElementById('smeAssistantLauncher');
  if(launcher){
   const positionKey='sme_assistant_bubble_position_v1';
-  const holdDuration=900;
+  const holdDuration=600;
   let holdTimer=null,holdStarted=false,dragging=false,moved=false,startX=0,startY=0,originX=0,originY=0,suppressClick=false;
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const savePosition=()=>{
@@ -3919,13 +3919,14 @@ function smeAssistantInit(){
    }catch(_){}
   };
   const signalDragReady=()=>{
-   holdStarted=true;
-   launcher.classList.add('sme-assistant-drag-ready');
-   // Esperar al primer repintado del aro antes de dar la confirmación táctil.
+   // Habilitar el arrastre ANTES de solicitar la vibración. Así, cuando se siente,
+   // el siguiente movimiento del dedo ya puede desplazar la burbuja.
+   holdStarted=true;dragging=true;
+   launcher.classList.add('sme-assistant-drag-ready','sme-assistant-dragging');
    requestAnimationFrame(()=>{
     if(!holdStarted)return;
     try{
-     if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate(35);
+     if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate(25);
      else if(window.Capacitor?.Plugins?.Haptics?.impact)window.Capacitor.Plugins.Haptics.impact({style:'LIGHT'}).catch(()=>{});
     }catch(_){}
    });
@@ -3938,7 +3939,9 @@ function smeAssistantInit(){
    clearHold();holdStarted=false;dragging=false;moved=false;suppressClick=false;
    startX=event.clientX;startY=event.clientY;
    const rect=launcher.getBoundingClientRect();originX=rect.left;originY=rect.top;
-   holdTimer=setTimeout(()=>{holdTimer=null;try{launcher.setPointerCapture(event.pointerId)}catch(_){}signalDragReady()},holdDuration);
+   // Capturar el puntero desde pointerdown, no después del temporizador.
+   try{launcher.setPointerCapture(event.pointerId)}catch(_){}
+   holdTimer=setTimeout(()=>{holdTimer=null;signalDragReady()},holdDuration);
   });
   launcher.addEventListener('pointermove',event=>{
    if(holdTimer!==null&&!holdStarted){
