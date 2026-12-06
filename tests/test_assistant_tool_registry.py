@@ -294,11 +294,14 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("status:'resolved'", sync)
         self.assertIn("resolvedAt:now", sync)
         self.assertIn("item.status==='reviewed'||item.status==='dismissed'", sync)
+        self.assertIn("item.status==='snoozed'", sync)
         self.assertIn("active.delete(item.key)", sync)
 
     def test_assistant_observation_actions_never_modify_business_records(self):
         status = SOURCE.split("function smeAssistantSetObservationStatus", 1)[1].split("function smeAssistantRenderObservations", 1)[0]
-        self.assertIn("['reviewed','dismissed'].includes(status)", status)
+        self.assertIn("['reviewed','snoozed'].includes(status)", status)
+        self.assertIn("smeAssistantIsPrimaryAdmin()", status)
+        self.assertIn("smeAssistantCan(module,'view')", status)
         self.assertIn("smeAssistantWriteObservations(items)", status)
         self.assertNotIn("db.", status)
         self.assertNotIn("save()", status)
@@ -307,10 +310,31 @@ class AssistantToolRegistryTests(unittest.TestCase):
         opener = SOURCE.split("function smeAssistantOpen()", 1)[1].split("function smeAssistantPrepareBudgetDraft", 1)[0]
         self.assertIn("smeAssistantRenderObservations()", opener)
         renderer = SOURCE.split("function smeAssistantRenderObservations()", 1)[1].split("function smeAssistantStatus()", 1)[0]
-        self.assertIn("Marcar revisado", renderer)
-        self.assertIn("Descartar", renderer)
+        self.assertIn("Marcar visto", renderer)
+        self.assertIn("Ver registro", renderer)
+        self.assertIn("Ignorar 24 horas", renderer)
+        self.assertIn("smeAssistantIsPrimaryAdmin()", renderer)
         self.assertIn("textContent=item.detail", renderer)
         self.assertIn("data-assistant-observation-key", SOURCE)
+
+
+    def test_observation_actions_are_permission_filtered_and_admin_snooze_is_temporary(self):
+        sync = SOURCE.split("function smeAssistantSyncObservations()", 1)[1].split("function smeAssistantIsPrimaryAdmin", 1)[0]
+        status = SOURCE.split("function smeAssistantSetObservationStatus", 1)[1].split("function smeAssistantOpenObservation", 1)[0]
+        renderer = SOURCE.split("function smeAssistantRenderObservations()", 1)[1].split("function smeAssistantStatus()", 1)[0]
+        self.assertIn("return next.filter(item=>permitted[item.category]", sync)
+        self.assertIn("!smeAssistantIsPrimaryAdmin()", status)
+        self.assertIn("snoozedUntil", status)
+        self.assertIn("[3600000,86400000,604800000]", status)
+        self.assertIn("Ignorar 1 hora", renderer)
+        self.assertIn("Ignorar 7 días", renderer)
+        self.assertIn("if(smeAssistantIsPrimaryAdmin())", renderer)
+
+    def test_open_observation_rechecks_permissions_and_navigates_to_its_module(self):
+        opener = SOURCE.split("function smeAssistantOpenObservation", 1)[1].split("function smeAssistantRenderObservations", 1)[0]
+        self.assertIn("smeAssistantCan(target,'view')", opener)
+        self.assertIn("smeNavigateTo(target)", opener)
+        self.assertIn("search.dispatchEvent(new Event('input'", opener)
 
     def test_implicit_followups_stay_within_the_active_module(self):
         resolver = SOURCE.split("function smeAssistantResolveFollowUp", 1)[1].split("function smeAssistantNavigate", 1)[0]
