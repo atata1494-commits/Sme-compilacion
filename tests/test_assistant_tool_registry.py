@@ -199,5 +199,14 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("crear", task_handler)
 
 
+    def test_simple_greetings_are_handled_locally_without_model_fallback(self):
+        classifier = SOURCE.split("function smeAssistantClassifyIntent", 1)[1].split("function smeAssistantReply", 1)[0]
+        handler = SOURCE.split("function smeAssistantHandleLocalIntent", 1)[1].split("function smeAssistantIsMinimized", 1)[0]
+        self.assertIn("intent:'greeting'", classifier)
+        self.assertIn("requiresModel:false", classifier)
+        self.assertIn("¡Hola! ¿Qué necesitás resolver en el taller?", handler)
+        self.assertIn("if(/^(hola|buen dia|buenas|buenas tardes|buenas noches|que tal|como estas|como va)$/.test(query))", handler)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
