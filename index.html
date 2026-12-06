@@ -217,7 +217,7 @@ form button{margin-top:10px;width:100%}
 .sme-assistant-compose button.sme-assistant-mic{width:36px;min-width:36px;max-width:36px;height:43px;flex:0 0 36px;align-self:center;display:flex;align-items:center;justify-content:center;padding:0;margin:0;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#e5c58f;font-size:0;line-height:1}
 .sme-assistant-compose button.sme-assistant-mic svg{display:block;width:27px;height:27px;flex:0 0 27px;margin:0;transform:none}
 .sme-assistant-compose button.sme-assistant-mic[aria-pressed="true"]{background:transparent!important;color:#d79a79}
-.sme-assistant-compose button.sme-assistant-mic[aria-pressed="true"]{background:#8d392e;color:#fff}.sme-assistant-voice-status{padding:0 12px 9px;background:#19211e;color:#d9c69f;font-size:11px;line-height:1.4}.sme-assistant-voice-status[hidden]{display:none}
+.sme-assistant-compose button.sme-assistant-mic[aria-pressed="true"]{background:#8d392e;color:#fff}.sme-assistant-voice-status{padding:0 12px 9px;background:#19211e;color:#d9c69f;font-size:11px;line-height:1.4}.sme-assistant-voice-status[hidden],.sme-assistant-voice-help[hidden],.sme-assistant-voice-help-toggle[hidden]{display:none}.sme-assistant-voice-help-toggle{display:block;margin:5px 0 0;padding:2px 0;border:0;background:transparent;color:#e5c58f;text-decoration:underline;font:inherit;font-weight:600}.sme-assistant-voice-help{margin-top:6px;padding:8px 10px;border-left:2px solid #b99762;background:#222d29;color:#e2d8c7;white-space:pre-line;font-size:11px;line-height:1.5}
 @media(max-width:520px){#smeAssistantLauncher{right:10px;bottom:calc(72px + env(safe-area-inset-bottom))}#smeAssistantPanel{right:8px;bottom:calc(78px + env(safe-area-inset-bottom));width:calc(100vw - 16px);height:min(76dvh,680px);max-height:calc(100dvh - 102px - env(safe-area-inset-bottom))}}
 
 #smeHelpButton{margin-left:auto;flex:0 0 auto;padding:5px;border:1px solid #786548;border-radius:50%;width:40px;height:40px;background:#163438;color:#e6c68e;font-size:18px}.sme-info-overlay{position:fixed;inset:0;z-index:12000;background:#0009;display:flex;align-items:center;justify-content:center;padding:18px}.sme-info-dialog{width:min(100%,430px);max-height:82vh;overflow:auto;background:#222925;color:#eee4d1;border:1px solid #806b49;border-radius:17px;padding:21px;box-shadow:0 16px 50px #0008}.sme-info-dialog h2{font:600 24px Georgia,serif;color:#e5c58f;margin:0 0 10px}.sme-info-dialog p{font-size:14px;line-height:1.55;color:#d0c6b4}.sme-info-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.sme-info-actions button{flex:1}
@@ -297,7 +297,7 @@ form button{margin-top:10px;width:100%}
  <div class="sme-assistant-head"><button type="button" id="smeAssistantMinimize" class="sme-assistant-close" aria-label="Minimizar asistente" title="Minimizar">−</button><span class="sme-assistant-mark"><svg class="sme-automaton-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M17 20 20 12Q32 5 44 12l3 8" fill="#183b3a" stroke="#c59a58" stroke-width="2.4" stroke-linejoin="round"/><rect x="25" y="5" width="14" height="9" rx="4" fill="#b98743" stroke="#e1bd79" stroke-width="1.5"/><circle cx="32" cy="9" r="3" fill="#ffe0a0"/><path d="M12 25Q12 17 21 17H43Q52 17 52 25V43Q52 49 45 50H19Q12 49 12 43Z" fill="#173638" stroke="#b58a4e" stroke-width="2.5"/><circle cx="23" cy="33" r="9" fill="#c18e45" stroke="#e4c27f" stroke-width="2"/><circle cx="41" cy="33" r="9" fill="#c18e45" stroke="#e4c27f" stroke-width="2"/><circle cx="23" cy="33" r="5.7" fill="#302a20"/><circle cx="41" cy="33" r="5.7" fill="#302a20"/><circle cx="24.5" cy="31" r="2" fill="#ffe4ad"/><circle cx="42.5" cy="31" r="2" fill="#ffe4ad"/><path d="M7 28h5M52 28h5M7 39h5M52 39h5" stroke="#c59a58" stroke-width="3" stroke-linecap="round"/><path d="M20 50 17 56H47L44 50" fill="#263d36" stroke="#b58a4e" stroke-width="2"/><rect x="24" y="52" width="16" height="7" rx="2" fill="#a8793d" stroke="#e0bd79" stroke-width="1.2"/><path d="M27 55h10" stroke="#3b2d1c" stroke-width="1.4"/></svg></span><span class="sme-assistant-head-copy"><strong>Asistente SME</strong><small>Ayuda operativa local. No soy IA ni invento datos: trabajo con la información disponible y señalo lo que falta.</small></span><button type="button" class="sme-assistant-close" id="smeAssistantClose" aria-label="Cerrar">×</button></div>
  <div class="sme-assistant-messages" id="smeAssistantMessages" aria-live="polite"></div>
  <div class="sme-assistant-actions" id="smeAssistantSuggestions"></div>
- <form class="sme-assistant-compose" id="smeAssistantForm"><button type="button" id="smeAssistantMic" class="sme-assistant-mic" aria-label="Hablarle al asistente" title="Dictar consulta"><svg viewBox="0 0 32 32" role="img" aria-hidden="true"><rect x="11" y="4" width="10" height="17" rx="5"/><path d="M7 15v2a9 9 0 0 0 18 0v-2M16 26v3M11 29h10M13 9h6M13 13h6M13 17h6"/></svg></button><input id="smeAssistantInput" type="text" autocomplete="off" placeholder="Escribí o hablá con el asistente…" aria-label="Escribí tu consulta"><button type="submit" aria-label="Enviar">➜</button></form><div id="smeAssistantVoiceStatus" class="sme-assistant-voice-status" role="status" aria-live="polite" hidden></div>
+ <form class="sme-assistant-compose" id="smeAssistantForm"><button type="button" id="smeAssistantMic" class="sme-assistant-mic" aria-label="Hablarle al asistente" title="Dictar consulta"><svg viewBox="0 0 32 32" role="img" aria-hidden="true"><rect x="11" y="4" width="10" height="17" rx="5"/><path d="M7 15v2a9 9 0 0 0 18 0v-2M16 26v3M11 29h10M13 9h6M13 13h6M13 17h6"/></svg></button><input id="smeAssistantInput" type="text" autocomplete="off" placeholder="Escribí o hablá con el asistente…" aria-label="Escribí tu consulta"><button type="submit" aria-label="Enviar">➜</button></form><div id="smeAssistantVoiceStatus" class="sme-assistant-voice-status" role="status" aria-live="polite" hidden><span id="smeAssistantVoiceStatusText"></span><button type="button" id="smeAssistantVoiceHelpToggle" class="sme-assistant-voice-help-toggle" aria-expanded="false" hidden>¿Cómo solucionarlo?</button><div id="smeAssistantVoiceHelp" class="sme-assistant-voice-help" hidden></div></div>
 </section>
 <script type="module">
 import { openSMEStorage } from './src/storage/sqlite-store.js';
@@ -3749,12 +3749,27 @@ function smeAssistantRefreshIndicator(){
 }
 let smeAssistantRecognition=null,smeAssistantListening=false;
 let smeAssistantVoiceStatusTimer=null;
+function smeAssistantVoiceHelpFor(message){
+ if(message.includes('No se concedió permiso'))return '1. Abrí Ajustes de Android.\n2. Entrá en Aplicaciones → SME → Permisos → Micrófono.\n3. Elegí “Permitir” y volvé a abrir el asistente.\nSi ya estaba permitido, cerrá y volvé a abrir SME.';
+ if(message.includes('No pude iniciar el micrófono'))return 'Revisá que SME tenga permiso de micrófono en Ajustes → Aplicaciones → SME → Permisos. Comprobá también que el acceso general al micrófono de Android esté activado. Después, volvé a intentar.';
+ if(message.includes('No llegué a escuchar'))return 'Acercate al teléfono, hablá con claridad y comprobá que no haya mucho ruido alrededor. Si vuelve a fallar, probá el dictado del teclado de Android.';
+ if(message.includes('No se pudo completar el dictado'))return 'Comprobá la conexión a internet y que el servicio de reconocimiento de voz de Android esté disponible. También podés dictar desde el micrófono del teclado o escribir normalmente.';
+ if(message.includes('reconocimiento de voz directo no está disponible'))return 'Esta versión de Android no ofrece reconocimiento de voz directo dentro de SME. Tocá el campo de texto y usá el micrófono del teclado de Android; revisá el texto y después enviá la consulta.';
+ return '';
+}
 function smeAssistantVoiceMessage(message){
- const status=document.getElementById('smeAssistantVoiceStatus');if(!status)return;
+ const status=document.getElementById('smeAssistantVoiceStatus');
+ const text=document.getElementById('smeAssistantVoiceStatusText');
+ const toggle=document.getElementById('smeAssistantVoiceHelpToggle');
+ const help=document.getElementById('smeAssistantVoiceHelp');
+ if(!status||!text||!toggle||!help)return;
  if(smeAssistantVoiceStatusTimer){clearTimeout(smeAssistantVoiceStatusTimer);smeAssistantVoiceStatusTimer=null}
- status.textContent=message;status.hidden=!message;
+ text.textContent=message;status.hidden=!message;
+ const instructions=smeAssistantVoiceHelpFor(message);
+ toggle.hidden=!instructions;toggle.setAttribute('aria-expanded','false');toggle.textContent='¿Cómo solucionarlo?';
+ help.textContent=instructions;help.hidden=true;
  if(message&&!message.startsWith('Te escucho')){
-  smeAssistantVoiceStatusTimer=setTimeout(()=>{status.hidden=true;status.textContent='';smeAssistantVoiceStatusTimer=null},6500);
+  smeAssistantVoiceStatusTimer=setTimeout(()=>{status.hidden=true;text.textContent='';help.textContent='';smeAssistantVoiceStatusTimer=null},6500);
  }
 }
 function smeAssistantStopVoice(){
@@ -3793,6 +3808,14 @@ function smeAssistantInit(){
  document.getElementById('smeAssistantMinimize')?.addEventListener('click',()=>smeAssistantSetMinimized(true));
  document.getElementById('smeAssistantMic')?.addEventListener('click',smeAssistantStartVoice);
  document.getElementById('smeAssistantInput')?.addEventListener('input',()=>smeAssistantVoiceMessage(''));
+ document.getElementById('smeAssistantVoiceHelpToggle')?.addEventListener('click',()=>{
+  const help=document.getElementById('smeAssistantVoiceHelp');
+  const toggle=document.getElementById('smeAssistantVoiceHelpToggle');
+  if(!help||!toggle)return;
+  const opening=help.hidden;help.hidden=!opening;toggle.setAttribute('aria-expanded',String(opening));
+  if(opening&&smeAssistantVoiceStatusTimer){clearTimeout(smeAssistantVoiceStatusTimer);smeAssistantVoiceStatusTimer=null}
+  else if(!opening){smeAssistantVoiceStatusTimer=setTimeout(()=>{const status=document.getElementById('smeAssistantVoiceStatus');const text=document.getElementById('smeAssistantVoiceStatusText');if(status)status.hidden=true;if(text)text.textContent='';smeAssistantVoiceStatusTimer=null},6500)}
+ });
  const launcher=document.getElementById('smeAssistantLauncher');
  if(launcher){
   const positionKey='sme_assistant_bubble_position_v1';

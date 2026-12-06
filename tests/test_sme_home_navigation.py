@@ -159,6 +159,12 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("startsWith('Te escucho')", self.html)
         self.assertIn("smeAssistantVoiceStatusTimer=setTimeout", self.html)
         self.assertIn("addEventListener('input',()=>smeAssistantVoiceMessage(''))", self.html)
+        self.assertIn('id="smeAssistantVoiceHelpToggle"', self.html)
+        self.assertIn('id="smeAssistantVoiceHelp"', self.html)
+        self.assertIn("function smeAssistantVoiceHelpFor(message)", self.html)
+        self.assertIn("Aplicaciones → SME → Permisos → Micrófono", self.html)
+        self.assertIn("toggle.hidden=!instructions", self.html)
+        self.assertIn("if(opening&&smeAssistantVoiceStatusTimer)", self.html)
 
     def test_assistant_launcher_is_compact_and_shows_attention_badge(self):
         self.assertIn('id="smeAssistantBadge"', self.html)
