@@ -54,6 +54,19 @@ class FormValidationPreservationTests(unittest.TestCase):
         self.assertIn("document.body.classList.remove('sme-keyboard-open')", SOURCE)
 
 
+    def test_android_keyboard_close_prefers_visual_viewport_to_stale_layout_height(self):
+        self.assertIn(
+            "const viewportReduced=vv?viewportHeight<baselineViewportHeight*.85:window.innerHeight<baselineViewportHeight*.85;",
+            SOURCE,
+        )
+        self.assertNotIn(
+            "viewportHeight<baselineViewportHeight*.85||window.innerHeight<baselineViewportHeight*.85",
+            SOURCE,
+        )
+        self.assertIn("assistant?.style.removeProperty('--sme-assistant-visible-height');", SOURCE)
+        self.assertIn("assistant?.style.removeProperty('--sme-assistant-keyboard-inset');", SOURCE)
+
+
     def test_android_back_from_subpage_returns_to_parent_menu(self):
         handler = SOURCE.split("async function smeHandleHardwareBack(){", 1)[1].split("async function save()", 1)[0]
         self.assertIn("const SME_BACK_PARENT_BY_PAGE=Object.freeze({", SOURCE)
