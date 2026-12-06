@@ -162,7 +162,7 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("smeAssistantRefreshIndicator();", self.html)
         self.assertIn("#smeAssistantBadge[hidden]{display:none}", self.html)
         self.assertIn('aria-label="Abrir Asistente SME"', self.html)
-        self.assertIn("launcher.hidden=!smeAuthenticated||!smeCurrentUser;", self.html)
+        self.assertIn("launcher.hidden=!authenticated||smeAssistantIsMinimized();", self.html)
         self.assertIn("if(!smeAuthenticated||!smeCurrentUser){badge.hidden=true;", self.html)
         self.assertIn("if(assistantLauncher)assistantLauncher.hidden=true;", self.html)
         self.assertIn("#smeAssistantLauncher[hidden]{display:none!important}", self.html)
