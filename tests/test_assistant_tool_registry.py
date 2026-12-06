@@ -340,9 +340,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
 
     def test_assistant_never_analyzes_related_entities_without_their_view_permission(self):
         review = SOURCE.split("function smeAssistantReviewRecords()", 1)[1].split("function smeAssistantSyncObservations()", 1)[0]
-        self.assertIn("const canClients=smeAssistantCan('clientes','view')", review)
-        self.assertIn("const canVehicles=smeAssistantCan('vehiculos','view')", review)
-        self.assertIn("const canWorks=smeAssistantCan('trabajos','view')", review)
+        self.assertIn("const canClients=smeAssistantCan('clientes','view'),canVehicles=smeAssistantCan('vehiculos','view'),canWorks=smeAssistantCan('trabajos','view')", review)
         self.assertIn("canVehicles&&vehicleId&&!vehicle", review)
         self.assertIn("canClients&&clientId&&!findClient(clientId)", review)
         self.assertIn("canWorks&&workId&&!work", review)
