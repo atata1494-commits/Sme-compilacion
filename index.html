@@ -1069,8 +1069,9 @@ function smeRenderManagementDock(){
  const toggle=document.getElementById('smeManagementToggle');
  if(!dock||!menu||!toggle)return;
  const steps=[['clientes','Cliente'],['vehiculos','Vehículo'],['recepciones','Recepción'],['trabajos','Orden'],['presupuestos','Presupuesto']].filter(([key])=>smeCan(key,'view'));
- // El acceso rápido pertenece a la sesión de trabajo: nunca debe mostrarse en configuración ni ingreso.
- dock.hidden=!smeAuthenticated||!smeCurrentUser||steps.length===0;
+ // Atajos exclusivos del circuito de ingreso: solo entre Cliente, Vehículo, Recepción, Orden y Presupuesto.
+ const workflowPages=['clientes','vehiculos','recepciones','trabajos','presupuestos'];
+ dock.hidden=!smeAuthenticated||!smeCurrentUser||!workflowPages.includes(page)||steps.length===0;
  menu.innerHTML=steps.map(([key,label],index)=>'<button type="button" class="sme-management-step'+(page===key?' is-current':'')+'" data-go="'+key+'"><span class="sme-management-step-number">'+(index+1)+'</span><span>'+label+'</span>'+(page===key?'<span class="sme-management-current">Actual</span>':'')+'</button>').join('<span class="sme-management-step-arrow" aria-hidden="true">›</span>');
  menu.hidden=!smeManagementDockOpen;
  toggle.setAttribute('aria-expanded',String(smeManagementDockOpen));
