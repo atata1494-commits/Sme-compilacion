@@ -57,14 +57,26 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("else if(page==='pedidosRepuestos') smeRepuestosQuickPage();", self.html)
         self.assertIn("'pedidosRepuestos','recepciones'", self.html)
 
-    def test_new_management_shortcut_starts_reception_only_with_full_workflow_permissions(self):
-        self.assertIn("const managementSteps=[['clientes','Cliente'],['vehiculos','Vehículo'],['recepciones','Recepción'],['trabajos','Orden'],['presupuestos','Presupuesto']].filter(([key])=>smeCan(key,'view'))", self.html)
-        self.assertIn('aria-label="Atajos del circuito de nueva gestión"', self.html)
+    def test_new_management_dock_is_persistent_collapsible_and_permission_aware(self):
+        self.assertIn('id="smeManagementDock"', self.html)
+        self.assertIn('id="smeManagementToggle"', self.html)
+        self.assertIn('id="smeManagementMenu"', self.html)
+        self.assertIn("let smeManagementDockOpen=false;", self.html)
+        self.assertIn("function smeRenderManagementDock()", self.html)
+        self.assertIn("dock.hidden=steps.length===0||page==='inicio';", self.html)
+        self.assertIn(".filter(([key])=>smeCan(key,'view'))", self.html)
+        self.assertIn("menu.hidden=!smeManagementDockOpen;", self.html)
+        self.assertIn("smeManagementDockOpen=!smeManagementDockOpen;", self.html)
+        self.assertIn("smeManagementDockOpen=false;smeRenderManagementDock()", self.html)
+        self.assertIn("smeRenderManagementDock();", self.html)
         self.assertIn("Nueva gestión", self.html)
-        self.assertIn("data-go=\"'+key+'\"", self.html)
+        self.assertIn("['clientes','Cliente']", self.html)
+        self.assertIn("['vehiculos','Vehículo']", self.html)
         self.assertIn("['recepciones','Recepción']", self.html)
         self.assertIn("['trabajos','Orden']", self.html)
         self.assertIn("['presupuestos','Presupuesto']", self.html)
+        self.assertIn("#smeManagementDock{position:fixed", self.html)
+        self.assertIn("#smeManagementMenu[hidden]{display:none!important}", self.html)
 
     def test_dashboard_is_asymmetric_and_can_leave_space_empty(self):
         self.assertIn("home-layout", self.html)
