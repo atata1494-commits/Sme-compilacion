@@ -222,7 +222,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
     def test_alert_badge_survives_assistant_minimization_and_is_accessible(self):
         self.assertIn('id="smeAssistantRestoreBadge"', SOURCE)
         refresh = SOURCE.split('function smeAssistantRefreshIndicator()', 1)[1].split('let smeAssistantRecognition', 1)[0]
-        self.assertIn("const available=authenticated&&contextAllowed", refresh)
+        self.assertIn("launcher.hidden=!authenticated||minimized;", refresh)
         self.assertIn('[badge,restoreBadge].forEach(node=>', refresh)
         self.assertIn("restore.setAttribute('aria-label','Mostrar '+label)", refresh)
         self.assertIn('smeAssistantRefreshIndicator();', SOURCE.split('function smeAssistantSetMinimized(minimized)',1)[1].split('function smeAssistantRefreshIndicator()',1)[0])
