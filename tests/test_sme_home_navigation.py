@@ -63,8 +63,9 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn('id="smeManagementMenu"', self.html)
         self.assertIn("let smeManagementDockOpen=false;", self.html)
         self.assertIn("function smeRenderManagementDock()", self.html)
-        self.assertIn("dock.hidden=!smeAuthenticated||!smeCurrentUser||steps.length===0;", self.html)
-        self.assertIn("El acceso rápido pertenece a la sesión de trabajo", self.html)
+        self.assertIn("const workflowPages=['clientes','vehiculos','recepciones','trabajos','presupuestos'];", self.html)
+        self.assertIn("dock.hidden=!smeAuthenticated||!smeCurrentUser||!workflowPages.includes(page)||steps.length===0;", self.html)
+        self.assertIn("Atajos exclusivos del circuito de ingreso", self.html)
         self.assertIn(".filter(([key])=>smeCan(key,'view'))", self.html)
         self.assertIn("menu.hidden=!smeManagementDockOpen;", self.html)
         self.assertIn("smeManagementDockOpen=!smeManagementDockOpen;", self.html)
@@ -162,6 +163,9 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("smeAssistantRefreshIndicator();", self.html)
         self.assertIn("#smeAssistantBadge[hidden]{display:none}", self.html)
         self.assertIn('aria-label="Abrir Asistente SME"', self.html)
+        self.assertIn("launcher.hidden=!smeAuthenticated||!smeCurrentUser;", self.html)
+        self.assertIn("if(!smeAuthenticated||!smeCurrentUser){badge.hidden=true;", self.html)
+        self.assertIn("if(assistantLauncher)assistantLauncher.hidden=true;", self.html)
 
     def test_assistant_generates_structured_work_and_spare_parts_lists(self):
         self.assertIn("function smeAssistantBuildLists(kind='both')", self.html)
