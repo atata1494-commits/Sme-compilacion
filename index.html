@@ -163,6 +163,7 @@ form button{margin-top:10px;width:100%}
 /* Asistente operativo local de SME: reglas determinísticas, sin servicios externos. */
 #smeAssistantLauncher{position:fixed;right:13px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:11990;width:43px;height:43px;display:grid;place-items:center;padding:0;border:1px solid #9a7a4c;border-radius:50%;background:linear-gradient(135deg,#1d4140,#102d30);color:#f1dfbd;box-shadow:0 3px 12px #0007}
 #smeAssistantLauncher svg{width:21px;height:21px;stroke:#e2bd79;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#smeAssistantLauncher{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}#smeAssistantLauncher.sme-assistant-drag-ready{box-shadow:0 0 0 3px rgba(226,189,121,.3),0 3px 14px #0009}#smeAssistantLauncher.sme-assistant-dragging{cursor:grabbing;touch-action:none;transition:none}
 #smeAssistantBadge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border:1px solid #202925;border-radius:12px;background:#b64b37;color:#fff4e9;font:700 10px/1 Arial,sans-serif}
 #smeAssistantBadge[hidden]{display:none}
 #smeAssistantPanel{position:fixed;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:11995;width:min(440px,calc(100vw - 24px));height:min(58dvh,560px);max-height:calc(100dvh - 100px - env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:hidden;border:1px solid #8c714a;border-radius:17px;background:#202925;color:#eee4d1;box-shadow:0 16px 48px #000b}
@@ -3562,7 +3563,71 @@ function smeAssistantStartVoice(){
 }
 function smeAssistantInit(){
  document.getElementById('smeAssistantMic')?.addEventListener('click',smeAssistantStartVoice);
- document.getElementById('smeAssistantLauncher')?.addEventListener('click',smeAssistantOpen);
+ const launcher=document.getElementById('smeAssistantLauncher');
+ if(launcher){
+  const positionKey='sme_assistant_bubble_position_v1';
+  let holdTimer=null,holdStarted=false,dragging=false,moved=false,startX=0,startY=0,originX=0,originY=0,suppressClick=false;
+  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+  const savePosition=()=>{
+   const rect=launcher.getBoundingClientRect();
+   try{localStorage.setItem(positionKey,JSON.stringify({left:Math.round(rect.left),top:Math.round(rect.top)}))}catch(_){}
+  };
+  const restorePosition=()=>{
+   try{
+    const saved=JSON.parse(localStorage.getItem(positionKey)||'null');
+    if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){
+     const maxLeft=Math.max(0,innerWidth-launcher.offsetWidth),maxTop=Math.max(0,innerHeight-launcher.offsetHeight);
+     launcher.style.left=clamp(saved.left,0,maxLeft)+'px';launcher.style.top=clamp(saved.top,0,maxTop)+'px';
+     launcher.style.right='auto';launcher.style.bottom='auto';
+    }
+   }catch(_){}
+  };
+  const clearHold=()=>{if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null}};
+  launcher.addEventListener('pointerdown',event=>{
+   if(event.button!==undefined&&event.button!==0)return;
+   clearHold();holdStarted=false;dragging=false;moved=false;suppressClick=false;
+   startX=event.clientX;startY=event.clientY;
+   const rect=launcher.getBoundingClientRect();originX=rect.left;originY=rect.top;
+   holdTimer=setTimeout(()=>{
+    holdStarted=true;launcher.classList.add('sme-assistant-drag-ready');
+    try{launcher.setPointerCapture(event.pointerId)}catch(_){}
+   },1500);
+  });
+  launcher.addEventListener('pointermove',event=>{
+   if(holdTimer!==null&&!holdStarted){
+    if(Math.hypot(event.clientX-startX,event.clientY-startY)>9)clearHold();
+    return;
+   }
+   if(!holdStarted)return;
+   if(!dragging){dragging=true;launcher.classList.add('sme-assistant-dragging');}
+   const dx=event.clientX-startX,dy=event.clientY-startY;
+   if(Math.abs(dx)+Math.abs(dy)>2)moved=true;
+   const left=clamp(originX+dx,0,innerWidth-launcher.offsetWidth);
+   const top=clamp(originY+dy,0,innerHeight-launcher.offsetHeight);
+   launcher.style.left=left+'px';launcher.style.top=top+'px';launcher.style.right='auto';launcher.style.bottom='auto';
+   event.preventDefault();
+  });
+  const finishPointer=()=>{
+   clearHold();
+   if(holdStarted){suppressClick=true;if(dragging&&moved)savePosition();}
+   holdStarted=false;dragging=false;launcher.classList.remove('sme-assistant-drag-ready','sme-assistant-dragging');
+  };
+  launcher.addEventListener('pointerup',finishPointer);
+  launcher.addEventListener('pointercancel',finishPointer);
+  launcher.addEventListener('lostpointercapture',finishPointer);
+  launcher.addEventListener('click',event=>{
+   if(suppressClick){suppressClick=false;event.preventDefault();event.stopImmediatePropagation();return}
+   smeAssistantOpen();
+  });
+  window.addEventListener('resize',()=>{
+   if(!launcher.style.left)return;
+   const rect=launcher.getBoundingClientRect();
+   launcher.style.left=clamp(rect.left,0,innerWidth-launcher.offsetWidth)+'px';
+   launcher.style.top=clamp(rect.top,0,innerHeight-launcher.offsetHeight)+'px';
+   savePosition();
+  });
+  restorePosition();
+ }
  document.getElementById('smeAssistantClose')?.addEventListener('click',()=>{smeAssistantStopVoice();document.getElementById('smeAssistantPanel').hidden=true;document.getElementById('smeAssistantLauncher').setAttribute('aria-expanded','false')});
  document.getElementById('smeAssistantForm')?.addEventListener('submit',e=>{e.preventDefault();smeAssistantStopVoice();smeAssistantVoiceMessage('');const input=document.getElementById('smeAssistantInput'),value=input.value;input.value='';smeAssistantReply(value)});
  document.getElementById('smeAssistantSuggestions')?.addEventListener('click',e=>{const discardTask=e.target.closest('[data-assistant-discard-task-draft]');if(discardTask){smeAssistantTaskDraft=null;smeAssistantAppend('Borrador temporal de tarea descartado. No se guardó ningún registro.');return}const proposalCancel=e.target.closest('[data-assistant-proposal-cancel]');if(proposalCancel){smeAssistantCancelActionProposal(proposalCancel.dataset.assistantProposalCancel);return}const proposalConfirm=e.target.closest('[data-assistant-proposal-confirm]');if(proposalConfirm){const result=smeAssistantConfirmActionProposal(proposalConfirm.dataset.assistantProposalConfirm);if(result.ok){smeAssistantAppend('La acción fue ejecutada.')}else{smeAssistantAppend('No se ejecutó ninguna acción: '+({proposal_expired:'la propuesta venció',session_mismatch:'cambió la sesión o el usuario',proposal_not_found_or_already_used:'la propuesta ya no está disponible',tool_not_confirmable:'esta acción todavía no está habilitada',permission_denied:'faltan permisos'}[result.error]||'no se pudo validar la autorización')+'.')}proposalConfirm.closest('[data-assistant-proposal]')?.remove();return}const copy=e.target.closest('[data-assistant-copy]');if(copy){smeAssistantCopyText(copy.dataset.assistantCopy);return}const prompt=e.target.closest('[data-assistant-prompt]');if(prompt){const input=document.getElementById('smeAssistantInput');if(input){input.value=prompt.dataset.assistantPrompt;smeAssistantReply(input.value);input.value=''}return}const discardDraft=e.target.closest('[data-assistant-discard-draft]');if(discardDraft){smeAssistantConversationDraft=null;smePendingAssistantBudgetDraft=null;smeAssistantAppend('Borrador temporal descartado. No se guardó ningún presupuesto.');return}const draftButton=e.target.closest('[data-assistant-draft]');if(draftButton){smePendingAssistantBudgetDraft=draftButton._assistantDraft||null;smeAssistantNavigate('presupuestos','create');return}const b=e.target.closest('[data-assistant-go]');if(b)smeAssistantNavigate(b.dataset.assistantGo,b.dataset.assistantGo==='recepciones'?'create':'view')});
