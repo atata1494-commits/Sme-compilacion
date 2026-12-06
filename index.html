@@ -2936,6 +2936,7 @@ function smeAssistantSetState(state='attentive'){
  if(panel)panel.dataset.assistantState=next;
 }
 function smeAssistantAppend(text,who='assistant',actions=[]){
+ smeAssistantSetState(who==='user'?'thinking':'attentive');
  const box=document.getElementById('smeAssistantMessages');if(!box)return;
  const item=document.createElement('div');item.className='sme-assistant-message '+who;item.textContent=String(text||'').replace(/\\n/g,'\n');box.appendChild(item);
  actions.forEach(action=>{const b=document.createElement('button');b.type='button';b.textContent=action.label;if(action.copyText)b.dataset.assistantCopy=action.copyText;else if(action.assistantDraft){b.dataset.assistantDraft='true';b._assistantDraft=action.assistantDraft}else if(action.discardAssistantDraft)b.dataset.assistantDiscardDraft='true';else if(action.discardAssistantTaskDraft)b.dataset.assistantDiscardTaskDraft='true';else if(action.key)b.dataset.assistantGo=action.key;document.getElementById('smeAssistantSuggestions')?.appendChild(b)});
@@ -3551,7 +3552,7 @@ let smeAssistantRecognition=null,smeAssistantListening=false;
 function smeAssistantVoiceMessage(message){const status=document.getElementById('smeAssistantVoiceStatus');if(!status)return;status.textContent=message;status.hidden=!message}
 function smeAssistantStopVoice(){
  if(smeAssistantRecognition){try{smeAssistantRecognition.stop()}catch(_){}}
- smeAssistantListening=false;
+ smeAssistantListening=false;smeAssistantSetState('attentive');
  const mic=document.getElementById('smeAssistantMic');if(mic){mic.setAttribute('aria-pressed','false');mic.title='Dictar consulta'}
 }
 function smeAssistantStartVoice(){
