@@ -285,6 +285,25 @@ body.sme-keyboard-open #smeAssistantPanel .sme-assistant-messages{min-height:0;o
 
 .sme-activity-preview{display:grid;gap:7px;margin-top:10px}.sme-activity-preview-item{display:grid;gap:3px;padding:8px 0;border-top:1px solid var(--line)}.sme-activity-preview-item strong{font-size:12px}.sme-activity-preview-item small{font-size:10px;opacity:.72}.sme-activity-preview-item span{font-size:11px;opacity:.85}.sme-activity-preview-item em{font-style:normal;font-size:10px;color:#e8c28b;background:#553b23;border-radius:6px;padding:3px 6px;justify-self:start}.sme-activity-empty{margin:8px 0 2px;font-size:11px}.sme-activity-widget .sme-activity-mini{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.sme-activity-mini strong{font-size:24px;color:#C6A46A}.sme-activity-mini span{font-size:12px}.sme-activity-mini small{width:100%;opacity:.75}.sme-activity-filters{display:grid;gap:12px}.sme-activity-filters label{display:grid;gap:5px}.sme-activity-filters input,.sme-activity-filters select{min-width:0;width:100%;box-sizing:border-box;background:#183236;color:#eee4d1;border:1px solid #6c6651;border-radius:9px;padding:10px;font:inherit}.sme-activity-summary{margin:12px 0}.sme-activity-item{margin:10px 0}.sme-activity-item-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.sme-activity-item-top small{opacity:.7}.sme-activity-item p{margin:8px 0 3px}.sme-activity-item>small{opacity:.72}
 .sme-activity-pending{border-left:3px solid #C6A46A}.sme-activity-pending h3{font-size:15px;color:#C6A46A;margin:0 0 8px}.sme-activity-pending .sme-activity-item{padding:8px 0;border-top:1px solid var(--line)}.sme-activity-status{display:inline-block;margin-top:8px;padding:4px 8px;border-radius:7px;font-size:11px;font-weight:600}.sme-activity-status.pending{background:#553b23;color:#e8c28b}.sme-activity-status.resolved{background:#263e30;color:#b7d3ba}.sme-activity-widget .home-link{margin-top:8px}
+
+/* Ajuste interno del asistente: la ventana conserva exactamente su geometría. */
+#smeAssistantPanel .sme-assistant-head{padding:5px 9px;min-height:42px;gap:7px}
+#smeAssistantPanel .sme-assistant-close{min-width:28px;min-height:28px;padding:3px 6px}
+#smeAssistantPanel .sme-assistant-mark{width:27px;height:27px;flex:0 0 27px}
+#smeAssistantPanel .sme-assistant-mark .sme-automaton-icon{width:22px;height:22px;max-width:22px;max-height:22px}
+#smeAssistantPanel .sme-assistant-messages{gap:8px;padding:11px}
+#smeAssistantPanel .sme-assistant-message{padding:9px 11px;line-height:1.43}
+#smeAssistantPanel .sme-assistant-message-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(198,161,106,.18)}
+#smeAssistantPanel .sme-assistant-message-actions button{width:auto;min-width:0;min-height:27px;padding:4px 8px;border:1px solid #62583f;border-radius:14px;background:#26332e;color:#d9c9aa;font-size:10px;line-height:1.2}
+#smeAssistantPanel #smeAssistantSuggestions{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;min-height:0;padding:3px 11px 7px;overflow:visible;box-sizing:border-box}
+#smeAssistantPanel #smeAssistantSuggestions>button:not(.sme-assistant-more-toggle){width:auto;min-width:0;max-width:calc(50% - 17px);min-height:25px;flex:0 1 auto;padding:4px 8px;border:1px solid #5d5947;border-radius:14px;background:rgba(43,56,50,.72);color:#d8c9aa;font-size:10px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#smeAssistantPanel #smeAssistantSuggestions>.sme-assistant-more-toggle{display:grid;place-items:center;width:25px;height:25px;min-width:25px;max-width:25px;min-height:25px;flex:0 0 25px;padding:0;border:1px solid #746548;border-radius:50%;background:transparent;color:#d8bd89;font-size:16px;font-weight:500;line-height:1}
+#smeAssistantPanel #smeAssistantSuggestions>.sme-assistant-more-menu{flex:0 0 100%;width:100%;max-width:100%;max-height:112px;gap:5px;padding:3px 0 5px}
+#smeAssistantPanel #smeAssistantSuggestions>.sme-assistant-more-menu>button{min-height:26px;padding:4px 8px;border-radius:13px;font-size:10px}
+#smeAssistantPanel .sme-assistant-compose{gap:6px;padding:8px 9px}
+#smeAssistantPanel .sme-assistant-compose button[type="submit"]{width:40px;min-width:40px;flex-basis:40px}
+#smeAssistantPanel .sme-assistant-compose button.sme-assistant-mic{width:32px;min-width:32px;max-width:32px;flex-basis:32px}
+#smeAssistantPanel .sme-assistant-compose button.sme-assistant-mic svg{width:23px;height:23px;flex-basis:23px}
 </style>
 </head>
 <body>
@@ -3030,7 +3049,7 @@ function smeAssistantAppend(text,who='assistant',actions=[]){
  if(smeAssistantMessages.length>40)smeAssistantMessages.splice(0,smeAssistantMessages.length-40);
  const box=document.getElementById('smeAssistantMessages');if(!box)return;
  const item=document.createElement('div');item.className='sme-assistant-message '+who;item.textContent=messageText;box.appendChild(item);
- actions.forEach(action=>{const b=document.createElement('button');b.type='button';b.textContent=action.label;if(action.copyText)b.dataset.assistantCopy=action.copyText;else if(action.assistantDraft){b.dataset.assistantDraft='true';b._assistantDraft=action.assistantDraft}else if(action.discardAssistantDraft)b.dataset.assistantDiscardDraft='true';else if(action.discardAssistantTaskDraft)b.dataset.assistantDiscardTaskDraft='true';else if(action.key)b.dataset.assistantGo=action.key;document.getElementById('smeAssistantSuggestions')?.appendChild(b)});
+ if(actions.length){const actionRow=document.createElement('div');actionRow.className='sme-assistant-message-actions';actions.forEach(action=>{const b=document.createElement('button');b.type='button';b.textContent=action.label;if(action.copyText)b.dataset.assistantCopy=action.copyText;else if(action.assistantDraft){b.dataset.assistantDraft='true';b._assistantDraft=action.assistantDraft}else if(action.discardAssistantDraft)b.dataset.assistantDiscardDraft='true';else if(action.discardAssistantTaskDraft)b.dataset.assistantDiscardTaskDraft='true';else if(action.key)b.dataset.assistantGo=action.key;actionRow.appendChild(b)});item.appendChild(actionRow)}
  box.scrollTop=box.scrollHeight;
 }
 function smeAssistantSuggestions(){
