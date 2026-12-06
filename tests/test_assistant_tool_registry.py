@@ -391,6 +391,20 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("if(canClients&&clientId&&!findClient(clientId))", review)
         self.assertIn("if(canVehicles&&vehicleId&&!vehicle)", review)
 
+    def test_waiting_for_parts_without_active_request_creates_a_direct_ot_action(self):
+        review = SOURCE.split("function smeAssistantReviewRecords()", 1)[1].split("function smeAssistantSyncObservations()", 1)[0]
+        self.assertIn("smeAssistantCan('pedidosRepuestos','view')", review)
+        self.assertIn("work_waiting_parts_without_request", review)
+        self.assertIn("add('trabajos',id", review)
+        self.assertIn("smeAssistantNormalize(work.estado)==='esperando repuesto'", review)
+        self.assertIn("p.tipo!=='taller'", review)
+        renderer = SOURCE.split("function smeAssistantRenderObservations()", 1)[1].split("function smeAssistantStatus()", 1)[0]
+        self.assertIn("Ver registro", renderer)
+        opener = SOURCE.split("function smeAssistantOpenObservation", 1)[1].split("function smeAssistantRenderObservations", 1)[0]
+        self.assertIn("smeNavigateTo(target)", opener)
+        self.assertIn("search.value=String(item.recordId)", opener)
+
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
