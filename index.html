@@ -2937,8 +2937,11 @@ function smeAssistantSetState(state='attentive'){
 }
 function smeAssistantAppend(text,who='assistant',actions=[]){
  smeAssistantSetState(who==='user'?'thinking':'attentive');
+ const messageText=String(text||'').replace(/\\n/g,'\n');
+ smeAssistantMessages.push({who,text:messageText,at:new Date().toISOString()});
+ if(smeAssistantMessages.length>40)smeAssistantMessages.splice(0,smeAssistantMessages.length-40);
  const box=document.getElementById('smeAssistantMessages');if(!box)return;
- const item=document.createElement('div');item.className='sme-assistant-message '+who;item.textContent=String(text||'').replace(/\\n/g,'\n');box.appendChild(item);
+ const item=document.createElement('div');item.className='sme-assistant-message '+who;item.textContent=messageText;box.appendChild(item);
  actions.forEach(action=>{const b=document.createElement('button');b.type='button';b.textContent=action.label;if(action.copyText)b.dataset.assistantCopy=action.copyText;else if(action.assistantDraft){b.dataset.assistantDraft='true';b._assistantDraft=action.assistantDraft}else if(action.discardAssistantDraft)b.dataset.assistantDiscardDraft='true';else if(action.discardAssistantTaskDraft)b.dataset.assistantDiscardTaskDraft='true';else if(action.key)b.dataset.assistantGo=action.key;document.getElementById('smeAssistantSuggestions')?.appendChild(b)});
  box.scrollTop=box.scrollHeight;
 }
