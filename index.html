@@ -3522,6 +3522,28 @@ function smeAssistantHandleLocalIntent(raw){
  smeAssistantAppend(raw,'user');
  const has=(...words)=>words.some(w=>query.includes(smeAssistantNormalize(w)));
  const safetyReview=smeAssistantSafetyReview(query);if(safetyReview){smeAssistantAppend(safetyReview);smeAssistantSetState('alert');return;}
+ const asksAudit=/\\b(historial|auditoria|auditoria|modific(o|aron|acion|aciones)|cambios|quien\\s+(?:cambio|modifico|actualizo)|cuando\\s+(?:se\\s+)?(?:cambio|modifico|actualizo))\\b/.test(query);
+ if(asksAudit){
+  const context=smeAssistantCurrentContext();
+  const wantsWork=/\\b(orden|ot|trabajo)\\b/.test(query);
+  const work=context.work;
+  if(!work||(!wantsWork&&!smeRelatedFilter?.workId&&!smeAssistantContextMemory?.workId)){
+   smeAssistantAppend('Para revisar el historial necesito una OT identificada. Abrí la orden correspondiente o indicame su número; no voy a elegir una por aproximación.');
+   return;
+  }
+  if(!smeAssistantCan('trabajos','view')){smeAssistantAppend('Tu usuario no tiene permiso para consultar el historial de órdenes de trabajo.');return;}
+  const events=smeActivityRead().filter(event=>event&&event.kind==='business'&&event.category==='trabajos'&&String(event.recordId||'')===String(work.id)).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));
+  const states=Array.isArray(work.historialEstado)?work.historialEstado:[];
+  const lines=[];
+  events.forEach(event=>{
+   const when=event.time?new Date(event.time).toLocaleString('es-AR'):'Fecha no registrada';
+   lines.push(when+' · '+String(event.userName||'Usuario no identificado')+' · '+String(event.action||'Movimiento registrado')+(event.detail?' · '+String(event.detail):''));
+  });
+  if(states.length)states.forEach(state=>lines.push(String(state.fecha||'Fecha no registrada')+' · Estado registrado: '+String(state.estado||'Sin estado')));
+  if(!lines.length){smeAssistantAppend('No encuentro movimientos de auditoría vinculados a la OT '+(work.numero||work.id)+'. La orden puede existir sin eventos históricos asociados. No voy a reconstruir cambios que no quedaron registrados.');return;}
+  smeAssistantAppend('Historial disponible de la OT '+(work.numero||work.id)+':\\n\\n'+lines.join('\\n')+'\\n\\nAlcance: la auditoría registra acciones, usuario, fecha y detalle general. No conserva una comparación completa de cada campo anterior y nuevo; por eso no puedo afirmar exactamente qué dato cambió si no figura en el evento.');
+  return;
+ }
  const followUp=smeAssistantResolveFollowUp(raw);
  if(followUp){
   if(followUp.ambiguous){smeAssistantAppend('Quiero asegurarme de trabajar sobre el registro correcto. ¿Te referís a '+followUp.types.join(' o ')+'? No voy a elegir uno por suposición.');return}
