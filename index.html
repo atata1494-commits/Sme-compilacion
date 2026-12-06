@@ -3187,12 +3187,14 @@ function smeAssistantSetObservationStatus(key,status,delayMs=0){
  items[index]={...item,status,updatedAt:new Date().toISOString(),snoozedUntil:status==='snoozed'?new Date(Date.now()+Number(delayMs)).toISOString():'',seenAt:new Date().toISOString()};
  smeAssistantWriteObservations(items);smeAssistantRefreshIndicator();return true;
 }
+let smeAssistantActiveObservationKey=null;
 function smeAssistantOpenObservation(item){
  const pages={trabajos:'trabajos',presupuestos:'presupuestos',recepciones:'recepciones',pedidosRepuestos:'pedidosRepuestos'};
  const target=pages[item.category];
  if(!target||!smeAssistantCanReviewObservation(item))return false;
  const current=smeAssistantReadObservations().find(x=>x.key===item.key);
  if(!current||!smeAssistantCanReviewObservation(current))return false;
+ smeAssistantActiveObservationKey=item.key;
  smeAssistantSetObservationStatus(item.key,'reviewed');
  smeNavigateTo(target);
  const search=document.getElementById('searchRecords');
@@ -3807,6 +3809,25 @@ function smeAssistantHandleLocalIntent(raw){
  const has=(...words)=>words.some(w=>query.includes(smeAssistantNormalize(w)));
  const safetyReview=smeAssistantSafetyReview(query);if(safetyReview){smeAssistantAppend(safetyReview);smeAssistantSetState('alert');return;}
  if(/^(hola|buen dia|buenas|buenas tardes|buenas noches|que tal|como estas|como va)$/.test(query)){smeAssistantAppend(greetedBefore?'¡Hola de nuevo! ¿Qué necesitás resolver?':'¡Hola! ¿Qué necesitás resolver en el taller? Puedo ayudarte a revisar pendientes, consultar información o preparar un borrador.');return;}
+ if(/\\b(que paso|por que|como resolver|como solucion|como lo solucion|que hago|como lo arreglo|como corregir|explicame)\\b/.test(query)){
+  const observations=smeAssistantReadObservations();
+  const active=observations.find(item=>item.key===smeAssistantActiveObservationKey&&smeAssistantCanReviewObservation(item));
+  const mentioned=observations.find(item=>item.rule==='work_waiting_parts_without_request'&&smeAssistantCanReviewObservation(item)&&query.includes(smeAssistantNormalize(item.title).replace('ot ','').split(' · ')[0]));
+  const item=mentioned||active;
+  if(item&&item.rule==='work_waiting_parts_without_request'){
+   const work=(db.trabajos||[]).find(record=>String(record.id)===String(item.recordId));
+   if(!work||!smeAssistantCan('trabajos','view')){smeAssistantAppend('Ya no puedo consultar esa orden con los permisos actuales.');return;}
+   const partsPermission=smeAssistantCan('pedidosRepuestos','view');
+   const linked=partsPermission?(db.pedidosRepuestos||[]).filter(p=>p&&p.tipo!=='taller'&&String(p.trabajoId||'')===String(work.id)):null;
+   const closed=linked?linked.filter(p=>['entregado','cancelado','completado','cerrado'].includes(smeAssistantNormalize(p.estado))):[];
+   let explanation='La OT '+(work.numero||work.id)+' figura en estado “'+(work.estado||'sin estado')+'”. La revisión no encontró un pedido de repuestos de cliente activo vinculado a esa orden.';
+   if(partsPermission&&linked.length)explanation+=' Sí encontré '+linked.length+' pedido(s) vinculado(s), pero '+closed.length+' tienen estado de cierre o entrega. Revisá si falta cargar otro pedido o actualizar el vínculo.';
+   explanation+=' Esto no demuestra que los repuestos no se hayan pedido por otro medio; solo indica que no aparece un pedido activo asociado en SME.';
+   const steps=['Abrí la OT y comprobá qué repuestos necesita realmente.','En Pedidos de repuestos, buscá si ya existe un pedido correspondiente a esa OT.','Si existe, verificá su vínculo y estado. Si no existe, prepará uno con los repuestos y cantidades correctas.','Antes de guardar o cambiar estados, revisá los datos y confirmá la operación.'];
+   smeAssistantAppend(explanation+'\\n\\nPara resolverlo:\\n'+steps.map((step,index)=>(index+1)+'. '+step).join('\\n')+'\\n\\nNo modifiqué la OT ni creé pedidos. Si querés, puedo ayudarte a preparar el pedido; para hacerlo necesito que confirmes los repuestos y cantidades.');
+   return;
+  }
+ }
  const asksAudit=/\\b(historial|auditoria|modific(o|aron|acion|aciones)|cambi(o|os|aron|ada|ado)|quien\\s+(?:la\\s+)?(?:cambio|modifico|actualizo)|cuando\\s+(?:(?:se|la)\\s+)?(?:cambio|modifico|actualizo))\\b/.test(query);
  if(asksAudit){
   const context=smeAssistantCurrentContext();
