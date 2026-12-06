@@ -3802,13 +3802,10 @@ function smeAssistantRefreshIndicator(){
  const launcher=document.getElementById('smeAssistantLauncher'),badge=document.getElementById('smeAssistantBadge'),restore=document.getElementById('smeAssistantRestore'),restoreBadge=document.getElementById('smeAssistantRestoreBadge'),panel=document.getElementById('smeAssistantPanel');
  if(!launcher||!badge||!restore||!restoreBadge)return;
  const authenticated=!!(smeAuthenticated&&smeCurrentUser);
- const contextualPages=['clientes','vehiculos','recepciones','presupuestos','trabajos'];
- const contextAllowed=contextualPages.includes(page);
  const minimized=smeAssistantIsMinimized();
- const available=authenticated&&contextAllowed;
- launcher.hidden=!available||minimized;
- restore.hidden=!available||!minimized;
- if(!available){badge.hidden=true;restoreBadge.hidden=true;if(panel)panel.hidden=true;return}
+ launcher.hidden=!authenticated||minimized;
+ restore.hidden=!authenticated||!minimized;
+ if(!authenticated){badge.hidden=true;restoreBadge.hidden=true;if(panel)panel.hidden=true;return}
  const state=smeAssistantStatus(),count=state.alerts.length;
  const label=count?'Asistente SME. '+count+' asuntos para revisar':'Asistente SME';
  [badge,restoreBadge].forEach(node=>{node.hidden=count===0;node.textContent=count>9?'9+':String(count)});
