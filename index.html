@@ -3283,6 +3283,26 @@ function smeAssistantPrepareBudgetDraft(raw){
  if(!job)job=String(raw||'').trim();
  return {tipo:'Orientativo',vehiculoReferencia:vehicle?[vehicle.patente,vehicle.marca,vehicle.modelo,vehicle.anio].filter(Boolean).join(' · '):'',trabajoOrientativo:job,estimacionMinima:'',estimacionMaxima:'',usarRangoPrecio:false,alcanceOrientativo:'',clienteId:vehicle?.clienteId||'',_vehicleId:vehicle?.id||'',_source:'asistente'};
 }
+function smeAssistantSummarizeBudgetDraft(){
+ const draft=smeAssistantConversationDraft;
+ if(!draft||!smeAssistantCan('presupuestos','edit'))return null;
+ const pending=[],known=[];
+ const work=String(draft.trabajoOrientativo||'').trim();
+ const vehicle=String(draft.vehiculoReferencia||'').trim();
+ const amount=String(draft.estimacionMinima||'').trim();
+ const client=String(draft.clienteId||'').trim();
+ const clientReference=String(draft._clientReference||'').trim();
+ const parts=String(draft._partsReference||'').trim();
+ if(work)known.push('Trabajo: '+work);else pending.push('describir el trabajo solicitado');
+ if(vehicle)known.push('Vehículo: '+vehicle);else pending.push('identificar el vehículo');
+ if(client)known.push('Cliente: vinculado a un registro');
+ else if(clientReference)pending.push('confirmar el cliente en el formulario');
+ else pending.push('identificar o confirmar el cliente');
+ if(amount)known.push('Importe orientativo cargado: '+amount);
+ else pending.push('definir el importe; no se asignó ningún precio automáticamente');
+ if(parts)known.push('Repuestos/materiales anotados: '+parts);
+ return {known,pending};
+}
 function smeAssistantUpdateBudgetDraft(raw){
  const draft=smeAssistantConversationDraft;if(!draft)return false;
  if(!smeAssistantCan('presupuestos','edit')){smeAssistantConversationDraft=null;return false}
@@ -3659,6 +3679,18 @@ function smeAssistantHandleLocalIntent(raw){
   if(!lines.length){smeAssistantAppend('No encuentro movimientos de auditoría vinculados a la OT '+(work.numero||work.id)+'. La orden puede existir sin eventos históricos asociados. No voy a reconstruir cambios que no quedaron registrados.');return;}
   smeAssistantAppend('Historial disponible de la OT '+(work.numero||work.id)+':\\n\\n'+lines.join('\\n')+'\\n\\nAlcance: la auditoría registra acciones, usuario y fecha. Cuando una edición fue registrada con comparación de campos, también muestra el valor anterior y el nuevo; los movimientos antiguos o no detallados pueden no contener esa comparación.');
   return;
+ }
+ if(smeAssistantConversationDraft&&/\\b(que falta|que le falta|esta completo|como va el borrador|estado del borrador)\\b/.test(query)){
+  if(!smeAssistantCan('presupuestos','edit')){smeAssistantConversationDraft=null;smeAssistantAppend('Tu usuario no tiene permiso para consultar este borrador de presupuesto.');return;}
+  const summary=smeAssistantSummarizeBudgetDraft();
+  if(summary){
+   const lines=[];
+   if(summary.known.length)lines.push('Datos cargados:',...summary.known.map(item=>'• '+item));
+   if(summary.pending.length)lines.push('Puntos que todavía requieren completar o confirmar:',...summary.pending.map(item=>'• '+item));
+   else lines.push('No detecto datos pendientes en esta revisión básica. De todos modos, revisá el formulario antes de guardar.');
+   smeAssistantAppend('Estado del borrador temporal de presupuesto:\\n\\n'+lines.join('\\n')+'\\n\\nEsto es una orientación sobre el borrador, no una validación final del formulario. Todavía no se guardó ningún presupuesto.', 'assistant',[{label:'Abrir y corregir borrador',assistantDraft:{...smeAssistantConversationDraft}},{label:'Descartar borrador',discardAssistantDraft:true}]);
+   return;
+  }
  }
  const followUp=smeAssistantResolveFollowUp(raw);
  if(followUp){
