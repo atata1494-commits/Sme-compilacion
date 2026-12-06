@@ -417,6 +417,25 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("smeAssistantCanReviewObservation(item)", handler)
 
 
+    def test_all_observation_rules_have_explanations_and_safe_next_steps(self):
+        helper = SOURCE.split("function smeAssistantExplainObservation", 1)[1].split("function smeAssistantOpenObservation", 1)[0]
+        rules = (
+            "work_vehicle_missing", "work_client_missing", "work_owner_mismatch",
+            "work_waiting_parts_without_request", "budget_client_missing",
+            "budget_vehicle_missing", "budget_work_missing", "budget_work_client_mismatch",
+            "budget_work_vehicle_mismatch", "budget_owner_mismatch",
+            "reception_client_missing", "reception_vehicle_missing", "reception_work_missing",
+            "reception_owner_mismatch", "reception_work_client_mismatch",
+            "reception_work_vehicle_mismatch", "parts_client_missing", "parts_vehicle_missing",
+            "parts_work_missing", "parts_work_client_mismatch", "parts_work_vehicle_mismatch"
+        )
+        for rule in rules:
+            self.assertIn(rule, helper)
+        self.assertIn("smeAssistantCanReviewObservation(item)", helper)
+        self.assertIn("Qué pasó:", helper)
+        self.assertIn("Cómo revisarlo:", helper)
+        self.assertIn("No modifiqué ningún registro", helper)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
