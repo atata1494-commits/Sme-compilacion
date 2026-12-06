@@ -194,6 +194,20 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("if(holdStarted){suppressClick=true;if(dragging&&moved)savePosition();}", self.html)
         self.assertIn("sme_assistant_bubble_position_v1", self.html)
 
+    def test_assistant_can_be_minimized_and_restored_under_help_button(self):
+        self.assertIn('id="smeAssistantRestore"', self.html)
+        self.assertIn('id="smeAssistantMinimize"', self.html)
+        self.assertIn(".sme-header-actions{margin-left:auto", self.html)
+        self.assertIn("#smeAssistantRestore[hidden]{display:none!important}", self.html)
+        self.assertIn("sme_assistant_minimized_v1", self.html)
+        self.assertIn("function smeAssistantIsMinimized()", self.html)
+        self.assertIn("function smeAssistantSetMinimized(minimized)", self.html)
+        self.assertIn("launcher.hidden=!smeAuthenticated||!smeCurrentUser||!!minimized;", self.html)
+        self.assertIn("restore.hidden=!smeAuthenticated||!smeCurrentUser||!minimized;", self.html)
+        self.assertIn("smeAssistantRestore')?.addEventListener('click',()=>smeAssistantSetMinimized(false))", self.html)
+        self.assertIn("smeAssistantMinimize')?.addEventListener('click',()=>smeAssistantSetMinimized(true))", self.html)
+        self.assertIn("if(minimized&&panel&&!panel.hidden)", self.html)
+
     def test_assistant_task_summary_respects_existing_task_visibility(self):
         self.assertIn("function smeAssistantTaskVisible(t)", self.html)
         self.assertIn("smeCurrentUser.isPrimary", self.html)
