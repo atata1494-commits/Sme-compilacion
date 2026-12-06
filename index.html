@@ -3746,7 +3746,7 @@ function smeAssistantHandleLocalIntent(raw){
   smeAssistantAppend('Encontré conocimiento operativo aprobado que puede orientar esta consulta. Verificá que corresponda al vehículo y al trabajo concreto:\n\n'+learned.map((item,index)=>(index+1)+'. '+item.record.titulo+' (v'+item.record.version+')\n'+item.record.contenido+'\nFuente: '+item.record.fuente).join('\n\n'));
   return;
  }
- smeAssistantAppend('Esta consulta todavía no puede resolverse con las reglas ni los conocimientos locales disponibles. No voy a inventar una respuesta. Puedo continuar si precisás qué resultado buscás o aportar el contexto técnico necesario. Cuando exista un proveedor inteligente conectado de forma segura, esta consulta podrá derivarse para un análisis más amplio; por ahora no hay un modelo generativo conectado.');
+ smeAssistantAppend('No tengo información suficiente para responder eso con seguridad. Si me contás qué vehículo, trabajo o situación estás revisando, puedo buscar datos relacionados y ayudarte a ordenar el próximo paso. No voy a completar lo que falta con suposiciones.');
 }
 function smeAssistantIsMinimized(){
  try{return localStorage.getItem('sme_assistant_minimized_v1')==='1'}catch(_){return false}
