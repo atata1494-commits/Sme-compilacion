@@ -335,6 +335,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("smeAssistantCan(target,'view')", opener)
         self.assertIn("smeNavigateTo(target)", opener)
         self.assertIn("search.dispatchEvent(new Event('input'", opener)
+        self.assertIn("search.value=String(item.recordId)", opener)
 
     def test_implicit_followups_stay_within_the_active_module(self):
         resolver = SOURCE.split("function smeAssistantResolveFollowUp", 1)[1].split("function smeAssistantNavigate", 1)[0]
