@@ -2373,7 +2373,7 @@ let SME_IDLE_TIMEOUT_MS=SME_IDLE_TIMEOUT_SECONDS*1000;
   try{
    await smeRunBiometricPrompt('Desbloqueá tu cuenta de SME con la huella.');
    if(smeForcePasswordForNextLogin){smeAuthShowInlineError('Para cambiar de cuenta es obligatoria la contraseña.','password');return}
-   smeCurrentUser=user;smeSelectedLoginUsername=null;smePrimarySessionUser=null;smeAdminOverride=false;smeAuthenticated=true;smeAssistantInvalidatePendingActions('login');
+   smeAssistantResetConversation();smeCurrentUser=user;smeSelectedLoginUsername=null;smePrimarySessionUser=null;smeAdminOverride=false;smeAuthenticated=true;smeAssistantInvalidatePendingActions('login');
    localStorage.setItem(SME_LAST_ACCOUNT_KEY,user.username);smeRequirePasswordForSwitch(false);
    if(smeAuthOverlay){smeAuthOverlay.remove();smeAuthOverlay=null}
    page=smeGetResumePage();smeResetNavigation();smeUpdateSessionBar();render();smeApplyPermissions();smeResetIdleTimer();smeShowWelcomeIfNeeded();void smeActivityEnsureLoaded().then(()=>{if(page==='inicio'||page==='actividad')render()}).catch(error=>console.error('No se pudo cargar el historial de actividad:',error));
@@ -2399,6 +2399,7 @@ function smeLockSession(message){
   if(!smeForcePasswordForNextLogin)smeSelectedLoginUsername=lockedUser.username;
  }
  smeAssistantInvalidatePendingActions('logout');
+ smeAssistantResetConversation();
  smeAuthenticated=false;
  smeCurrentUser=null;
  smePrimarySessionUser=null;
@@ -2615,6 +2616,7 @@ function smeAuthInlineError(form,message,fieldName='',clearFieldName=''){
     if(!user.salt||!user.hash){smeAuthInlineError(form,'La cuenta no tiene credenciales válidas. Consultá al administrador.','password','password');return}
     const hash=await smeHashPassword(password,user.salt);
     if(hash!==user.hash){smeAuthInlineError(form,'Usuario o contraseña incorrectos.','password','password');return}
+    smeAssistantResetConversation();
     smeCurrentUser=user;
     smeSelectedLoginUsername=null;
     smeAdminOverride=false;smePrimarySessionUser=null;
@@ -2644,7 +2646,7 @@ function smeAuthInlineError(form,message,fieldName='',clearFieldName=''){
     localStorage.setItem(SME_OWNER_ID_KEY,String(admin.id));
     smeUsers=[admin];
     try{localStorage.removeItem(SME_AUTH_KEY)}catch(_){}
-    smeCurrentUser=admin;
+    smeAssistantResetConversation();smeCurrentUser=admin;
    }
    smeAuthenticated=true;
    smeAssistantInvalidatePendingActions('login');
@@ -2854,7 +2856,7 @@ const form=app.querySelector('#smeUserForm');
    if(!target||target.isPrimary||target.active===false||!smeCurrentUser||!smeCurrentUser.isPrimary)return;
    if(!await smeStyledConfirm('Cambiar de cuenta','Vas a cerrar tu sesión y cambiar a la cuenta de '+target.name+'. Para continuar, esta persona deberá ingresar su propia contraseña. ¿Continuar?'))return;
    smeRequirePasswordForSwitch(true);
-   smeAssistantInvalidatePendingActions('logout');smeAuthenticated=false;smeCurrentUser=null;smePrimarySessionUser=null;smeAdminOverride=false;
+   smeAssistantInvalidatePendingActions('logout');smeAssistantResetConversation();smeAuthenticated=false;smeCurrentUser=null;smePrimarySessionUser=null;smeAdminOverride=false;
    smeSelectedLoginUsername=target.username;page='inicio';smeResetNavigation();smeUpdateSessionBar();
    smeAuthScreen('login','Ingresá la contraseña de la cuenta de destino para cambiar de usuario.');
   }));
@@ -2881,7 +2883,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#smeBiometricSettings')){smeConfigureBiometrics();return}
   if(e.target.closest('#smeLogout')){
    smeRequirePasswordForSwitch(true);smeSelectedLoginUsername=null;
-   smeAssistantInvalidatePendingActions('logout');smeAuthenticated=false;smeCurrentUser=null;smePrimarySessionUser=null;smeAdminOverride=false;page='inicio';smeUpdateSessionBar();
+   smeAssistantInvalidatePendingActions('logout');smeAssistantResetConversation();smeAuthenticated=false;smeCurrentUser=null;smePrimarySessionUser=null;smeAdminOverride=false;page='inicio';smeUpdateSessionBar();
    smeAuthScreen('login','Elegí la cuenta de destino e ingresá su contraseña.');return;
   }
   const go=e.target.closest('[data-go]');
@@ -2926,6 +2928,16 @@ const SME_ASSISTANT_MODULES=[
  {key:'actividad',label:'Actividad diaria',terms:['actividad','auditoria','resumen diario','quien hizo'],create:[]}
 ];
 let smeAssistantMessages=[];
+function smeAssistantResetConversation(){
+ smeAssistantMessages.length=0;
+ const messages=document.getElementById('smeAssistantMessages'),suggestions=document.getElementById('smeAssistantSuggestions');
+ if(messages)messages.innerHTML='';
+ if(suggestions)suggestions.innerHTML='';
+ const panel=document.getElementById('smeAssistantPanel'),launcher=document.getElementById('smeAssistantLauncher');
+ if(panel)panel.hidden=true;
+ if(launcher)launcher.setAttribute('aria-expanded','false');
+ smeAssistantSetState('attentive');
+}
 function smeAssistantNormalize(value){return normalizeSearch(String(value||'')).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
 function smeAssistantCan(key,action='view'){return smeCan(key,action)}
 function smeAssistantSetState(state='attentive'){
