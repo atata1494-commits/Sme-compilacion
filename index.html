@@ -177,6 +177,19 @@ form button{margin-top:10px;width:100%}
 @keyframes smeAutomatonListen{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
 @media(prefers-reduced-motion:reduce){#smeAssistantLauncher .sme-automaton-icon{animation:none!important}}
 #smeAssistantPanel .sme-assistant-mark .sme-automaton-icon{width:34px;height:34px;stroke:none;fill:none}
+
+/* Refinamiento visual del asistente SME: iconos contenidos y controles compactos. */
+#smeAssistantPanel .sme-assistant-mark{width:32px;height:32px;flex:0 0 32px;overflow:hidden}
+#smeAssistantPanel .sme-assistant-mark .sme-automaton-icon{display:block;width:25px;height:25px;max-width:25px;max-height:25px;overflow:hidden}
+#smeAssistantLauncher .sme-automaton-icon{display:block;width:27px;height:27px;max-width:27px;max-height:27px}
+.sme-assistant-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;padding:0 13px 9px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sme-assistant-actions::-webkit-scrollbar{display:none}
+.sme-assistant-actions>button{flex:0 0 auto;white-space:nowrap;padding:5px 8px;font-size:10px;line-height:1.2;min-height:30px;border-radius:16px}
+.sme-assistant-actions .sme-assistant-more-toggle{width:auto;height:30px;min-width:30px;flex:0 0 30px;padding:0 8px;border-radius:16px;font-size:18px;line-height:1;background:#2b3832;color:#e8d7b8;border-color:#756345}
+.sme-assistant-more-menu{flex:0 0 100%;width:100%;max-width:100%;flex-wrap:wrap;overflow-y:auto}
+.sme-assistant-compose button.sme-assistant-mic{display:grid;place-items:center}
+.sme-assistant-compose button.sme-assistant-mic svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sme-assistant-compose button.sme-assistant-mic[aria-pressed="true"] svg{stroke:#fff}
 #smeAssistantLauncher{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}#smeAssistantLauncher.sme-assistant-drag-ready{box-shadow:0 0 0 3px rgba(226,189,121,.3),0 3px 14px #0009}#smeAssistantLauncher.sme-assistant-dragging{cursor:grabbing;touch-action:none;transition:none}
 #smeAssistantBadge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border:1px solid #202925;border-radius:12px;background:#b64b37;color:#fff4e9;font:700 10px/1 Arial,sans-serif}
 #smeAssistantBadge[hidden]{display:none}
@@ -279,7 +292,7 @@ form button{margin-top:10px;width:100%}
  <div class="sme-assistant-head"><button type="button" id="smeAssistantMinimize" class="sme-assistant-close" aria-label="Minimizar asistente" title="Minimizar">−</button><span class="sme-assistant-mark"><svg class="sme-automaton-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M17 20 20 12Q32 5 44 12l3 8" fill="#183b3a" stroke="#c59a58" stroke-width="2.4" stroke-linejoin="round"/><rect x="25" y="5" width="14" height="9" rx="4" fill="#b98743" stroke="#e1bd79" stroke-width="1.5"/><circle cx="32" cy="9" r="3" fill="#ffe0a0"/><path d="M12 25Q12 17 21 17H43Q52 17 52 25V43Q52 49 45 50H19Q12 49 12 43Z" fill="#173638" stroke="#b58a4e" stroke-width="2.5"/><circle cx="23" cy="33" r="9" fill="#c18e45" stroke="#e4c27f" stroke-width="2"/><circle cx="41" cy="33" r="9" fill="#c18e45" stroke="#e4c27f" stroke-width="2"/><circle cx="23" cy="33" r="5.7" fill="#302a20"/><circle cx="41" cy="33" r="5.7" fill="#302a20"/><circle cx="24.5" cy="31" r="2" fill="#ffe4ad"/><circle cx="42.5" cy="31" r="2" fill="#ffe4ad"/><path d="M7 28h5M52 28h5M7 39h5M52 39h5" stroke="#c59a58" stroke-width="3" stroke-linecap="round"/><path d="M20 50 17 56H47L44 50" fill="#263d36" stroke="#b58a4e" stroke-width="2"/><rect x="24" y="52" width="16" height="7" rx="2" fill="#a8793d" stroke="#e0bd79" stroke-width="1.2"/><path d="M27 55h10" stroke="#3b2d1c" stroke-width="1.4"/></svg></span><span class="sme-assistant-head-copy"><strong>Asistente SME</strong><small>Ayuda operativa local. No soy IA ni invento datos: trabajo con la información disponible y señalo lo que falta.</small></span><button type="button" class="sme-assistant-close" id="smeAssistantClose" aria-label="Cerrar">×</button></div>
  <div class="sme-assistant-messages" id="smeAssistantMessages" aria-live="polite"></div>
  <div class="sme-assistant-actions" id="smeAssistantSuggestions"></div>
- <form class="sme-assistant-compose" id="smeAssistantForm"><button type="button" id="smeAssistantMic" class="sme-assistant-mic" aria-label="Hablarle al asistente" title="Dictar consulta">🎙</button><input id="smeAssistantInput" type="text" autocomplete="off" placeholder="Escribí o hablá con el asistente…" aria-label="Escribí tu consulta"><button type="submit" aria-label="Enviar">➜</button></form><div id="smeAssistantVoiceStatus" class="sme-assistant-voice-status" role="status" aria-live="polite" hidden></div>
+ <form class="sme-assistant-compose" id="smeAssistantForm"><button type="button" id="smeAssistantMic" class="sme-assistant-mic" aria-label="Hablarle al asistente" title="Dictar consulta"><svg viewBox="0 0 32 32" role="img" aria-hidden="true"><rect x="11" y="4" width="10" height="17" rx="5"/><path d="M7 15v2a9 9 0 0 0 18 0v-2M16 26v3M11 29h10M13 9h6M13 13h6M13 17h6"/></svg></button><input id="smeAssistantInput" type="text" autocomplete="off" placeholder="Escribí o hablá con el asistente…" aria-label="Escribí tu consulta"><button type="submit" aria-label="Enviar">➜</button></form><div id="smeAssistantVoiceStatus" class="sme-assistant-voice-status" role="status" aria-live="polite" hidden></div>
 </section>
 <script type="module">
 import { openSMEStorage } from './src/storage/sqlite-store.js';
