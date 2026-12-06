@@ -3188,6 +3188,35 @@ function smeAssistantSetObservationStatus(key,status,delayMs=0){
  smeAssistantWriteObservations(items);smeAssistantRefreshIndicator();return true;
 }
 let smeAssistantActiveObservationKey=null;
+function smeAssistantExplainObservation(item){
+ if(!item||!smeAssistantCanReviewObservation(item))return null;
+ const guidance={
+  work_vehicle_missing:['La OT conserva un ID de vehículo que no se encuentra en Vehículos. Puede haberse eliminado el registro o haberse guardado una referencia incorrecta.','Comprobá la patente y los datos del vehículo. Si el vehículo existe con otro registro, verificá la relación antes de corregirla. No crees un duplicado sin comprobarlo.'],
+  work_client_missing:['La OT apunta a un cliente que no aparece en Clientes. Puede ser una referencia antigua o un ID incorrecto.','Buscá al cliente por DNI, CUIT o nombre. Confirmá que sea la misma persona o empresa antes de vincularlo; no reemplaces el cliente por aproximación.'],
+  work_owner_mismatch:['El cliente de la OT no coincide con el propietario que figura en la ficha del vehículo.','Verificá la documentación y confirmá quién solicita el trabajo y quién figura como titular. Si corresponde, corregí la relación desde el registro adecuado después de confirmar.'],
+  work_waiting_parts_without_request:['La OT figura esperando repuestos, pero no aparece un pedido de cliente activo vinculado. Esto no demuestra que no se hayan pedido por otro medio.','Revisá los repuestos necesarios y buscá pedidos existentes para esa OT. Si falta el pedido, prepará uno con artículos y cantidades confirmados.'],
+  budget_client_missing:['El presupuesto formal apunta a un cliente que no aparece en Clientes.','Buscá al cliente por sus datos identificatorios y confirmá si existe con otro registro. Verificá la relación antes de modificar el presupuesto.'],
+  budget_vehicle_missing:['El presupuesto formal apunta a un vehículo que no aparece en Vehículos.','Comprobá la patente y buscá si el vehículo está registrado con otro ID. Confirmá la identidad antes de corregir el vínculo.'],
+  budget_work_missing:['El presupuesto formal conserva una OT vinculada que no se encuentra en Trabajos.','Buscá la OT por número y revisá si fue archivada o si el vínculo quedó incorrecto. No desvincules ni recrees registros sin comprobarlo.'],
+  budget_work_client_mismatch:['El cliente del presupuesto no coincide con el cliente de la OT vinculada.','Abrí el presupuesto y la OT, verificá quién solicitó el trabajo y confirmá cuál es el vínculo correcto antes de editar.'],
+  budget_work_vehicle_mismatch:['El vehículo del presupuesto no coincide con el vehículo de la OT vinculada.','Compará las patentes y los datos de ambos registros. Confirmá cuál corresponde al trabajo antes de corregir el vínculo.'],
+  budget_owner_mismatch:['El cliente del presupuesto no coincide con el propietario asociado al vehículo.','Verificá la identidad del cliente y la titularidad del vehículo. Puede existir un cambio de titular o una relación cargada incorrectamente.'],
+  reception_client_missing:['La recepción apunta a un cliente que no aparece en Clientes.','Buscá al cliente por DNI, CUIT o nombre. Confirmá que sea la misma persona o empresa antes de modificar el vínculo.'],
+  reception_vehicle_missing:['La recepción apunta a un vehículo que no aparece en Vehículos.','Comprobá la patente y los datos del vehículo. Buscá si existe con otro ID antes de crear un registro nuevo.'],
+  reception_work_missing:['La recepción conserva una OT vinculada que no se encuentra en Trabajos.','Buscá la OT por número y revisá si el vínculo es correcto o si el trabajo fue archivado. No recrees la orden sin verificarlo.'],
+  reception_owner_mismatch:['El cliente indicado en la recepción no coincide con el propietario asociado al vehículo.','Comprobá los datos del cliente y la titularidad del vehículo. Confirmá la relación correcta antes de corregir la recepción.'],
+  reception_work_client_mismatch:['El cliente de la recepción no coincide con el cliente de la OT vinculada.','Compará ambos registros y confirmá quién solicitó el trabajo. Corregí el vínculo solo después de verificarlo.'],
+  reception_work_vehicle_mismatch:['El vehículo de la recepción no coincide con el vehículo de la OT vinculada.','Compará las patentes y confirmá cuál vehículo corresponde a esa recepción y a la OT antes de editar.'],
+  parts_client_missing:['El pedido de repuestos apunta a un cliente que no aparece en Clientes.','Buscá al cliente por sus datos identificatorios y confirmá si existe con otro registro antes de corregir el vínculo.'],
+  parts_vehicle_missing:['El pedido de repuestos apunta a un vehículo que no aparece en Vehículos.','Comprobá la patente y verificá si el vehículo está registrado con otro ID antes de crear uno nuevo.'],
+  parts_work_missing:['El pedido de repuestos conserva una OT vinculada que no se encuentra en Trabajos.','Buscá la OT por número y comprobá si el vínculo quedó incorrecto o si la orden fue archivada.'],
+  parts_work_client_mismatch:['El cliente del pedido no coincide con el cliente de la OT vinculada.','Compará el pedido y la OT. Confirmá que ambos correspondan al mismo cliente antes de modificar la relación.'],
+  parts_work_vehicle_mismatch:['El vehículo del pedido no coincide con el vehículo de la OT vinculada.','Compará las patentes y confirmá a qué vehículo corresponde el pedido antes de corregirlo.']
+ };
+ const itemGuide=guidance[item.rule];if(!itemGuide)return null;
+ const title=item.title||'el registro observado';
+ return 'Sobre '+title+':\\n\\nQué pasó: '+itemGuide[0]+'\\n\\nCómo revisarlo: '+itemGuide[1]+'\\n\\nNo modifiqué ningún registro. Si querés, puedo ayudarte a preparar la corrección, pero primero debemos confirmar los datos.';
+}
 function smeAssistantOpenObservation(item){
  const pages={trabajos:'trabajos',presupuestos:'presupuestos',recepciones:'recepciones',pedidosRepuestos:'pedidosRepuestos'};
  const target=pages[item.category];
@@ -3815,19 +3844,7 @@ function smeAssistantHandleLocalIntent(raw){
   const active=observations.find(item=>item.key===smeAssistantActiveObservationKey&&smeAssistantCanReviewObservation(item));
   const mentioned=observations.find(item=>item.rule==='work_waiting_parts_without_request'&&smeAssistantCanReviewObservation(item)&&query.includes(smeAssistantNormalize(item.title).replace('ot ','').split(' · ')[0]));
   const item=mentioned||active;
-  if(item&&item.rule==='work_waiting_parts_without_request'){
-   const work=(db.trabajos||[]).find(record=>String(record.id)===String(item.recordId));
-   if(!work||!smeAssistantCan('trabajos','view')){smeAssistantAppend('Ya no puedo consultar esa orden con los permisos actuales.');return;}
-   const partsPermission=smeAssistantCan('pedidosRepuestos','view');
-   const linked=partsPermission?(db.pedidosRepuestos||[]).filter(p=>p&&p.tipo!=='taller'&&String(p.trabajoId||'')===String(work.id)):null;
-   const closed=linked?linked.filter(p=>['entregado','cancelado','completado','cerrado'].includes(smeAssistantNormalize(p.estado))):[];
-   let explanation='La OT '+(work.numero||work.id)+' figura en estado “'+(work.estado||'sin estado')+'”. La revisión no encontró un pedido de repuestos de cliente activo vinculado a esa orden.';
-   if(partsPermission&&linked.length)explanation+=' Sí encontré '+linked.length+' pedido(s) vinculado(s), pero '+closed.length+' tienen estado de cierre o entrega. Revisá si falta cargar otro pedido o actualizar el vínculo.';
-   explanation+=' Esto no demuestra que los repuestos no se hayan pedido por otro medio; solo indica que no aparece un pedido activo asociado en SME.';
-   const steps=['Abrí la OT y comprobá qué repuestos necesita realmente.','En Pedidos de repuestos, buscá si ya existe un pedido correspondiente a esa OT.','Si existe, verificá su vínculo y estado. Si no existe, prepará uno con los repuestos y cantidades correctas.','Antes de guardar o cambiar estados, revisá los datos y confirmá la operación.'];
-   smeAssistantAppend(explanation+'\\n\\nPara resolverlo:\\n'+steps.map((step,index)=>(index+1)+'. '+step).join('\\n')+'\\n\\nNo modifiqué la OT ni creé pedidos. Si querés, puedo ayudarte a preparar el pedido; para hacerlo necesito que confirmes los repuestos y cantidades.');
-   return;
-  }
+  if(item){const explanation=smeAssistantExplainObservation(item);if(explanation){smeAssistantAppend(explanation);return;}}
  }
  const asksAudit=/\\b(historial|auditoria|modific(o|aron|acion|aciones)|cambi(o|os|aron|ada|ado)|quien\\s+(?:la\\s+)?(?:cambio|modifico|actualizo)|cuando\\s+(?:(?:se|la)\\s+)?(?:cambio|modifico|actualizo))\\b/.test(query);
  if(asksAudit){
