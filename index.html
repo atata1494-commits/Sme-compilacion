@@ -3690,6 +3690,7 @@ function smeAssistantSetMinimized(minimized){
  if(!launcher||!restore)return;
  try{localStorage.setItem('sme_assistant_minimized_v1',minimized?'1':'0')}catch(_){}
  launcher.classList.toggle('is-minimized',!!minimized);
+ launcher.hidden=!smeAuthenticated||!smeCurrentUser||!!minimized;
  restore.hidden=!smeAuthenticated||!smeCurrentUser||!minimized;
  if(minimized&&panel&&!panel.hidden){smeAssistantStopVoice();panel.hidden=true;launcher.setAttribute('aria-expanded','false')}
 }
