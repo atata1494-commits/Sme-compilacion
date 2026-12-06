@@ -183,7 +183,7 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("smeAssistantCan('pedidosRepuestos')", self.html)
 
     def test_assistant_launcher_supports_reliable_long_press_drag_and_haptic_feedback(self):
-        self.assertIn("const holdDuration=1200;", self.html)
+        self.assertIn("const holdDuration=1000;", self.html)
         self.assertIn("setTimeout(()=>{holdTimer=null;signalDragReady();", self.html)
         self.assertIn("launcher.classList.add('sme-assistant-drag-ready')", self.html)
         self.assertIn("navigator.vibrate(35)", self.html)
