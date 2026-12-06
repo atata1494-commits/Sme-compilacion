@@ -3150,7 +3150,7 @@ function smeAssistantSyncObservations(){
  const previous=smeAssistantReadObservations(),now=new Date().toISOString(),findings=smeAssistantReviewRecords(),active=new Map(findings.map(item=>[item.key,item]));
  const permitted={trabajos:smeAssistantCan('trabajos','view'),presupuestos:smeAssistantCan('presupuestos','view'),recepciones:smeAssistantCan('recepciones','view'),pedidosRepuestos:smeAssistantCan('pedidosRepuestos','view')};
  const next=previous.map(item=>{
-  if(active.has(item.key)){const current=active.get(item.key);active.delete(item.key);return {...item,...current,status:item.status==='reviewed'||item.status==='dismissed'?item.status:'pending',updatedAt:now,resolvedAt:''}}
+  if(active.has(item.key)){const current=active.get(item.key);active.delete(item.key);return {...item,...current,status:item.status==='reviewed'||item.status==='dismissed'?'reviewed':item.status==='snoozed'&&item.snoozedUntil&&new Date(item.snoozedUntil).getTime()>Date.now()?'snoozed':'pending',updatedAt:now,resolvedAt:''}}
   if(!permitted[item.category])return item;
   return item.status==='resolved'?item:{...item,status:'resolved',resolvedAt:now,updatedAt:now};
  });
