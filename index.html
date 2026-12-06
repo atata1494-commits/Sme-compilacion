@@ -3097,16 +3097,51 @@ function smeAssistantObservationKey(){const uid=String(smeCurrentUser&&smeCurren
 function smeAssistantReadObservations(){const key=smeAssistantObservationKey();if(!key)return [];try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch(_){return []}}
 function smeAssistantWriteObservations(items){const key=smeAssistantObservationKey();if(!key)return false;try{localStorage.setItem(key,JSON.stringify(items.slice(-100)));return true}catch(_){return false}}
 function smeAssistantReviewRecords(){
- if(!smeAuthenticated||!smeCurrentUser||!smeAssistantCan('trabajos','view'))return [];
+ if(!smeAuthenticated||!smeCurrentUser)return [];
  const findings=[];
- (db.trabajos||[]).forEach(work=>{
+ const clients=db.clientes||[],vehicles=db.vehiculos||[],works=db.trabajos||[];
+ const findClient=id=>id?clients.find(x=>String(x.id)===String(id)):null;
+ const findVehicle=id=>id?vehicles.find(x=>String(x.id)===String(id)):null;
+ const findWork=id=>id?works.find(x=>String(x.id)===String(id)):null;
+ const add=(category,recordId,rule,title,detail)=>findings.push({key:rule+':'+recordId,recordId,rule,title,detail,category});
+ if(smeAssistantCan('trabajos','view'))works.forEach(work=>{
   const id=String(work.id||'');if(!id)return;
-  const vehicleId=String(work.vehiculoId||''),clientId=String(work.clienteId||'');
-  const vehicle=vehicleId?(db.vehiculos||[]).find(x=>String(x.id)===vehicleId):null;
-  const client=clientId?(db.clientes||[]).find(x=>String(x.id)===clientId):null;
-  if(vehicleId&&!vehicle)findings.push({key:'work_vehicle_missing:'+id,recordId:id,rule:'work_vehicle_missing',title:'OT '+(work.numero||id)+' · Vehículo no encontrado',detail:'La orden conserva una referencia a un vehículo que ya no está disponible en los registros.',category:'trabajos'});
-  if(clientId&&!client)findings.push({key:'work_client_missing:'+id,recordId:id,rule:'work_client_missing',title:'OT '+(work.numero||id)+' · Cliente no encontrado',detail:'La orden conserva una referencia a un cliente que ya no está disponible en los registros.',category:'trabajos'});
-  if(vehicle&&clientId&&vehicle.clienteId&&String(vehicle.clienteId)!==clientId)findings.push({key:'work_owner_mismatch:'+id,recordId:id,rule:'work_owner_mismatch',title:'OT '+(work.numero||id)+' · Cliente y vehículo no coinciden',detail:'El cliente de la orden es distinto del propietario asociado al vehículo. Conviene verificar la relación antes de continuar.',category:'trabajos'});
+  const vehicleId=String(work.vehiculoId||''),clientId=String(work.clienteId||''),vehicle=findVehicle(vehicleId),client=findClient(clientId);
+  if(vehicleId&&!vehicle)add('trabajos',id,'work_vehicle_missing','OT '+(work.numero||id)+' · Vehículo no encontrado','La orden conserva una referencia a un vehículo que ya no está disponible en los registros.');
+  if(clientId&&!client)add('trabajos',id,'work_client_missing','OT '+(work.numero||id)+' · Cliente no encontrado','La orden conserva una referencia a un cliente que ya no está disponible en los registros.');
+  if(vehicle&&clientId&&vehicle.clienteId&&String(vehicle.clienteId)!==clientId)add('trabajos',id,'work_owner_mismatch','OT '+(work.numero||id)+' · Cliente y vehículo no coinciden','El cliente de la orden es distinto del propietario asociado al vehículo. Conviene verificar la relación antes de continuar.');
+ });
+ if(smeAssistantCan('presupuestos','view'))(db.presupuestos||[]).filter(q=>q&&q.tipo!=='Orientativo').forEach(q=>{
+  const id=String(q.id||'');if(!id)return;
+  const clientId=String(q.clienteId||''),vehicleId=String(q.vehiculoId||''),workId=String(q.trabajoId||'');
+  const client=findClient(clientId),vehicle=findVehicle(vehicleId),work=findWork(workId);
+  if(clientId&&!client)add('presupuestos',id,'budget_client_missing','Presupuesto '+(q.numero||id)+' · Cliente no encontrado','El presupuesto formal apunta a un cliente que ya no existe en los registros.');
+  if(vehicleId&&!vehicle)add('presupuestos',id,'budget_vehicle_missing','Presupuesto '+(q.numero||id)+' · Vehículo no encontrado','El presupuesto formal apunta a un vehículo que ya no existe en los registros.');
+  if(workId&&!work)add('presupuestos',id,'budget_work_missing','Presupuesto '+(q.numero||id)+' · OT no encontrada','El presupuesto conserva una orden de trabajo vinculada que ya no existe.');
+  if(work&&clientId&&work.clienteId&&String(work.clienteId)!==clientId)add('presupuestos',id,'budget_work_client_mismatch','Presupuesto '+(q.numero||id)+' · Cliente distinto al de la OT','El cliente del presupuesto no coincide con el cliente de la orden vinculada.');
+  if(work&&vehicleId&&work.vehiculoId&&String(work.vehiculoId)!==vehicleId)add('presupuestos',id,'budget_work_vehicle_mismatch','Presupuesto '+(q.numero||id)+' · Vehículo distinto al de la OT','El vehículo del presupuesto no coincide con el vehículo de la orden vinculada.');
+  if(vehicle&&clientId&&vehicle.clienteId&&String(vehicle.clienteId)!==clientId)add('presupuestos',id,'budget_owner_mismatch','Presupuesto '+(q.numero||id)+' · Cliente y vehículo no coinciden','El cliente del presupuesto es distinto del propietario asociado al vehículo.');
+ });
+ if(smeAssistantCan('recepciones','view'))(db.recepciones||[]).forEach(record=>{
+  const id=String(record.id||'');if(!id)return;
+  const clientId=String(record.clienteId||''),vehicleId=String(record.vehiculoId||''),workId=String(record.trabajoId||'');
+  const client=findClient(clientId),vehicle=findVehicle(vehicleId),work=findWork(workId);
+  if(clientId&&!client)add('recepciones',id,'reception_client_missing','Recepción · Cliente no encontrado','La recepción conserva una referencia a un cliente que ya no existe.');
+  if(vehicleId&&!vehicle)add('recepciones',id,'reception_vehicle_missing','Recepción · Vehículo no encontrado','La recepción conserva una referencia a un vehículo que ya no existe.');
+  if(workId&&!work)add('recepciones',id,'reception_work_missing','Recepción · OT no encontrada','La recepción conserva una orden vinculada que ya no existe.');
+  if(vehicle&&clientId&&vehicle.clienteId&&String(vehicle.clienteId)!==clientId)add('recepciones',id,'reception_owner_mismatch','Recepción · Cliente y vehículo no coinciden','El cliente indicado en la recepción es distinto del propietario asociado al vehículo.');
+  if(work&&clientId&&work.clienteId&&String(work.clienteId)!==clientId)add('recepciones',id,'reception_work_client_mismatch','Recepción · Cliente distinto al de la OT','El cliente de la recepción no coincide con el cliente de la orden vinculada.');
+  if(work&&vehicleId&&work.vehiculoId&&String(work.vehiculoId)!==vehicleId)add('recepciones',id,'reception_work_vehicle_mismatch','Recepción · Vehículo distinto al de la OT','El vehículo de la recepción no coincide con el vehículo de la orden vinculada.');
+ });
+ if(smeAssistantCan('pedidosRepuestos','view'))(db.pedidosRepuestos||[]).filter(p=>p&&p.tipo!=='taller').forEach(record=>{
+  const id=String(record.id||'');if(!id)return;
+  const clientId=String(record.clienteId||''),vehicleId=String(record.vehiculoId||''),workId=String(record.trabajoId||'');
+  const client=findClient(clientId),vehicle=findVehicle(vehicleId),work=findWork(workId);
+  if(clientId&&!client)add('pedidosRepuestos',id,'parts_client_missing','Pedido de repuestos · Cliente no encontrado','El pedido conserva una referencia a un cliente que ya no existe.');
+  if(vehicleId&&!vehicle)add('pedidosRepuestos',id,'parts_vehicle_missing','Pedido de repuestos · Vehículo no encontrado','El pedido conserva una referencia a un vehículo que ya no existe.');
+  if(workId&&!work)add('pedidosRepuestos',id,'parts_work_missing','Pedido de repuestos · OT no encontrada','El pedido conserva una orden de trabajo vinculada que ya no existe.');
+  if(work&&clientId&&work.clienteId&&String(work.clienteId)!==clientId)add('pedidosRepuestos',id,'parts_work_client_mismatch','Pedido de repuestos · Cliente distinto al de la OT','El cliente del pedido no coincide con el cliente de la orden vinculada.');
+  if(work&&vehicleId&&work.vehiculoId&&String(work.vehiculoId)!==vehicleId)add('pedidosRepuestos',id,'parts_work_vehicle_mismatch','Pedido de repuestos · Vehículo distinto al de la OT','El vehículo del pedido no coincide con el vehículo de la orden vinculada.');
  });
  return findings;
 }
