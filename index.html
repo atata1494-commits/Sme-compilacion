@@ -3092,6 +3092,58 @@ function smeAssistantFormatAlertSummary(alerts){
  if(list.length>4)items.push('y '+(list.length-4)+' más');
  return '🚨 Hay '+list.length+(list.length===1?' asunto':' asuntos')+' para revisar: '+items.join(' · ')+'. Los vemos por partes.';
 }
+const SME_ASSISTANT_OBSERVATIONS_KEY='sme_assistant_observations_v1:';
+function smeAssistantObservationKey(){const uid=String(smeCurrentUser&&smeCurrentUser.id||'');return uid?SME_ASSISTANT_OBSERVATIONS_KEY+uid:''}
+function smeAssistantReadObservations(){const key=smeAssistantObservationKey();if(!key)return [];try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch(_){return []}}
+function smeAssistantWriteObservations(items){const key=smeAssistantObservationKey();if(!key)return false;try{localStorage.setItem(key,JSON.stringify(items.slice(-100)));return true}catch(_){return false}}
+function smeAssistantReviewRecords(){
+ if(!smeAuthenticated||!smeCurrentUser||!smeAssistantCan('trabajos','view'))return [];
+ const findings=[];
+ (db.trabajos||[]).forEach(work=>{
+  const id=String(work.id||'');if(!id)return;
+  const vehicleId=String(work.vehiculoId||''),clientId=String(work.clienteId||'');
+  const vehicle=vehicleId?(db.vehiculos||[]).find(x=>String(x.id)===vehicleId):null;
+  const client=clientId?(db.clientes||[]).find(x=>String(x.id)===clientId):null;
+  if(vehicleId&&!vehicle)findings.push({key:'work_vehicle_missing:'+id,recordId:id,rule:'work_vehicle_missing',title:'OT '+(work.numero||id)+' · Vehículo no encontrado',detail:'La orden conserva una referencia a un vehículo que ya no está disponible en los registros.',category:'trabajos'});
+  if(clientId&&!client)findings.push({key:'work_client_missing:'+id,recordId:id,rule:'work_client_missing',title:'OT '+(work.numero||id)+' · Cliente no encontrado',detail:'La orden conserva una referencia a un cliente que ya no está disponible en los registros.',category:'trabajos'});
+  if(vehicle&&clientId&&vehicle.clienteId&&String(vehicle.clienteId)!==clientId)findings.push({key:'work_owner_mismatch:'+id,recordId:id,rule:'work_owner_mismatch',title:'OT '+(work.numero||id)+' · Cliente y vehículo no coinciden',detail:'El cliente de la orden es distinto del propietario asociado al vehículo. Conviene verificar la relación antes de continuar.',category:'trabajos'});
+ });
+ return findings;
+}
+function smeAssistantSyncObservations(){
+ if(!smeAuthenticated||!smeCurrentUser)return [];
+ const previous=smeAssistantReadObservations(),now=new Date().toISOString(),findings=smeAssistantReviewRecords(),active=new Map(findings.map(item=>[item.key,item]));
+ const next=previous.map(item=>{
+  if(active.has(item.key)){const current=active.get(item.key);active.delete(item.key);return {...item,...current,status:item.status==='reviewed'||item.status==='dismissed'?item.status:'pending',updatedAt:now,resolvedAt:''}}
+  return item.status==='resolved'?item:{...item,status:'resolved',resolvedAt:now,updatedAt:now};
+ });
+ active.forEach(item=>next.push({...item,status:'pending',createdAt:now,updatedAt:now,seenAt:'',resolvedAt:''}));
+ smeAssistantWriteObservations(next.slice(-100));
+ return next.filter(item=>item.status==='pending'||item.status==='reviewed');
+}
+function smeAssistantSetObservationStatus(key,status){
+ if(!['reviewed','dismissed'].includes(status))return false;
+ const items=smeAssistantReadObservations(),index=items.findIndex(item=>item.key===key);
+ if(index<0)return false;
+ items[index]={...items[index],status,updatedAt:new Date().toISOString()};smeAssistantWriteObservations(items);smeAssistantRefreshIndicator();return true;
+}
+function smeAssistantRenderObservations(){
+ const box=document.getElementById('smeAssistantMessages');if(!box)return;
+ const items=smeAssistantSyncObservations().filter(item=>item.status==='pending');if(!items.length)return;
+ const wrap=document.createElement('section');wrap.className='sme-assistant-message assistant';wrap.setAttribute('aria-label','Observaciones propias del asistente');
+ const heading=document.createElement('strong');heading.textContent='Observaciones para revisar';wrap.appendChild(heading);
+ items.slice(0,8).forEach(item=>{
+  const card=document.createElement('div');card.className='sme-assistant-observation';
+  const title=document.createElement('strong');title.textContent=item.title;card.appendChild(title);
+  const detail=document.createElement('p');detail.textContent=item.detail;card.appendChild(detail);
+  const actions=document.createElement('div');actions.className='quick';
+  [['Marcar revisado','reviewed'],['Descartar','dismissed']].forEach(([label,status])=>{const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=label;button.dataset.assistantObservationKey=item.key;button.dataset.assistantObservationStatus=status;actions.appendChild(button)});
+  card.appendChild(actions);wrap.appendChild(card);
+ });
+ const stored=smeAssistantReadObservations(),seenAt=new Date().toISOString(),keys=new Set(items.map(item=>item.key));
+ smeAssistantWriteObservations(stored.map(item=>keys.has(item.key)?{...item,seenAt:item.seenAt||seenAt}:item));
+ box.appendChild(wrap);box.scrollTop=box.scrollHeight;
+}
 function smeAssistantStatus(){
  const canJobs=smeAssistantCan('trabajos'),canBudgets=smeAssistantCan('presupuestos'),canTasks=smeAssistantCan('tareas'),canParts=smeAssistantCan('pedidosRepuestos'),canAgenda=smeAssistantCan('agenda');
  const jobs=canJobs?(db.trabajos||[]).filter(smeAssistantOpenWork):[],budgets=canBudgets?(db.presupuestos||[]).filter(x=>x.estado==='Enviado al cliente'):[],tasks=canTasks?(db.tareas||[]).filter(smeAssistantTaskVisible).filter(x=>!['completada','rechazada','cancelada'].includes(String(x.estado||'').toLowerCase())):[],parts=canParts?(db.pedidosRepuestos||[]).filter(x=>!['entregado','cancelado','completado','cerrado'].includes(smeAssistantNormalize(x.estado))):[],events=canAgenda?(db.eventos||[]).filter(x=>x.fecha&&String(x.fecha)>=todayLocal()):[];
@@ -3109,7 +3161,7 @@ function smeAssistantStatus(){
  const notices=smeAssistantCan('avisos')?(db.avisos||[]).filter(a=>!['resuelto','no_resuelto','cerrado','cancelado'].includes(String(a.estado||'').toLowerCase())):[];
  notices.filter(a=>['urgente','alta'].includes(String(a.prioridad||'').toLowerCase())||['critico','alto'].includes(String(a.impactoOperativo||'').toLowerCase())||['critico','alto'].includes(String(a.riesgoSeguridad||'').toLowerCase())).forEach(a=>alerts.push('Aviso prioritario: '+(a.titulo||a.tipo||'Requiere atención')));
  if(canJobs&&canParts)jobs.filter(w=>smeAssistantNormalize(w.estado)==='esperando repuesto'&&!parts.some(p=>String(p.trabajoId||'')===String(w.id))).forEach(w=>alerts.push('OT '+(w.numero||w.id)+' espera repuestos y no tiene un pedido vinculado detectable'));
- return {lines,jobs,budgets,tasks,parts,events,alerts:[...new Set(alerts)]};
+ const observations=smeAssistantSyncObservations();observations.filter(item=>item.status==='pending').forEach(item=>alerts.push(item.title));return {lines,jobs,budgets,tasks,parts,events,observations,alerts:[...new Set(alerts)]};
 }
 
 function smeAssistantTaskVisible(t){
@@ -3279,7 +3331,7 @@ function smeAssistantOpen(){
  if(!smeAuthenticated||!smeCurrentUser)return;
  const panel=document.getElementById('smeAssistantPanel'),launcher=document.getElementById('smeAssistantLauncher');
  panel.hidden=!panel.hidden;launcher.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)smeAssistantSetState('attentive');
- if(!panel.hidden){if(!smeAssistantMessages.length){const state=smeAssistantStatus(),context=smeAssistantCurrentContext(),firstName=String(smeCurrentUser.name||smeCurrentUser.username||'').split(' ')[0];const greetingParts=['¡Buen día, '+firstName+'! Soy el Asistente SME. Estoy listo para ayudarte a organizar el trabajo, revisar pendientes y evaluar el próximo paso.'];if(state.alerts.length)greetingParts.push(smeAssistantFormatAlertSummary(state.alerts));else greetingParts.push('Por ahora no detecto alertas prioritarias en los datos disponibles.');greetingParts.push('Estás en '+context.page+'. '+(state.lines.length?'Panorama: '+state.lines.join(' · ')+'.':'Todavía no hay actividad visible para tu usuario.'));greetingParts.push('Tengo iniciativa, pero no hago cambios delicados a escondidas: te propongo, preparo y vos confirmás.');smeAssistantAppend(greetingParts.join('\\n\\n'));smeAssistantSuggestions()}}
+ if(!panel.hidden){if(!smeAssistantMessages.length){const state=smeAssistantStatus(),context=smeAssistantCurrentContext(),firstName=String(smeCurrentUser.name||smeCurrentUser.username||'').split(' ')[0];const greetingParts=['¡Buen día, '+firstName+'! Soy el Asistente SME. Estoy listo para ayudarte a organizar el trabajo, revisar pendientes y evaluar el próximo paso.'];if(state.alerts.length)greetingParts.push(smeAssistantFormatAlertSummary(state.alerts));else greetingParts.push('Por ahora no detecto alertas prioritarias en los datos disponibles.');greetingParts.push('Estás en '+context.page+'. '+(state.lines.length?'Panorama: '+state.lines.join(' · ')+'.':'Todavía no hay actividad visible para tu usuario.'));greetingParts.push('Tengo iniciativa, pero no hago cambios delicados a escondidas: te propongo, preparo y vos confirmás.');smeAssistantAppend(greetingParts.join('\\n\\n'));smeAssistantSuggestions()}smeAssistantRenderObservations()}
 }
 function smeAssistantPrepareBudgetDraft(raw){
  const normalized=smeAssistantNormalize(raw);
@@ -3990,7 +4042,7 @@ function smeAssistantInit(){
  document.getElementById('smeAssistantSuggestions')?.addEventListener('click',e=>{const discardTask=e.target.closest('[data-assistant-discard-task-draft]');if(discardTask){smeAssistantTaskDraft=null;smeAssistantAppend('Borrador temporal de tarea descartado. No se guardó ningún registro.');return}const proposalCancel=e.target.closest('[data-assistant-proposal-cancel]');if(proposalCancel){smeAssistantCancelActionProposal(proposalCancel.dataset.assistantProposalCancel);return}const proposalConfirm=e.target.closest('[data-assistant-proposal-confirm]');if(proposalConfirm){const result=smeAssistantConfirmActionProposal(proposalConfirm.dataset.assistantProposalConfirm);if(result.ok){smeAssistantAppend('La acción fue ejecutada.')}else{smeAssistantAppend('No se ejecutó ninguna acción: '+({proposal_expired:'la propuesta venció',session_mismatch:'cambió la sesión o el usuario',proposal_not_found_or_already_used:'la propuesta ya no está disponible',tool_not_confirmable:'esta acción todavía no está habilitada',permission_denied:'faltan permisos'}[result.error]||'no se pudo validar la autorización')+'.')}proposalConfirm.closest('[data-assistant-proposal]')?.remove();return}const copy=e.target.closest('[data-assistant-copy]');if(copy){smeAssistantCopyText(copy.dataset.assistantCopy);return}const moreToggle=e.target.closest('[data-assistant-more-toggle]');if(moreToggle){const menu=document.getElementById('smeAssistantMoreMenu');if(menu){menu.hidden=!menu.hidden;moreToggle.setAttribute('aria-expanded',String(!menu.hidden));moreToggle.textContent=menu.hidden?'+':'−';moreToggle.setAttribute('aria-label',menu.hidden?'Mostrar más sugerencias':'Ocultar sugerencias adicionales')}return}const prompt=e.target.closest('[data-assistant-prompt]');if(prompt){const input=document.getElementById('smeAssistantInput');if(input){input.value=prompt.dataset.assistantPrompt;smeAssistantReply(input.value);input.value=''}return}const discardDraft=e.target.closest('[data-assistant-discard-draft]');if(discardDraft){smeAssistantConversationDraft=null;smePendingAssistantBudgetDraft=null;smeAssistantAppend('Borrador temporal descartado. No se guardó ningún presupuesto.');return}const draftButton=e.target.closest('[data-assistant-draft]');if(draftButton){smePendingAssistantBudgetDraft=draftButton._assistantDraft||null;smeAssistantNavigate('presupuestos','create');return}const b=e.target.closest('[data-assistant-go]');if(b)smeAssistantNavigate(b.dataset.assistantGo,b.dataset.assistantGo==='recepciones'?'create':'view')});
  // Las tarjetas de propuesta se dibujan dentro de #smeAssistantMessages,
  // por eso sus controles necesitan delegación de eventos en ese contenedor.
- document.getElementById('smeAssistantMessages')?.addEventListener('click',e=>{
+ document.getElementById('smeAssistantMessages')?.addEventListener('click',e=>{\n  const observation=e.target.closest('[data-assistant-observation-key]');if(observation){const ok=smeAssistantSetObservationStatus(observation.dataset.assistantObservationKey,observation.dataset.assistantObservationStatus);if(ok){observation.closest('.sme-assistant-observation')?.remove();smeAssistantAppend(observation.dataset.assistantObservationStatus==='reviewed'?'Observación marcada como revisada. No se modificó ningún registro.':'Observación descartada. No se modificó ningún registro.')}return}
   const copy=e.target.closest('[data-assistant-copy]');if(copy){smeAssistantCopyText(copy.dataset.assistantCopy);return}
   const discardTask=e.target.closest('[data-assistant-discard-task-draft]');if(discardTask){smeAssistantTaskDraft=null;smeAssistantAppend('Borrador temporal de tarea descartado. No se guardó ningún registro.');return}
   const discardDraft=e.target.closest('[data-assistant-discard-draft]');if(discardDraft){smeAssistantConversationDraft=null;smePendingAssistantBudgetDraft=null;smeAssistantAppend('Borrador temporal descartado. No se guardó ningún presupuesto.');return}
