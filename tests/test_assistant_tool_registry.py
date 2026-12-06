@@ -265,5 +265,21 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertNotIn("no hay un modelo generativo conectado", handler)
 
 
+    def test_implicit_followups_stay_within_the_active_module(self):
+        resolver = SOURCE.split("function smeAssistantResolveFollowUp", 1)[1].split("function smeAssistantNavigate", 1)[0]
+        self.assertIn("'Órdenes de trabajo':'work'", resolver)
+        self.assertIn("'Presupuestos':'budget'", resolver)
+        self.assertIn("'Clientes':'client'", resolver)
+        self.assertIn("'Vehículos':'vehicle'", resolver)
+        self.assertIn("if(!pageFocus||!candidates.length)return {ambiguous:true", resolver)
+
+    def test_implicit_followups_do_not_mix_work_orders_and_budgets(self):
+        resolver = SOURCE.split("function smeAssistantResolveFollowUp", 1)[1].split("function smeAssistantNavigate", 1)[0]
+        self.assertIn("La referencia implícita queda limitada al módulo activo", resolver)
+        self.assertNotIn("if(context.work)candidates.push", resolver)
+        self.assertNotIn("if(context.budget)candidates.push", resolver)
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
