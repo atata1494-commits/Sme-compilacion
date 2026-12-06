@@ -193,6 +193,10 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("launcher.setPointerCapture(event.pointerId)", self.html)
         self.assertIn("if(holdStarted){suppressClick=true;if(dragging&&moved)savePosition();}", self.html)
         self.assertIn("sme_assistant_bubble_position_v1", self.html)
+        self.assertIn("if(!launcher.isConnected||launcher.hidden||launcher.classList.contains('is-minimized'))return;", self.html)
+        self.assertIn("if(rect.width<1||rect.height<1)return;", self.html)
+        self.assertIn("launcher.hidden||launcher.classList.contains('is-minimized')", self.html)
+        self.assertIn("localStorage.removeItem(positionKey)", self.html)
 
     def test_assistant_can_be_minimized_and_restored_under_help_button(self):
         self.assertIn('id="smeAssistantRestore"', self.html)
