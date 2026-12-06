@@ -160,7 +160,7 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("smeAssistantVoiceStatusTimer=setTimeout", self.html)
         self.assertIn("addEventListener('input',()=>smeAssistantVoiceMessage(''))", self.html)
         self.assertIn("let baselineViewportHeight=window.innerHeight;", self.html)
-        self.assertIn("const viewportReduced=viewportHeight<baselineViewportHeight*.85", self.html)
+        self.assertIn("const viewportReduced=vv?viewportHeight<baselineViewportHeight*.85:window.innerHeight<baselineViewportHeight*.85", self.html)
         self.assertIn("keyboardFocusPendingUntil=Date.now()+900", self.html)
         self.assertIn("--sme-assistant-visible-height", self.html)
         self.assertIn("--sme-assistant-keyboard-inset", self.html)
