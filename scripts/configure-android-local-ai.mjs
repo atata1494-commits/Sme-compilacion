@@ -56,6 +56,7 @@ if (!gradle.includes('smeLocalAiCmake')) {
   if (!androidBlock) throw new Error('No se encontró el bloque android de Gradle.');
   const insertAt = androidBlock.index + androidBlock[0].length;
   const config = `
+    ndkVersion "27.2.12479018"
     defaultConfig {
         ndk { abiFilters "arm64-v8a" }
         externalNativeBuild {
@@ -65,7 +66,10 @@ if (!gradle.includes('smeLocalAiCmake')) {
         }
     }
     externalNativeBuild {
-        cmake { path file("src/main/cpp/CMakeLists.txt") }
+        cmake {
+            path file("src/main/cpp/CMakeLists.txt")
+            version "3.22.1"
+        }
     }
 `;
   gradle = gradle.slice(0, insertAt) + config + gradle.slice(insertAt);
