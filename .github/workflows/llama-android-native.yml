@@ -86,6 +86,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SME-llama-android-arm64-validation
-          path: build/llama-install/
+          path: |
+            build/llama-install/
+            build/sme-jni-libs/libsme_llama_jni.so
           if-no-files-found: error
           retention-days: 3
