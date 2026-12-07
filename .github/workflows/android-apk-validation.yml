@@ -70,7 +70,10 @@ jobs:
       - name: Configure native daily SQLite backups
         run: node scripts/configure-android-backups.mjs
 
-      - name: Configure local AI model storage\n        run: node scripts/configure-android-local-ai.mjs\n\n      - name: Build debug APK
+      - name: Configure local AI model storage
+        run: node scripts/configure-android-local-ai.mjs
+
+      - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
 

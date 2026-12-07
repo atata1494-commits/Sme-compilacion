@@ -19,7 +19,7 @@ const activities = await walk(javaRoot);
 if (activities.length !== 1) throw new Error('Se esperaba una única MainActivity.java; se encontraron ' + activities.length);
 const activityPath = activities[0];
 let activity = await fs.readFile(activityPath, 'utf8');
-const match = activity.match(/^\\s*package\\s+([A-Za-z0-9_.]+)\\s*;/m);
+const match = activity.match(/^\s*package\s+([A-Za-z0-9_.]+)\s*;/m);
 if (!match) throw new Error('No se pudo determinar el paquete Android.');
 const packageName = match[1];
 const packageDir = path.join(javaRoot, ...packageName.split('.'));
@@ -30,14 +30,14 @@ await fs.writeFile(path.join(packageDir, 'SmeLocalAIPlugin.java'), template.repl
 
 if (!activity.includes('import ' + packageName + '.SmeLocalAIPlugin;')) {
   const end = activity.indexOf(';', activity.indexOf('package ')) + 1;
-  activity = activity.slice(0, end) + '\\n\\nimport ' + packageName + '.SmeLocalAIPlugin;' + activity.slice(end);
+  activity = activity.slice(0, end) + '\n\nimport ' + packageName + '.SmeLocalAIPlugin;' + activity.slice(end);
 }
 if (!activity.includes('registerPlugin(SmeLocalAIPlugin.class)')) {
   const registration = 'registerPlugin(SmeLocalAIPlugin.class);';
   if (activity.includes('registerPlugin(SmeBackupPlugin.class);')) {
-    activity = activity.replace('registerPlugin(SmeBackupPlugin.class);', 'registerPlugin(SmeBackupPlugin.class);\\n        ' + registration);
+    activity = activity.replace('registerPlugin(SmeBackupPlugin.class);', 'registerPlugin(SmeBackupPlugin.class);\n        ' + registration);
   } else if (activity.includes('super.onCreate(savedInstanceState);')) {
-    activity = activity.replace('super.onCreate(savedInstanceState);', registration + '\\n        super.onCreate(savedInstanceState);');
+    activity = activity.replace('super.onCreate(savedInstanceState);', registration + '\n        super.onCreate(savedInstanceState);');
   } else {
     throw new Error('No se encontró un punto seguro para registrar SmeLocalAIPlugin.');
   }
