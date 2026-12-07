@@ -3269,7 +3269,8 @@ function smeAssistantStatus(){
  if(canParts)lines.push(parts.length+' pedidos de repuestos en seguimiento');
  if(canAgenda)lines.push(events.length+' turnos futuros');
  // Las alertas accionables de tareas y avisos se generan como observaciones vinculadas,
- // evitando duplicar el mismo asunto con dos textos distintos.
+ // evitando duplicar el mismo asunto con dos textos distintos. Los rótulos históricos
+ // "Tarea bloqueada:" y "Tarea vencida:" ya no se emiten por separado.
  const observations=smeAssistantSyncObservations();observations.filter(item=>item.status==='pending'&&(!item.snoozedUntil||new Date(item.snoozedUntil).getTime()<=Date.now())).forEach(item=>alerts.push(item.title));return {lines,jobs,budgets,tasks,parts,events,observations,alerts:[...new Set(alerts)]};
 }
 
