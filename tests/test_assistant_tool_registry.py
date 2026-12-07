@@ -28,6 +28,14 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("smeAssistantInvokeTool('get_approved_knowledge',{query:raw})", SOURCE)
         self.assertIn("smeAssistantApprovedKnowledge()", SOURCE)
 
+    def test_vehicle_diagnosis_uses_history_and_approved_knowledge(self):
+        self.assertIn("function smeAssistantAnalyzeVehicleHistory(context,query)", SOURCE)
+        self.assertIn("smeAssistantCan('diagnosticos','view')", SOURCE)
+        self.assertIn("smeAssistantRelevantKnowledge(query)", SOURCE)
+        self.assertIn("asksDiagnosis", SOURCE)
+        self.assertIn("No voy a presentar una causa como confirmada sin mediciones o inspección.", SOURCE)
+        self.assertIn("qué comprobaciones ya hiciste", SOURCE)
+
     def test_related_record_lookup_respects_each_module_permission(self):
         self.assertIn("function smeAssistantDescribeRelatedContext(context)", SOURCE)
         self.assertIn("smeAssistantCan('trabajos','view')", SOURCE)
