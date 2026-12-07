@@ -342,6 +342,7 @@ import { Printer } from '@capgo/capacitor-printer';
 import { Share } from '@capacitor/share';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 const SmeBackup=registerPlugin('SmeBackup');
+const SmeLocalModel=registerPlugin('SmeLocalModel');
 import { App as CapacitorApp } from '@capacitor/app';
 import { BiometricAuth, AndroidBiometryStrength } from '@aparajita/capacitor-biometric-auth';
 import { renderBudgetModule } from './src/budget/budget-module.js';
@@ -4004,7 +4005,7 @@ function smeAssistantBuildReasoningRequest(raw,decision){
 }
 async function smeAssistantOrchestrate(raw){
  const decision=smeAssistantClassifyIntent(raw);
- const plugin=window.Capacitor?.Plugins?.SmeLocalModel;
+ const plugin=Capacitor.isNativePlatform()?SmeLocalModel:null;
  smeAssistantLastDecision={...decision,at:new Date().toISOString(),provider:plugin?'sme-local-pending':'none'};
  // Las reglas deterministas de SME siguen atendiendo acciones y consultas conocidas.
  // El modelo solo interviene en preguntas abiertas y nunca ejecuta herramientas ni escribe SQLite.
