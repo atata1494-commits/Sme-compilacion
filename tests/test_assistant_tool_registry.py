@@ -502,6 +502,15 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("'necesito'", SOURCE)
         self.assertIn("const coverage=strong/query.length", SOURCE)
 
+    def test_assistant_understands_spanish_word_forms_and_common_synonyms(self):
+        self.assertIn("function smeAssistantStemSpanish", SOURCE)
+        self.assertIn("function smeAssistantExpandTokens", SOURCE)
+        self.assertIn("SME_ASSISTANT_SYNONYM_GROUPS", SOURCE)
+        self.assertIn("['solucion','resolver','arreglar','corregir','reparar','remediar']", SOURCE)
+        self.assertIn("['repuesto','pieza','recambio','autoparte']", SOURCE)
+        self.assertIn("['pedido','solicitud','orden','encargo']", SOURCE)
+        self.assertIn("smeAssistantExpandTokens(query)", SOURCE)
+
     def test_assistant_open_ended_fallback_stays_concise_and_uses_similar_knowledge(self):
         self.assertIn("const likelyKnowledge=smeAssistantRelevantKnowledge(raw)", SOURCE)
         self.assertIn("Puedo ayudarte con eso. ¿Me das un dato más para ubicarlo?", SOURCE)
