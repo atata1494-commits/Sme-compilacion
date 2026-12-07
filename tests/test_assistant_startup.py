@@ -70,5 +70,20 @@ class AssistantMemoryTests(unittest.TestCase):
         self.assertNotIn("localStorage.clear", reset)
 
 
+    def test_short_lived_workflow_context_is_scoped_and_expires(self):
+        persist = SOURCE.split("function smeAssistantPersistConversation()", 1)[1].split(
+            "function smeAssistantRestoreConversation()", 1
+        )[0]
+        restore = SOURCE.split("function smeAssistantRestoreConversation()", 1)[1].split(
+            "function smeAssistantResetConversation()", 1
+        )[0]
+        self.assertIn("contextMemory:context", persist)
+        self.assertIn("String(savedContext.userId||'')===String(smeCurrentUser&&smeCurrentUser.id||'')", restore)
+        self.assertIn("Date.now()-Number(savedContext.at)<30*60*1000", restore)
+        self.assertIn("workId", restore)
+        self.assertIn("vehicleId", restore)
+        self.assertIn("budgetId", restore)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
