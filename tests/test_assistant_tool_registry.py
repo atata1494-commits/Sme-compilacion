@@ -283,27 +283,43 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertNotIn("estado==='Finalizado'", review)
 
     def test_assistant_observations_resolve_when_the_issue_disappears(self):
-        sync = SOURCE.split("function smeAssistantSyncObservations()", 1)[1].split("function smeAssistantSetObservationStatus", 1)[0]
+        sync = SOURCE.split("function smeAssistantSyncObservations()", 1)[1].split("function smeAssistantSetAlertState", 1)[0]
         self.assertIn("status:'resolved'", sync)
         self.assertIn("resolvedAt:now", sync)
         self.assertIn("item.status==='reviewed'||item.status==='dismissed'", sync)
         self.assertIn("active.delete(item.key)", sync)
 
-    def test_assistant_observation_actions_never_modify_business_records(self):
-        status = SOURCE.split("function smeAssistantSetObservationStatus", 1)[1].split("function smeAssistantRenderObservations", 1)[0]
-        self.assertIn("['reviewed','dismissed'].includes(status)", status)
+    def test_alert_state_actions_are_user_scoped_and_never_modify_business_records(self):
+        status = SOURCE.split("function smeAssistantSetAlertState", 1)[1].split("function smeAssistantRenderObservations", 1)[0]
+        self.assertIn("['reviewed','pending'].includes(status)", status)
+        self.assertIn("snoozedUntil", status)
         self.assertIn("smeAssistantWriteObservations(items)", status)
         self.assertNotIn("db.", status)
         self.assertNotIn("save()", status)
 
-    def test_assistant_observations_are_displayed_only_when_the_user_opens_assistant(self):
+    def test_assistant_alerts_are_inline_links_with_long_press_actions_not_observation_cards(self):
         opener = SOURCE.split("function smeAssistantOpen()", 1)[1].split("function smeAssistantPrepareBudgetDraft", 1)[0]
-        self.assertIn("smeAssistantRenderObservations()", opener)
-        renderer = SOURCE.split("function smeAssistantRenderObservations()", 1)[1].split("function smeAssistantStatus()", 1)[0]
-        self.assertIn("Marcar revisado", renderer)
-        self.assertIn("Descartar", renderer)
-        self.assertIn("textContent=item.detail", renderer)
-        self.assertIn("data-assistant-observation-key", SOURCE)
+        self.assertIn("smeAssistantAppendWelcome(state,context,firstName)", opener)
+        self.assertNotIn("smeAssistantRenderObservations()", opener)
+        self.assertIn("sme-assistant-inline-ref", SOURCE)
+        self.assertIn("smeAssistantShowAlertMenu", SOURCE)
+        self.assertIn("Postergar 1 h", SOURCE)
+        self.assertIn("Hasta mañana", SOURCE)
+        self.assertNotIn("Marcar revisado", SOURCE)
+        self.assertNotIn("Observaciones para revisar", SOURCE)
+
+    def test_alert_badge_respects_reviewed_and_snoozed_states(self):
+        status = SOURCE.split("function smeAssistantStatus()", 1)[1].split("function smeAssistantTaskVisible", 1)[0]
+        self.assertIn("item.status==='pending'&&(!item.snoozedUntil||new Date(item.snoozedUntil).getTime()<=Date.now())", status)
+        self.assertNotIn("espera repuestos y no tiene un pedido vinculado detectable'));", status)
+
+    def test_waiting_parts_alert_is_a_permission_scoped_observation_and_can_be_explained(self):
+        review = SOURCE.split("function smeAssistantReviewRecords()", 1)[1].split("function smeAssistantSyncObservations()", 1)[0]
+        self.assertIn("smeAssistantCan('trabajos','view')&&smeAssistantCan('pedidosRepuestos','view')", review)
+        self.assertIn("work_parts_order_missing", review)
+        self.assertIn("smeAssistantAppendAlertText", SOURCE)
+        self.assertIn("La OT '+number+' está marcada como", SOURCE)
+        self.assertIn("if(asksAlertHelp&&smeAssistantCurrentAlertContext)", SOURCE)
 
     def test_implicit_followups_stay_within_the_active_module(self):
         resolver = SOURCE.split("function smeAssistantResolveFollowUp", 1)[1].split("function smeAssistantNavigate", 1)[0]
