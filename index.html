@@ -3918,12 +3918,15 @@ function smeAssistantClassifyIntent(raw){
  if(knowledge.length)return {intent:'approved_knowledge',confidence:0.65,requiresModel:false};
  return {intent:'open_question',confidence:0.25,requiresModel:true,fallbackReason:'no_local_rule_or_approved_knowledge'};
 }
-function smeAssistantReply(raw){
+function smeAssistantOrchestrate(raw){
  const decision=smeAssistantClassifyIntent(raw);
  smeAssistantLastDecision={...decision,at:new Date().toISOString()};
- // El motor local conserva la validación de permisos y las confirmaciones existentes.
- // requiresModel es una señal de derivación futura, no una llamada remota.
+ // La decisión queda separada de la ejecución. El proveedor generativo todavía no está configurado.
+ // Incluso si requiresModel es true, se conserva el fallback local sin transmitir datos.
  return smeAssistantHandleLocalIntent(raw);
+}
+function smeAssistantReply(raw){
+ return smeAssistantOrchestrate(raw);
 }
 function smeAssistantAnalyzeCurrentWorkflow(context){
  if(!context||!smeAuthenticated||!smeCurrentUser)return {ok:false,reason:'context_unavailable'};
