@@ -315,9 +315,41 @@ body.sme-keyboard-open #smeAssistantPanel .sme-assistant-messages{min-height:0;o
 #smeAssistantPanel .sme-assistant-compose button.sme-assistant-mic{width:32px;min-width:32px;max-width:32px;flex-basis:32px}
 #smeAssistantPanel .sme-assistant-compose button.sme-assistant-mic svg{width:23px;height:23px;flex-basis:23px}
 #smeAssistantPanel .sme-assistant-compose input{padding:8px 10px;min-height:42px;line-height:1.25;font-size:14px}
-.sme-assistant-target-highlight{outline:2px solid #d5ac54!important;outline-offset:3px;transition:outline-color .2s ease}</style>
+.sme-assistant-target-highlight{outline:2px solid #d5ac54!important;outline-offset:3px;transition:outline-color .2s ease}
+/* Preparación inicial de SME y su asistente local */
+#smeStartupScreen{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at top,#293a36 0,#152522 58%,#171b18 100%);color:#eee4d1}
+#smeStartupScreen[hidden]{display:none!important}
+.sme-startup-card{width:min(100%,440px);padding:30px 24px;border:1px solid #a98a58;border-radius:22px;background:linear-gradient(155deg,rgba(35,55,49,.98),rgba(24,34,30,.99));box-shadow:0 18px 55px #0009;text-align:center}
+.sme-startup-emblem{width:74px;height:74px;margin:0 auto 18px;border:1px solid #a98a58;border-radius:50%;display:grid;place-items:center;color:#e1bf82;font: bold 32px Georgia,serif}
+.sme-startup-card h1{font: bold 27px Georgia,serif;color:#e5c58f;margin:0 0 9px}
+.sme-startup-card p{color:#d7cbb5;line-height:1.5;margin:0 0 20px}
+.sme-startup-progress{height:12px;border:1px solid #7e715a;border-radius:99px;background:#18211e;overflow:hidden;margin:14px 0 9px}
+#smeStartupProgressBar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#987344,#e3c184);transition:width .2s ease}
+#smeStartupPercent{font-variant-numeric:tabular-nums;color:#e5c58f;font-weight:700}
+#smeStartupStatus{font-size:14px;color:#d6c6a7;min-height:42px}
+#smeStartupActions{display:flex;flex-direction:column;gap:9px;margin-top:18px}
+#smeStartupActions button{width:100%}
+#smeStartupContinue{background:transparent;border-color:#75694f;color:#d8c9ac}
+@media(prefers-reduced-motion:reduce){#smeStartupProgressBar{transition:none}}
+</style>
 </head>
 <body>
+
+<section id="smeStartupScreen" role="status" aria-live="polite" aria-label="Preparación inicial de SME">
+ <div class="sme-startup-card">
+  <div class="sme-startup-emblem" aria-hidden="true">SME</div>
+  <h1>Estamos preparando tu SME</h1>
+  <p>Estamos dejando lista la inteligencia local de tu asistente. Esto se realiza una sola vez en este teléfono.</p>
+  <div class="sme-startup-progress" aria-hidden="true"><div id="smeStartupProgressBar"></div></div>
+  <div id="smeStartupPercent">Preparando…</div>
+  <p id="smeStartupStatus">Comprobando los componentes de SME…</p>
+  <div id="smeStartupActions" hidden>
+   <button type="button" class="accent" id="smeStartupRetry">Reintentar preparación</button>
+   <button type="button" id="smeStartupContinue">Continuar sin inteligencia local por ahora</button>
+  </div>
+ </div>
+</section>
+
 <header><div class="header-inner"><img class="brand-logo" src="./logo.svg" alt="Emblema de Servicios Mecánicos Enzo"><div class="header-copy"><div class="brand">Sistema de gestión</div><h1 class="title">Servicios Mecánicos Enzo</h1><div class="subtitle">El oficio de siempre, al servicio de hoy.</div></div><div class="sme-header-actions"><button type="button" id="smeHelpButton" aria-label="Ayuda de SME" title="Ayuda">?</button><button type="button" id="smeAssistantRestore" hidden aria-label="Mostrar Asistente SME" title="Mostrar Asistente SME"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 20 20 12Q32 5 44 12l3 8M12 25Q12 17 21 17H43Q52 17 52 25V43Q52 49 45 50H19Q12 49 12 43Z" fill="#173638" stroke="#d3ad69" stroke-width="3"/><circle cx="23" cy="33" r="8" fill="#c18e45" stroke="#e4c27f" stroke-width="2"/><circle cx="41" cy="33" r="8" fill="#c18e45" stroke="#e4c27f" stroke-width="2"/><path d="M20 50 17 56H47L44 50M25 9h14" fill="none" stroke="#d3ad69" stroke-width="3" stroke-linecap="round"/></svg><span id="smeAssistantRestoreBadge" class="sme-assistant-badge" hidden aria-hidden="true"></span></button></div></div></header>
 <main id="app"></main>
 <nav id="nav" aria-label="Navegación principal">
@@ -4908,7 +4940,57 @@ document.addEventListener('visibilitychange',()=>{
  }
 });
 
-requireLocalAdmin();
+
+async function smePrepareLocalAssistantAtStartup(){
+ const screen=document.getElementById('smeStartupScreen');
+ const bar=document.getElementById('smeStartupProgressBar');
+ const percent=document.getElementById('smeStartupPercent');
+ const statusText=document.getElementById('smeStartupStatus');
+ const actions=document.getElementById('smeStartupActions');
+ const retry=document.getElementById('smeStartupRetry');
+ const proceed=document.getElementById('smeStartupContinue');
+ const setProgress=(value,label)=>{
+  const n=Math.max(0,Math.min(100,Number(value)||0));
+  if(bar)bar.style.width=n+'%';
+  if(percent)percent.textContent=Math.round(n)+'%';
+  if(label&&statusText)statusText.textContent=label;
+ };
+ const finish=()=>{if(screen)screen.hidden=true;requireLocalAdmin()};
+ if(!Capacitor.isNativePlatform()){finish();return}
+ if(screen)screen.hidden=false;
+ if(statusText)statusText.textContent='Comprobando si la inteligencia local ya está instalada…';
+ let progressListener=null;
+ try{
+  progressListener=await SmeLocalModel.addListener('downloadProgress',event=>{
+   const total=Number(event&&event.totalBytes)||484220288;
+   const received=Number(event&&event.receivedBytes)||0;
+   setProgress(total>0?received/total*100:0,'Descargando inteligencia local: '+(received/1048576).toFixed(0)+' de '+(total/1048576).toFixed(0)+' MiB');
+  });
+  let current=await SmeLocalModel.status();
+  if(!current||!current.installed){
+   setProgress(0,'Preparando el espacio seguro para la inteligencia local…');
+   const downloaded=await SmeLocalModel.ensureModel();
+   current=downloaded;
+  }else setProgress(100,'Modelo local encontrado y verificado.');
+  setProgress(100,'Cargando el asistente local en este teléfono…');
+  await SmeLocalModel.load();
+  if(statusText)statusText.textContent='¡Todo listo! SME está preparado.';
+  await new Promise(resolve=>setTimeout(resolve,450));
+ }catch(error){
+  console.warn('Preparación inicial de la inteligencia local no completada:',error);
+  if(statusText)statusText.textContent='No pudimos preparar la inteligencia local. Revisá tu conexión y podés reintentar. También podés entrar a SME y usar las funciones disponibles sin el modelo.';
+  if(percent)percent.textContent='Preparación pendiente';
+  if(actions)actions.hidden=false;
+  if(retry)retry.onclick=()=>{if(actions)actions.hidden=true;void smePrepareLocalAssistantAtStartup()};
+  if(proceed)proceed.onclick=finish;
+  return;
+ }finally{
+  if(progressListener&&typeof progressListener.remove==='function')progressListener.remove();
+ }
+ finish();
+}
+
+void smePrepareLocalAssistantAtStartup();
 
 </script>
 </body>
