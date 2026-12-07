@@ -540,35 +540,32 @@ class AssistantToolRegistryTests(unittest.TestCase):
 
 
 
-    def test_reply_enters_local_orchestrator_before_dispatch(self):
-        self.assertIn("function smeAssistantOrchestrate(raw)", SOURCE)
-        reply = SOURCE.split("function smeAssistantReply(raw)", 1)[1].split("function smeAssistantAnalyzeCurrentWorkflow", 1)[0]
+    def test_reply_enters_async_local_orchestrator_before_dispatch(self):
+        self.assertIn("async function smeAssistantOrchestrate(raw)", SOURCE)
+        reply = SOURCE.split("async function smeAssistantReply(raw)", 1)[1].split("function smeAssistantAnalyzeCurrentWorkflow", 1)[0]
         self.assertIn("return smeAssistantOrchestrate(raw)", reply)
-        orchestrator = SOURCE.split("function smeAssistantOrchestrate(raw)", 1)[1].split("function smeAssistantReply(raw)", 1)[0]
+        orchestrator = SOURCE.split("async function smeAssistantOrchestrate(raw)", 1)[1].split("async function smeAssistantReply(raw)", 1)[0]
         self.assertIn("smeAssistantClassifyIntent(raw)", orchestrator)
-        self.assertIn("smeAssistantLastDecision={...decision,at:new Date().toISOString(),provider:SME_ASSISTANT_REASONING_PROVIDER.id}", orchestrator)
+        self.assertIn("await SME_ASSISTANT_REASONING_PROVIDER.refreshStatus()", orchestrator)
+        self.assertIn("SME_ASSISTANT_REASONING_PROVIDER.generate({prompt,knowledge})", orchestrator)
         self.assertIn("return smeAssistantHandleLocalIntent(raw)", orchestrator)
-        self.assertIn("if(decision.requiresModel&&SME_ASSISTANT_REASONING_PROVIDER.isAvailable())", orchestrator)
-        self.assertIn("proveedor nulo conserva el fallback", orchestrator)
+        self.assertIn("providerId='local-rules-fallback'", orchestrator)
         self.assertNotIn("fetch(", orchestrator)
         self.assertNotIn("XMLHttpRequest", orchestrator)
 
-    def test_open_question_classification_does_not_claim_remote_model_is_connected(self):
-        classifier = SOURCE.split("function smeAssistantClassifyIntent(raw)", 1)[1].split("function smeAssistantOrchestrate(raw)", 1)[0]
+    def test_open_question_classification_uses_only_local_provider(self):
+        classifier = SOURCE.split("function smeAssistantClassifyIntent(raw)", 1)[1].split("const SME_ASSISTANT_REASONING_PROVIDER", 1)[0]
         self.assertIn("requiresModel:true", classifier)
         self.assertIn("fallbackReason:'no_local_rule_or_approved_knowledge'", classifier)
-        self.assertIn("reasoning_provider_not_configured", SOURCE)
-        self.assertIn("id:'none'", SOURCE)
-        self.assertIn("isAvailable(){return false}", SOURCE)
+        self.assertIn("import { SME_LOCAL_REASONING_PROVIDER } from './src/assistant/local-runtime-adapter.js'", SOURCE)
+        self.assertIn("id: 'sme-local-llama-cpp'", SOURCE)
 
-    def test_reasoning_provider_is_explicitly_null_and_cannot_transmit_data(self):
-        provider = SOURCE.split("const SME_ASSISTANT_REASONING_PROVIDER=", 1)[1].split("function smeAssistantOrchestrate", 1)[0]
-        self.assertIn("id:'none'", provider)
-        self.assertIn("isAvailable(){return false}", provider)
-        self.assertIn("reasoning_provider_not_configured", provider)
-        self.assertIn("provider:SME_ASSISTANT_REASONING_PROVIDER.id", SOURCE)
-        self.assertIn("if(decision.requiresModel&&SME_ASSISTANT_REASONING_PROVIDER.isAvailable())", SOURCE)
-        self.assertIn("return smeAssistantHandleLocalIntent(raw)", SOURCE)
+    def test_reasoning_provider_is_local_and_gated_by_native_model_status(self):
+        provider = SOURCE.split("const SME_ASSISTANT_REASONING_PROVIDER=", 1)[1].split("async function smeAssistantOrchestrate", 1)[0]
+        self.assertIn("SME_LOCAL_REASONING_PROVIDER", provider)
+        self.assertIn("refreshStatus()", SOURCE)
+        self.assertIn("native_model_not_ready", SOURCE)
+        self.assertIn("if(!this.isAvailable())", SOURCE)
         self.assertNotIn("fetch(", provider)
         self.assertNotIn("XMLHttpRequest", provider)
 
