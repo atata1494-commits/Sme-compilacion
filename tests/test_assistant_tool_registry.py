@@ -3,6 +3,7 @@ from pathlib import Path
 import unittest
 
 SOURCE = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
+ADAPTER_SOURCE = (Path(__file__).resolve().parents[1] / "src/assistant/local-runtime-adapter.js").read_text(encoding="utf-8")
 
 
 class AssistantToolRegistryTests(unittest.TestCase):
@@ -558,14 +559,14 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("requiresModel:true", classifier)
         self.assertIn("fallbackReason:'no_local_rule_or_approved_knowledge'", classifier)
         self.assertIn("import { SME_LOCAL_REASONING_PROVIDER } from './src/assistant/local-runtime-adapter.js'", SOURCE)
-        self.assertIn("id: 'sme-local-llama-cpp'", SOURCE)
+        self.assertIn("id: 'sme-local-llama-cpp'", ADAPTER_SOURCE)
 
     def test_reasoning_provider_is_local_and_gated_by_native_model_status(self):
         provider = SOURCE.split("const SME_ASSISTANT_REASONING_PROVIDER=", 1)[1].split("async function smeAssistantOrchestrate", 1)[0]
         self.assertIn("SME_LOCAL_REASONING_PROVIDER", provider)
         self.assertIn("refreshStatus()", SOURCE)
         self.assertIn("native_model_not_ready", SOURCE)
-        self.assertIn("if(!this.isAvailable())", SOURCE)
+        self.assertIn("if (!this.isAvailable())", ADAPTER_SOURCE)
         self.assertNotIn("fetch(", provider)
         self.assertNotIn("XMLHttpRequest", provider)
 
