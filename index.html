@@ -3098,21 +3098,25 @@ function smeAssistantFormatAlertSummary(alerts){
 // Alertas contextuales: navegación al registro y acciones por pulsación prolongada, sin tarjetas permanentes.
 let smeAssistantCurrentAlertContext=null;
 function smeAssistantFindAlertTarget(text){
- const raw=String(text||''),match=raw.match(/\bOT\s+(OT-[A-Za-z0-9-]+|[A-Za-z0-9-]+)\b/i);
- if(!match||!smeAssistantCan('trabajos','view'))return null;
- const work=(db.trabajos||[]).find(item=>String(item.numero||'').toLowerCase()===match[1].toLowerCase()||String(item.id||'').toLowerCase()===match[1].toLowerCase());
- if(!work)return null;
- const observation=smeAssistantReadObservations().find(item=>item.category==='trabajos'&&String(item.recordId)===String(work.id)&&item.status!=='resolved');
+ const raw=String(text||'');
+ const observations=smeAssistantReadObservations().filter(item=>item&&item.status!=='resolved'&&item.recordId&&item.category);
+ const observation=observations.filter(item=>smeAssistantCan(item.category,'view')&&String(item.title||'').trim()).sort((a,b)=>String(b.title).length-String(a.title).length).find(item=>raw.includes(String(item.title).trim()));
  if(!observation)return null;
- return {key:observation.key,category:'trabajos',recordId:String(work.id),label:String(work.numero||work.id),rule:observation.rule,detail:observation.detail};
+ const collections={trabajos:'trabajos',presupuestos:'presupuestos',recepciones:'recepciones',pedidosRepuestos:'pedidosRepuestos'};
+ const collection=collections[observation.category];if(!collection)return null;
+ const record=(db[collection]||[]).find(item=>String(item.id)===String(observation.recordId));if(!record)return null;
+ const label=String(record.numero||record.patente||record.titulo||record.nombre||record.id);
+ return {key:observation.key,category:observation.category,recordId:String(record.id),label,rule:observation.rule,detail:observation.detail};
 }
 function smeAssistantAppendAlertText(node,text){
- const raw=String(text||''),match=raw.match(/\b(OT\s+)(OT-[A-Za-z0-9-]+|[A-Za-z0-9-]+)\b/i);
- if(!match){node.appendChild(document.createTextNode(raw));return null}
- const target=smeAssistantFindAlertTarget(raw);if(!target){node.appendChild(document.createTextNode(raw));return null}
- const index=match.index;node.appendChild(document.createTextNode(raw.slice(0,index)+match[1]));
- const link=document.createElement('button');link.type='button';link.className='sme-assistant-inline-ref';link.textContent=match[2];link.dataset.assistantAlertKey=target.key;link.dataset.assistantAlertCategory=target.category;link.dataset.assistantAlertRecordId=target.recordId;link.dataset.assistantAlertLabel=target.label;node.appendChild(link);
- node.appendChild(document.createTextNode(raw.slice(index+match[0].length)));return target;
+ const raw=String(text||''),target=smeAssistantFindAlertTarget(raw);
+ if(!target){node.appendChild(document.createTextNode(raw));return null}
+ const observation=smeAssistantReadObservations().find(item=>item.key===target.key);
+ const label=String(observation&&observation.title||'').trim(),index=raw.indexOf(label);
+ if(!label||index<0){node.appendChild(document.createTextNode(raw));return null}
+ node.appendChild(document.createTextNode(raw.slice(0,index)));
+ const link=document.createElement('button');link.type='button';link.className='sme-assistant-inline-ref';link.textContent=label;link.dataset.assistantAlertKey=target.key;link.dataset.assistantAlertCategory=target.category;link.dataset.assistantAlertRecordId=target.recordId;link.dataset.assistantAlertLabel=target.label;node.appendChild(link);
+ node.appendChild(document.createTextNode(raw.slice(index+label.length)));return target;
 }
 function smeAssistantAppendWelcome(state,context,firstName){
  const greeting='¡Buen día, '+firstName+'! Soy el Asistente SME. Estoy listo para ayudarte a organizar el trabajo, revisar pendientes y evaluar el próximo paso.';
@@ -3133,10 +3137,17 @@ function smeAssistantAppendWelcome(state,context,firstName){
 }
 function smeAssistantOpenAlertTarget(target){
  if(!target||!smeAssistantCan(target.category,'view'))return false;
- const record=(db.trabajos||[]).find(item=>String(item.id)===String(target.recordId));if(!record)return false;
+ const collections={trabajos:'trabajos',presupuestos:'presupuestos',recepciones:'recepciones',pedidosRepuestos:'pedidosRepuestos'};
+ const collection=collections[target.category];if(!collection)return false;
+ const record=(db[collection]||[]).find(item=>String(item.id)===String(target.recordId));if(!record)return false;
+ const observation=smeAssistantReadObservations().find(item=>item.key===target.key);
+ if(observation)smeAssistantCurrentAlertContext={key:observation.key,category:observation.category,recordId:String(observation.recordId),label:target.label,rule:observation.rule,detail:observation.detail};
  const result=smeAssistantNavigate(target.category,'view');if(!result.ok)return false;
- const search=document.getElementById('searchRecords');if(search){search.value=String(record.numero||record.id);search.dispatchEvent(new Event('input',{bubbles:true}))}
- const list=document.getElementById('recordsList');if(list)list.scrollIntoView({behavior:'smooth',block:'start'});return true;
+ if(target.category==='trabajos'){
+  const search=document.getElementById('searchRecords');if(search){search.value=String(record.numero||record.id);search.dispatchEvent(new Event('input',{bubbles:true}))}
+  const list=document.getElementById('recordsList');if(list)list.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ return true;
 }
 function smeAssistantShowAlertMenu(link){
  if(!smeAssistantCan(link.dataset.assistantAlertCategory,'view'))return;
