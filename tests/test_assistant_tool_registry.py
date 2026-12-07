@@ -521,6 +521,11 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("donde queda sme", handler)
         self.assertIn("Comodoro Rivadavia, Chubut, Argentina", handler)
         self.assertIn("if(smeAssistantHandleFriendlyConversation(raw,query))return", SOURCE)
+        classifier = SOURCE.split("function smeAssistantClassifyIntent(raw)", 1)[1].split("function smeAssistantBuildReasoningRequest", 1)[0]
+        self.assertIn("intent:'greeting'", classifier)
+        self.assertIn(" como estas", classifier)
+        self.assertIn("timeZone:'America/Argentina/Buenos_Aires'", handler)
+        self.assertIn("new Intl.DateTimeFormat", handler)
 
     def test_assistant_answers_basic_arithmetic_without_eval(self):
         handler = SOURCE.split("function smeAssistantHandleFriendlyConversation", 1)[1].split("function smeAssistantHandleLocalIntent", 1)[0]
