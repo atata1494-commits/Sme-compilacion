@@ -3968,7 +3968,7 @@ const SME_ASSISTANT_REASONING_PROVIDER=Object.freeze({
 // No incluye DNI, teléfonos, domicilios, credenciales ni el contenido íntegro de registros.
 function smeAssistantBuildReasoningRequest(raw,decision){
  const context=smeAssistantCurrentContext();
- const safeText=(value,max=240)=>String(value||'').replace(/[\\u0000-\\u001f\\u007f]/g,' ').replace(/\\s+/g,' ').trim().slice(0,max);
+ const safeText=(value,max=240)=>String(value||'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,max);
  const work=context.work&&smeAssistantCan('trabajos','view')?{
   number:safeText(context.work.numero||context.work.id,40),
   status:safeText(context.work.estado,60),
