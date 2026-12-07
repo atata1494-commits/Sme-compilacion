@@ -33,5 +33,42 @@ class AssistantStartupTests(unittest.TestCase):
         self.assertIn("proceed.onclick=finish", STARTUP)
 
 
+class AssistantMemoryTests(unittest.TestCase):
+    def test_history_is_scoped_to_the_authenticated_user(self):
+        self.assertIn("function smeAssistantMemoryKey()", SOURCE)
+        self.assertIn("if(!user)return ''", SOURCE)
+        self.assertIn("user.id||user.username", SOURCE)
+        self.assertIn("'sme_assistant_history_v1_'+identity", SOURCE)
+
+    def test_messages_are_persisted_with_a_bounded_local_history(self):
+        self.assertIn("const SME_ASSISTANT_MEMORY_LIMIT=40", SOURCE)
+        self.assertIn("function smeAssistantPersistConversation()", SOURCE)
+        self.assertIn("localStorage.setItem(key,JSON.stringify({version:1", SOURCE)
+        append = SOURCE.split("function smeAssistantAppend(", 1)[1].split(
+            "function smeAssistantSuggestions", 1
+        )[0]
+        self.assertIn("smeAssistantPersistConversation()", append)
+        self.assertIn("slice(-SME_ASSISTANT_MEMORY_LIMIT)", SOURCE)
+
+    def test_saved_messages_are_restored_as_text_not_html(self):
+        restore = SOURCE.split("function smeAssistantRestoreConversation()", 1)[1].split(
+            "function smeAssistantResetConversation()", 1
+        )[0]
+        self.assertIn("localStorage.getItem(key)", restore)
+        self.assertIn("item.textContent=message.text", restore)
+        self.assertNotIn("item.innerHTML", restore)
+        self.assertIn("smeAssistantRestoreConversation()", SOURCE.split(
+            "function smeAssistantOpen()", 1
+        )[1].split("function smeAssistantPrepareBudgetDraft", 1)[0])
+
+    def test_conversation_reset_does_not_delete_persistent_history(self):
+        reset = SOURCE.split("function smeAssistantResetConversation()", 1)[1].split(
+            "function smeAssistantNormalize", 1
+        )[0]
+        self.assertIn("smeAssistantLoadedUserKey=null", reset)
+        self.assertNotIn("localStorage.removeItem", reset)
+        self.assertNotIn("localStorage.clear", reset)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
