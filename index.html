@@ -4085,7 +4085,8 @@ function smeAssistantHandleLocalIntent(raw){
    smeAssistantAppend('En la OT '+(focused.numero||focused.id)+' no encuentro observaciones pendientes detectadas por el asistente. El estado registrado es «'+(focused.estado||'sin estado')+'». Trabajo solicitado: '+(focused.trabajo||focused.problema||'no registrado')+'. Repuestos registrados: '+(parts.length?parts.join(', '):'ninguno')+'. Mi recomendación es contrastar estos datos con el vehículo y el trabajo real antes de avanzar. Si hay un síntoma o inconveniente concreto, contámelo y lo analizamos.');
    return;
   }
-  const likelyKnowledge=smeAssistantRelevantKnowledge(raw);if(likelyKnowledge.length){const best=likelyKnowledge[0];smeAssistantAppend(String(best.record.contenido||'').trim().slice(0,650)||'Encontré información relacionada, pero está incompleta. ¿Qué parte querés resolver?');return;}\n  smeAssistantAppend('Puedo ayudarte con eso. ¿Me das un dato más para ubicarlo?');
+  const likelyKnowledge=smeAssistantRelevantKnowledge(raw);if(likelyKnowledge.length){const best=likelyKnowledge[0];smeAssistantAppend(String(best.record.contenido||'').trim().slice(0,650)||'Encontré información relacionada, pero está incompleta. ¿Qué parte querés resolver?');return;}
+  smeAssistantAppend('Puedo ayudarte con eso. ¿Me das un dato más para ubicarlo?');
   return;
  }
  if(has('que necesita atencion ahora','que necesita atencion','ver pendientes','mostrame pendientes','mostrar pendientes')){
