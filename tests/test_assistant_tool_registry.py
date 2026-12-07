@@ -558,7 +558,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
         classifier = SOURCE.split("function smeAssistantClassifyIntent(raw)", 1)[1].split("const SME_ASSISTANT_REASONING_PROVIDER", 1)[0]
         self.assertIn("requiresModel:true", classifier)
         self.assertIn("fallbackReason:'no_local_rule_or_approved_knowledge'", classifier)
-        self.assertIn("import { SME_LOCAL_REASONING_PROVIDER } from './src/assistant/local-runtime-adapter.js'", SOURCE)
+        self.assertIn("import { createSmeLocalReasoningProvider } from './src/assistant/local-runtime-adapter.js'", SOURCE)
         self.assertIn("id: 'sme-local-llama-cpp'", ADAPTER_SOURCE)
 
     def test_reasoning_provider_is_local_and_gated_by_native_model_status(self):
