@@ -3963,7 +3963,22 @@ function smeAssistantClassifyIntent(raw){
 // Por seguridad, el modelo solo redacta respuestas: las acciones siguen en el registro de herramientas
 // determinista, con validación de permisos y confirmación explícita.
 const SME_ASSISTANT_REASONING_PROVIDER=createSmeLocalReasoningProvider({plugin:registerPlugin('SmeLocalAi'),isNative:()=>Capacitor.isNativePlatform()});
-async function smeAssistantOrchestrate(raw){
+function smeAssistantSplitGreeting(raw){
+ const value=String(raw||'').trim();
+ const match=value.match(/^(hola|buenas(?:\s+tardes|\s+noches)?|buen\s+d[ií]a|qu[eé]\s+tal)(?:[,.!;:]*)\s*(?:(?:c[oó]mo\s+va|c[oó]mo\s+est[aá]s|todo\s+bien)[,.!;:]*)?\s*/i);
+ if(!match)return {greeting:'',remainder:value};
+ const remainder=value.slice(match[0].length).replace(/^[,.;:!¿?\s]+/,'').trim();
+ return {greeting:match[1],remainder};
+}
+async function smeAssistantOrchestrate(raw,options={}){
+ const split=smeAssistantSplitGreeting(raw);
+ if(split.greeting&&split.remainder){
+  if(!options.userAlreadyAppended)smeAssistantAppend(raw,'user');
+  const hour=new Date().getHours();
+  const hello=hour<12?'¡Buen día!':hour<20?'¡Buenas tardes!':'¡Buenas noches!';
+  smeAssistantAppend(hello+' ¿Y vos, cómo va? Vamos con eso: '+split.remainder);
+  return smeAssistantOrchestrate(split.remainder,{userAlreadyAppended:true});
+ }
  const decision=smeAssistantClassifyIntent(raw);
  let providerId='local-rules';
  if(decision.requiresModel){
@@ -3976,7 +3991,7 @@ async function smeAssistantOrchestrate(raw){
     const answer=await SME_ASSISTANT_REASONING_PROVIDER.generate({prompt,knowledge});
     if(answer){
      smeAssistantLastDecision={...decision,at:new Date().toISOString(),provider:SME_ASSISTANT_REASONING_PROVIDER.id};
-     smeAssistantAppend(raw,'user');
+     if(!options.userAlreadyAppended)smeAssistantAppend(raw,'user');
      smeAssistantAppend(answer);
      return;
     }
@@ -3988,7 +4003,7 @@ async function smeAssistantOrchestrate(raw){
   }
  }
  smeAssistantLastDecision={...decision,at:new Date().toISOString(),provider:providerId};
- return smeAssistantHandleLocalIntent(raw);
+ return smeAssistantHandleLocalIntent(raw,options);
 }
 async function smeAssistantReply(raw){
  return smeAssistantOrchestrate(raw);
@@ -4036,10 +4051,10 @@ function smeAssistantHandleFriendlyConversation(raw,query){
  if(math){const a=Number(math[1].replace(',','.')),b=Number(math[3].replace(',','.')),op=math[2];let result=op==='+'?a+b:op==='-'?a-b:(op==='*'||op.toLowerCase()==='x'||op==='×')?a*b:(b===0?null:a/b);smeAssistantAppend(result===null?'No se puede dividir por cero.':String(a)+' '+op+' '+String(b)+' = '+String(Number(result.toFixed(8))));return true}
  return false;
 }
-function smeAssistantHandleLocalIntent(raw){
+function smeAssistantHandleLocalIntent(raw,options={}){
  const query=smeAssistantNormalize(raw);if(!query)return;
  const greetedBefore=smeAssistantMessages.some(message=>message.who==='assistant'&&message.text.includes('Soy el Asistente SME.'));
- smeAssistantAppend(raw,'user');
+ if(!options.userAlreadyAppended)smeAssistantAppend(raw,'user');
  const has=(...words)=>words.some(w=>query.includes(smeAssistantNormalize(w)));
  if(smeAssistantHandleFriendlyConversation(raw,query))return;
  const safetyReview=smeAssistantSafetyReview(query);if(safetyReview){smeAssistantAppend(safetyReview);smeAssistantSetState('alert');return;}
@@ -4053,7 +4068,15 @@ function smeAssistantHandleLocalIntent(raw){
   smeAssistantAppend('Encontré puntos para revisar en esta gestión: \\n\\n'+lines.join('\\n\\n')+'\\n\\nTe recomiendo corregirlos desde el módulo correspondiente y volver a revisar. No modifiqué ningún registro.');
   smeAssistantSetState('alert');return;
  }
- const asksAlertHelp=/\b(que paso|que significa|por que|como resolver|como solucion|como lo solucion|como lo resolvemos|como arreglo|como corrijo|que tengo que hacer|como lo soluciono|como se soluciona|que hago con eso|y como sigo|como sigo|y ahora|y ese|y esa|y eso)\b/.test(query);
+ const asksAlertHelp=/\b(que paso|que significa|por que|como resolver|como solucion|como lo solucion|como lo resolvemos|como arreglo|como corrijo|que tengo que hacer|que podemos hacer|como podemos|como lo soluciono|como se soluciona|que hago con eso|y como sigo|como sigo|y ahora|y ese|y esa|y eso)\b/.test(query);
+ if(asksAlertHelp&&!smeAssistantCurrentAlertContext){
+  const pending=smeAssistantReadObservations().filter(item=>item&&item.status!=='resolved'&&item.recordId&&item.category&&smeAssistantCan(item.category,'view'));
+  if(pending.length===1){
+   const item=pending[0],collections={trabajos:'trabajos',presupuestos:'presupuestos',recepciones:'recepciones',pedidosRepuestos:'pedidosRepuestos',tareas:'tareas',avisos:'avisos'};
+   const record=(db[collections[item.category]]||[]).find(entry=>String(entry.id)===String(item.recordId));
+   if(record)smeAssistantCurrentAlertContext={key:item.key,category:item.category,recordId:String(item.recordId),label:String(record.numero||record.patente||record.titulo||record.nombre||record.id),rule:item.rule,detail:item.detail};
+  }
+ }
  if(asksAlertHelp&&smeAssistantCurrentAlertContext){const context=smeAssistantCurrentAlertContext;if(!smeAssistantCan(context.category,'view')){smeAssistantCurrentAlertContext=null;smeAssistantAppend('No tenés permiso para consultar ese registro.');return}if(context.rule==='work_parts_order_missing'){const work=(db.trabajos||[]).find(item=>String(item.id)===String(context.recordId));if(!work){smeAssistantAppend('La orden ya no está disponible en los registros.');return}const number=work.numero||work.id;const activeRequest=(db.pedidosRepuestos||[]).some(item=>item&&item.tipo!=='taller'&&String(item.trabajoId||'')===String(work.id)&&!['entregado','cancelado','completado','cerrado'].includes(smeAssistantNormalize(item.estado)));if(activeRequest){smeAssistantAppend('Volví a revisar la OT '+number+' y ahora encuentro un pedido de repuestos activo vinculado. Si el aviso sigue visible, actualizá la consulta.');return}smeAssistantAppend('La OT '+number+' está marcada como «Esperando repuesto», pero no encuentro un pedido de repuestos de cliente activo vinculado. Revisá si el pedido ya existe y, si existe, comprobá que esté asociado a esta OT. Si todavía no existe, registralo desde Repuestos. No modifiqué ningún registro.');return}const finding=smeAssistantReadObservations().find(item=>item.key===context.key);if(finding){const advice=finding.rule==='work_parts_order_missing'?'Primero comprobá si el pedido de repuestos existe y está asociado a esta OT. Si no existe, preparalo desde Repuestos. Después verificá el estado real de la orden.':'Revisá el dato señalado en el registro, contrastalo con la información relacionada y corregilo desde el módulo correspondiente si tenés permiso. Si el dato ya fue corregido, actualizá la revisión para comprobar si la observación desaparece.';smeAssistantAppend(finding.detail+'\\n\\nSiguiente paso sugerido: '+advice+'\\n\\nNo modifiqué ningún registro.');return}}
  if(/^(hola|buen dia|buenas|buenas tardes|buenas noches|que tal|como estas|como va)$/.test(query)){smeAssistantAppend(greetedBefore?'¡Hola de nuevo! ¿Qué necesitás resolver?':'¡Hola! ¿Qué necesitás resolver en el taller? Puedo ayudarte a revisar pendientes, consultar información o preparar un borrador.');return;}
  const asksDiagnosis=/\b(diagnostico|diagnosticar|falla|fallo|falla mecanica|averia|averiado|no arranca|no enciende|hace ruido|humea|pierde aceite|pierde agua|se recalienta|tironea|ratea|vibra|pierde fuerza|consume mucho)\b/.test(query);
