@@ -3052,7 +3052,7 @@ function smeAssistantSetState(state='attentive'){
 }
 function smeAssistantAppend(text,who='assistant',actions=[]){
  smeAssistantSetState(who==='user'?'thinking':'attentive');
- const messageText=String(text||'').replace(/\\n/g,'\n');
+ const messageText=String(text||'').replace(/\n/g,'\n');
  smeAssistantMessages.push({who,text:messageText,at:new Date().toISOString()});
  if(smeAssistantMessages.length>40)smeAssistantMessages.splice(0,smeAssistantMessages.length-40);
  const box=document.getElementById('smeAssistantMessages');if(!box)return;
@@ -3215,7 +3215,7 @@ function smeAssistantExplainObservation(item){
  };
  const itemGuide=guidance[item.rule];if(!itemGuide)return null;
  const title=item.title||'el registro observado';
- return 'Sobre '+title+':\\n\\nQué pasó: '+itemGuide[0]+'\\n\\nCómo revisarlo: '+itemGuide[1]+'\\n\\nNo modifiqué ningún registro. Si querés, puedo ayudarte a preparar la corrección, pero primero debemos confirmar los datos.';
+ return 'Sobre '+title+':\n\nQué pasó: '+itemGuide[0]+'\n\nCómo revisarlo: '+itemGuide[1]+'\n\nNo modifiqué ningún registro. Si querés, puedo ayudarte a preparar la corrección, pero primero debemos confirmar los datos.';
 }
 function smeAssistantOpenObservation(item){
  const pages={trabajos:'trabajos',presupuestos:'presupuestos',recepciones:'recepciones',pedidosRepuestos:'pedidosRepuestos'};
@@ -3240,7 +3240,7 @@ function smeAssistantRenderObservations(){
  const message=document.createElement('div');message.className='sme-assistant-message assistant';message.setAttribute('aria-label','Asuntos para revisar');
  fresh.slice(0,8).forEach((item,index)=>{
   if(!smeAssistantActiveObservationKey)smeAssistantActiveObservationKey=item.key;
-  if(index)message.appendChild(document.createTextNode('\\n'));
+  if(index)message.appendChild(document.createTextNode('\n'));
   const description=document.createElement('span');description.textContent=item.title+'. '+item.detail+' ';message.appendChild(description);
   const open=document.createElement('a');open.href='#';open.textContent='Abrir registro';open.dataset.assistantObservationOpen=item.key;open.setAttribute('role','button');message.appendChild(open);
  });
@@ -3435,7 +3435,7 @@ function smeAssistantOpen(){
  if(!smeAuthenticated||!smeCurrentUser)return;
  const panel=document.getElementById('smeAssistantPanel'),launcher=document.getElementById('smeAssistantLauncher');
  panel.hidden=!panel.hidden;launcher.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)smeAssistantSetState('attentive');
- if(!panel.hidden){if(!smeAssistantMessages.length){const state=smeAssistantStatus(),context=smeAssistantCurrentContext(),firstName=String(smeCurrentUser.name||smeCurrentUser.username||'').split(' ')[0];const greetingParts=['¡Buen día, '+firstName+'! Soy el Asistente SME. Estoy listo para ayudarte a organizar el trabajo, revisar pendientes y evaluar el próximo paso.'];if(state.alerts.length)greetingParts.push(smeAssistantFormatAlertSummary(state.alerts));greetingParts.push('Estás en '+context.page+'. '+(state.lines.length?'Panorama: '+state.lines.join(' · ')+'.':'Todavía no hay actividad visible para tu usuario.'));greetingParts.push('Tengo iniciativa, pero no hago cambios delicados a escondidas: te propongo, preparo y vos confirmás.');smeAssistantAppend(greetingParts.join('\\n\\n'));smeAssistantSuggestions()}smeAssistantRenderObservations()}
+ if(!panel.hidden){if(!smeAssistantMessages.length){const state=smeAssistantStatus(),context=smeAssistantCurrentContext(),firstName=String(smeCurrentUser.name||smeCurrentUser.username||'').split(' ')[0];const greetingParts=['¡Buen día, '+firstName+'! Soy el Asistente SME. Estoy listo para ayudarte a organizar el trabajo, revisar pendientes y evaluar el próximo paso.'];if(state.alerts.length)greetingParts.push(smeAssistantFormatAlertSummary(state.alerts));greetingParts.push('Estás en '+context.page+'. '+(state.lines.length?'Panorama: '+state.lines.join(' · ')+'.':'Todavía no hay actividad visible para tu usuario.'));greetingParts.push('Tengo iniciativa, pero no hago cambios delicados a escondidas: te propongo, preparo y vos confirmás.');smeAssistantAppend(greetingParts.join('\n\n'))}smeAssistantRenderObservations()}
 }
 function smeAssistantPrepareBudgetDraft(raw){
  const normalized=smeAssistantNormalize(raw);
@@ -3861,7 +3861,7 @@ function smeAssistantHandleLocalIntent(raw){
   if(states.length)states.forEach(state=>lines.push(String(state.fecha||'Fecha no registrada')+' · Estado registrado: '+String(state.estado||'Sin estado')));
   fieldHistory.forEach(entry=>lines.push((entry.fecha?new Date(entry.fecha).toLocaleString('es-AR'):'Fecha no registrada')+' · '+smeUserLabel(entry.usuarioId)+' · '+String(entry.accion||'Modificación')+(entry.motivo?' · '+String(entry.motivo):'')));
   if(!lines.length){smeAssistantAppend('No encuentro movimientos de auditoría vinculados a la OT '+(work.numero||work.id)+'. La orden puede existir sin eventos históricos asociados. No voy a reconstruir cambios que no quedaron registrados.');return;}
-  smeAssistantAppend('Historial disponible de la OT '+(work.numero||work.id)+':\\n\\n'+lines.join('\\n')+'\\n\\nAlcance: la auditoría registra acciones, usuario y fecha. Cuando una edición fue registrada con comparación de campos, también muestra el valor anterior y el nuevo; los movimientos antiguos o no detallados pueden no contener esa comparación.');
+  smeAssistantAppend('Historial disponible de la OT '+(work.numero||work.id)+':\n\n'+lines.join('\n')+'\n\nAlcance: la auditoría registra acciones, usuario y fecha. Cuando una edición fue registrada con comparación de campos, también muestra el valor anterior y el nuevo; los movimientos antiguos o no detallados pueden no contener esa comparación.');
   return;
  }
  if(smeAssistantConversationDraft&&/\\b(que falta|que le falta|esta completo|como va el borrador|estado del borrador)\\b/.test(query)){
@@ -3872,7 +3872,7 @@ function smeAssistantHandleLocalIntent(raw){
    if(summary.known.length)lines.push('Datos cargados:',...summary.known.map(item=>'• '+item));
    if(summary.pending.length)lines.push('Puntos que todavía requieren completar o confirmar:',...summary.pending.map(item=>'• '+item));
    else lines.push('No detecto datos pendientes en esta revisión básica. De todos modos, revisá el formulario antes de guardar.');
-   smeAssistantAppend('Estado del borrador temporal de presupuesto:\\n\\n'+lines.join('\\n')+'\\n\\nEsto es una orientación sobre el borrador, no una validación final del formulario. Todavía no se guardó ningún presupuesto.', 'assistant',[{label:'Abrir y corregir borrador',assistantDraft:{...smeAssistantConversationDraft}},{label:'Descartar borrador',discardAssistantDraft:true}]);
+   smeAssistantAppend('Estado del borrador temporal de presupuesto:\n\n'+lines.join('\n')+'\n\nEsto es una orientación sobre el borrador, no una validación final del formulario. Todavía no se guardó ningún presupuesto.', 'assistant',[{label:'Abrir y corregir borrador',assistantDraft:{...smeAssistantConversationDraft}},{label:'Descartar borrador',discardAssistantDraft:true}]);
    return;
   }
  }
