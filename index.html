@@ -4017,7 +4017,7 @@ function smeAssistantHandleFriendlyConversation(raw,query){
  if(/(hace frio|va a hacer frio|se espera frio|mañana frio|manana frio|baja la temperatura|viene frio|que frio)/.test(query)){smeAssistantAppend('¡A abrigarse entonces! No tengo un pronóstico meteorológico actualizado en este modo, así que no quiero inventarte cómo va a estar. Si querés saber el tiempo de mañana, hace falta consultar una fuente meteorológica actualizada.');return true}
  if(/(quien sos|quien eres|que sos|que eres|como te llamas)/.test(query)){smeAssistantAppend('Soy el Asistente SME, un compañero dentro de la aplicación. Puedo conversar, ayudarte a entender SME, consultar información según tus permisos, relacionar registros y orientarte para resolver problemas. Si algo no lo sé, te lo voy a decir.');return true}
  if(/(donde queda sme|donde esta sme|ubicacion de sme|donde estamos|ubicacion del taller)/.test(query)){smeAssistantAppend('Servicios Mecánicos Enzo está en Comodoro Rivadavia, Chubut, Argentina.');return true}
- const math=String(raw||'').trim().replace(/[?¿=]/g,'').match(/^(-?\\d+(?:[.,]\\d+)?)\\s*([+\\-*/x×÷])\\s*(-?\\d+(?:[.,]\\d+)?)$/i);
+ const math=String(raw||'').trim().replace(/[?¿=]/g,'').match(/^(-?\d+(?:[.,]\d+)?)\s*([-+*\/x×÷])\s*(-?\d+(?:[.,]\d+)?)$/i);
  if(math){const a=Number(math[1].replace(',','.')),b=Number(math[3].replace(',','.')),op=math[2];let result=op==='+'?a+b:op==='-'?a-b:(op==='*'||op.toLowerCase()==='x'||op==='×')?a*b:(b===0?null:a/b);smeAssistantAppend(result===null?'No se puede dividir por cero.':String(a)+' '+op+' '+String(b)+' = '+String(Number(result.toFixed(8))));return true}
  return false;
 }
