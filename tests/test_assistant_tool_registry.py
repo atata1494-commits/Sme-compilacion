@@ -468,6 +468,20 @@ class AssistantToolRegistryTests(unittest.TestCase):
 
 
 
+    def test_assistant_can_review_related_workflow_records_without_mutating_them(self):
+        analyzer = SOURCE.split("function smeAssistantAnalyzeCurrentWorkflow", 1)[1].split("function smeAssistantHandleLocalIntent", 1)[0]
+        for relation in ("trabajoId", "vehiculoId", "clienteId"):
+            self.assertIn(relation, analyzer)
+        for collection in ("presupuestos", "recepciones", "pedidosRepuestos"):
+            self.assertIn("db." + collection, analyzer)
+        self.assertIn("smeAssistantReviewRecords()", analyzer)
+        self.assertIn("const asksWorkflowReview=", SOURCE)
+        self.assertIn("No modifiqué ningún registro.", SOURCE)
+        self.assertNotIn("dbSave(", analyzer)
+        self.assertNotIn("db[", analyzer)
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 
