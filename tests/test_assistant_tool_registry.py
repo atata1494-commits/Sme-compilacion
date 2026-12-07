@@ -482,6 +482,25 @@ class AssistantToolRegistryTests(unittest.TestCase):
 
 
 
+    def test_assistant_understands_accents_punctuation_and_near_match_terms(self):
+        self.assertIn("normalizeSearch(String(value||''))", SOURCE)
+        self.assertIn("function smeAssistantTokenSimilarity", SOURCE)
+        self.assertIn("function smeAssistantMatchScore", SOURCE)
+        self.assertIn("smeAssistantMatchScore(query,searchable)", SOURCE)
+        self.assertIn("matched.length>0", SOURCE)
+
+    def test_assistant_open_ended_fallback_stays_concise_and_uses_similar_knowledge(self):
+        self.assertIn("const likelyKnowledge=smeAssistantRelevantKnowledge(raw)", SOURCE)
+        self.assertIn("Puedo ayudarte con eso. ¿Me das un dato más para ubicarlo?", SOURCE)
+        self.assertIn(".slice(0,650)", SOURCE)
+
+    def test_workflow_review_intent_uses_word_boundaries_not_literal_slashes(self):
+        handler = SOURCE.split("function smeAssistantHandleLocalIntent", 1)[1].split("function smeAssistant", 1)[0]
+        self.assertIn(r"/\\b(revisa|revisame", handler)
+        self.assertNotIn(r"/\\\\b(revisa|revisame", handler)
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 
