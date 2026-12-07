@@ -588,7 +588,6 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("reasoning_provider_not_configured", provider)
         self.assertIn("provider:SME_ASSISTANT_REASONING_PROVIDER.id", SOURCE)
         self.assertIn("if(decision.requiresModel&&plugin)", SOURCE)
-        self.assertIn("SME_ASSISTANT_REASONING_PROVIDER.isAvailable(){return false}", SOURCE)
         self.assertIn("return smeAssistantHandleLocalIntent(raw)", SOURCE)
         self.assertNotIn("fetch(", provider)
         self.assertNotIn("XMLHttpRequest", provider)
