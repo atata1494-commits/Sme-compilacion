@@ -434,6 +434,24 @@ class AssistantToolRegistryTests(unittest.TestCase):
             self.assertIn(section, explain)
 
 
+    def test_assistant_guides_cover_budget_task_notice_and_parts_workflows(self):
+        guide = SOURCE.split("const SME_ASSISTANT_MODULE_GUIDE", 1)[1].split("function smeAssistantExplainModule", 1)[0]
+        modules = ("presupuestos:", "tareas:", "avisos:", "pedidosRepuestos:")
+        for module in modules:
+            self.assertIn(module, guide)
+        for field in ("workflow:", "required:", "validations:", "recovery:"):
+            self.assertGreaterEqual(guide.count(field), 6)
+        for detail in (
+            "precio único", "borrador conversacional es temporal",
+            "Pendiente de aceptación", "Pendiente de revisión",
+            "administrador principal", "Esperar un repuesto",
+            "Reposición del taller", "Comprado", "Recibido",
+            "no lleva cliente, vehículo ni OT"
+        ):
+            self.assertIn(detail, guide)
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 
