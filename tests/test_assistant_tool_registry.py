@@ -571,7 +571,8 @@ class AssistantToolRegistryTests(unittest.TestCase):
         for forbidden in ("dni", "telefono", "domicilio", "password", "token"):
             self.assertNotIn("context."+forbidden, builder.lower())
         self.assertIn("slice(-8)", builder)
-        self.assertIn("slice(0,650)", builder)
+        self.assertIn("content:safeText(item.record.contenido,650)", builder)
+        self.assertIn(".slice(0,max)", builder)
         self.assertIn(r"replace(/[\\u0000-\\u001f\\u007f]/g", builder)
 
     def test_reasoning_provider_is_explicitly_null_and_cannot_transmit_data(self):
