@@ -28,7 +28,6 @@ Java_com_serviciosmecanicosenzo_app_SmeLocalModelPlugin_nativeLoad(JNIEnv *env, 
     release_locked();
     if (!g_backend_ready) { llama_backend_init(); g_backend_ready = true; }
     auto mp = llama_model_default_params();
-    mp.use_mmap = true;
     g_model = llama_model_load_from_file(path, mp);
     env->ReleaseStringUTFChars(jpath, path);
     if (!g_model) { LOGE("model load failed"); return JNI_FALSE; }
