@@ -385,3 +385,26 @@ if __name__ == "__main__":
         self.assertIn("smeAssistantFindAlertTarget(raw)", renderer)
         self.assertIn("observation.title", renderer)
         self.assertIn("sme-assistant-inline-ref", renderer)
+
+    def test_task_and_notice_alerts_become_contextual_observations(self):
+        review = SOURCE.split("function smeAssistantReviewRecords()", 1)[1].split("function smeAssistantSyncObservations()", 1)[0]
+        for category in ("tareas", "avisos"):
+            self.assertIn("smeAssistantCan('" + category + "','view')", review)
+        for rule in ("task_blocked", "task_overdue", "task_priority", "notice_priority"):
+            self.assertIn(rule, review)
+        self.assertIn("smeAssistantTaskVisible", review)
+
+    def test_contextual_navigation_supports_tasks_and_internal_notices(self):
+        resolver = SOURCE.split("function smeAssistantFindAlertTarget", 1)[1].split("function smeAssistantAppendAlertText", 1)[0]
+        opener = SOURCE.split("function smeAssistantOpenAlertTarget", 1)[1].split("function smeAssistantShowAlertMenu", 1)[0]
+        for category in ("tareas", "avisos"):
+            self.assertIn(category + ":", resolver)
+            self.assertIn(category + ":", opener)
+        self.assertIn("data-assistant-record-id", SOURCE)
+        self.assertIn("sme-assistant-target-highlight", SOURCE)
+
+    def test_task_and_notice_observations_replace_legacy_duplicate_alert_text(self):
+        status = SOURCE.split("function smeAssistantStatus()", 1)[1].split("function smeAssistantTaskVisible", 1)[0]
+        self.assertNotIn("Tarea bloqueada:", status)
+        self.assertNotIn("Tarea vencida:", status)
+        self.assertNotIn("Aviso prioritario:", status)
