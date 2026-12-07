@@ -312,7 +312,9 @@ class AssistantToolRegistryTests(unittest.TestCase):
 
     def test_alert_badge_respects_reviewed_and_snoozed_states(self):
         status = SOURCE.split("function smeAssistantStatus()", 1)[1].split("function smeAssistantTaskVisible", 1)[0]
-        self.assertIn("item.status==='pending'&&(!item.snoozedUntil||new Date(item.snoozedUntil).getTime()<=Date.now())", status)
+        self.assertIn("item.status==='pending'&&!item.seenAt&&(!item.snoozedUntil||new Date(item.snoozedUntil).getTime()<=Date.now())", status)
+        self.assertIn("smeAssistantSetAlertState(key,'pending','',true)", SOURCE)
+        self.assertIn("seenAt:markSeen||status==='reviewed'", SOURCE)
         self.assertNotIn("espera repuestos y no tiene un pedido vinculado detectable'));", status)
 
     def test_waiting_parts_alert_is_a_permission_scoped_observation_and_can_be_explained(self):
