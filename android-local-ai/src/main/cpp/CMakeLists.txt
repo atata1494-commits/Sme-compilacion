@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(sme_llama_jni LANGUAGES CXX)
+
+add_library(sme_llama_jni SHARED sme_llama_jni.cpp)
+target_compile_features(sme_llama_jni PRIVATE cxx_std_17)
+target_include_directories(sme_llama_jni PRIVATE "${LLAMA_CPP_ROOT}/include" "${LLAMA_CPP_ROOT}/ggml/include")
+find_library(log-lib log)
+find_library(android-lib android)
+find_library(llama-lib llama PATHS "${LLAMA_LIB_DIR}" NO_DEFAULT_PATH REQUIRED)
+target_link_libraries(sme_llama_jni PRIVATE ${llama-lib} ${log-lib} ${android-lib})
+set_target_properties(sme_llama_jni PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES)
