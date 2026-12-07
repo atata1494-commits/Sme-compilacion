@@ -3987,7 +3987,7 @@ function smeAssistantBuildReasoningRequest(raw,decision){
   category:safeText(item.record.categoria,80),
   content:safeText(item.record.contenido,650)
  }));
- const history=smeAssistantMessages.slice(-8).map(message=>({
+ const history=smeAssistantMessages.slice(0,-1).slice(-8).map(message=>({
   role:message.who==='user'?'user':'assistant',
   content:safeText(message.text,600)
  }));
