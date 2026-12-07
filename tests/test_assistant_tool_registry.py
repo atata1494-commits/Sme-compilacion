@@ -418,6 +418,22 @@ class AssistantToolRegistryTests(unittest.TestCase):
 
 
 
+    def test_reception_and_diagnosis_guides_describe_verified_workflows_and_recovery(self):
+        guide = SOURCE.split("const SME_ASSISTANT_MODULE_GUIDE", 1)[1].split("function smeAssistantExplainModule", 1)[0]
+        for field in ("workflow:", "required:", "validations:", "recovery:"):
+            self.assertIn(field, guide)
+        for detail in (
+            "máximo tres fotografías", "misma cliente y vehículo",
+            "firma dibujada o imagen de firma", "testigos encendidos",
+            "resumen de anomalías", "el cambio se revierte"
+        ):
+            self.assertIn(detail, guide)
+        explain = SOURCE.split("function smeAssistantExplainModule", 1)[1].split("function smeAssistantModuleHelpRequest", 1)[0]
+        for section in ("Cómo se realiza el procedimiento:", "Datos necesarios:",
+                        "Validaciones que realiza SME:", "Si aparece un inconveniente:"):
+            self.assertIn(section, explain)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 
