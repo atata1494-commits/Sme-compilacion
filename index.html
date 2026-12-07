@@ -3916,6 +3916,30 @@ function smeAssistantHandleLocalIntent(raw){
   smeAssistantAppend('Preparé una base de consulta orientativa para su revisión.\n\nVehículo: '+(draft.vehiculoReferencia||'Falta identificarlo')+'\nTrabajo solicitado: '+draft.trabajoOrientativo+'\nImporte: pendiente; no voy a inventar precios.\nCliente: '+(draft.clienteId?'Hay un propietario asociado al vehículo; confirmalo en el formulario.':'Pendiente de identificar')+'\n\nTodavía no guardé nada. Al abrir el borrador podrá corregir el trabajo, completar los importes y convertirlo en un presupuesto formal, si corresponde.', 'assistant',[{label:'Abrir y corregir borrador',assistantDraft:{...draft}},{label:'Descartar borrador',discardAssistantDraft:true}]);
   return;
  }
+ if(has('que me recomendas','que recomendás','que harias','que harías','por donde empiezo','cual es el siguiente paso','que conviene hacer','como seguimos','analiza la situacion','analizá la situacion','analiza esto','que deberia hacer','qué debería hacer')){
+  const context=smeAssistantCurrentContext();
+  const status=smeAssistantStatus();
+  const visible=status.observations.filter(item=>item.status==='pending'&&smeAssistantCan(item.category,'view'));
+  const focused=context.work&&context.page==='Órdenes de trabajo'&&smeAssistantCan('trabajos','view')?context.work:null;
+  if(visible.length){
+   const selected=focused?visible.filter(item=>String(item.recordId||'')===String(focused.id)):visible;
+   const findings=selected.length?selected:visible;
+   const lines=findings.slice(0,5).map((item,index)=>{
+    let next=item.detail||'Abrí el registro relacionado, verificá los datos y definí la corrección antes de modificarlo.';
+    if(item.rule==='work_parts_order_missing')next='Primero comprobá si el pedido de repuestos ya existe. Si existe, verificá que esté vinculado a esta OT; si no existe, preparalo desde Repuestos. Después actualizá el estado de la orden según lo que realmente ocurra.';
+    return (index+1)+'. '+item.title+'\\nSiguiente paso sugerido: '+next;
+   });
+   smeAssistantAppend('Revisé los asuntos pendientes que puedo consultar con tus permisos. Mi recomendación es empezar por el que bloquea el avance del trabajo:\\n\\n'+lines.join('\\n\\n')+'\\n\\nEsto es una recomendación basada en los registros actuales; no hice cambios. Si querés, profundizamos en cualquiera de estos asuntos.');
+   return;
+  }
+  if(focused){
+   const parts=Array.isArray(focused.repuestos)?focused.repuestos.map(x=>typeof x==='string'?x:(x?.nombre||x?.texto||'')).filter(Boolean):String(focused.repuestos||'').split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean);
+   smeAssistantAppend('En la OT '+(focused.numero||focused.id)+' no encuentro observaciones pendientes detectadas por el asistente. El estado registrado es «'+(focused.estado||'sin estado')+'». Trabajo solicitado: '+(focused.trabajo||focused.problema||'no registrado')+'. Repuestos registrados: '+(parts.length?parts.join(', '):'ninguno')+'. Mi recomendación es contrastar estos datos con el vehículo y el trabajo real antes de avanzar. Si hay un síntoma o inconveniente concreto, contámelo y lo analizamos.');
+   return;
+  }
+  smeAssistantAppend('No detecto observaciones pendientes en los módulos que tenés habilitados. Puedo revisar un registro concreto si lo abrís o me indicás su número; prefiero no recomendar acciones sin identificar qué situación estamos evaluando.');
+  return;
+ }
  if(has('que necesita atencion ahora','que necesita atencion','ver pendientes','mostrame pendientes','mostrar pendientes')){
   const pending=smeAssistantStatus().observations.filter(item=>item.status==='pending'&&smeAssistantCan(item.category,'view'));
   if(!pending.length){smeAssistantAppend('No hay asuntos pendientes detectados en los módulos a los que tenés acceso. Si querés, puedo revisar el panorama general del taller.');return;}
