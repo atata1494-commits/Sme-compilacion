@@ -21,8 +21,7 @@ static void release_locked() {
     g_vocab = nullptr;
 }
 
-extern "C" JNIEXPORT jboolean JNICALL
-Java_com_serviciosmecanicosenzo_app_SmeLocalModelPlugin_nativeLoad(JNIEnv *env, jclass, jstring jpath, jint context, jint threads) {
+static jboolean JNICALL nativeLoad(JNIEnv *env, jclass, jstring jpath, jint context, jint threads) {
     const char *path = env->GetStringUTFChars(jpath, nullptr);
     std::lock_guard<std::mutex> lock(g_mutex);
     release_locked();
@@ -43,8 +42,7 @@ Java_com_serviciosmecanicosenzo_app_SmeLocalModelPlugin_nativeLoad(JNIEnv *env, 
     return JNI_TRUE;
 }
 
-extern "C" JNIEXPORT jstring JNICALL
-Java_com_serviciosmecanicosenzo_app_SmeLocalModelPlugin_nativeGenerate(JNIEnv *env, jclass, jstring jprompt, jint maxTokens) {
+static jstring JNICALL nativeGenerate(JNIEnv *env, jclass, jstring jprompt, jint maxTokens) {
     const char *prompt = env->GetStringUTFChars(jprompt, nullptr);
     std::lock_guard<std::mutex> lock(g_mutex);
     if (!g_ctx || !g_vocab) { env->ReleaseStringUTFChars(jprompt, prompt); return env->NewStringUTF(""); }
@@ -100,8 +98,25 @@ Java_com_serviciosmecanicosenzo_app_SmeLocalModelPlugin_nativeGenerate(JNIEnv *e
     return env->NewStringUTF(output.c_str());
 }
 
-extern "C" JNIEXPORT void JNICALL
-Java_com_serviciosmecanicosenzo_app_SmeLocalModelPlugin_nativeUnload(JNIEnv *, jclass) {
+static void JNICALL nativeUnload(JNIEnv *, jclass) {
     std::lock_guard<std::mutex> lock(g_mutex);
     release_locked();
+}
+
+#ifndef SME_PLUGIN_CLASS
+#error "SME_PLUGIN_CLASS must be set to the generated Java plugin class"
+#endif
+
+extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *) {
+    JNIEnv *env = nullptr;
+    if (vm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) != JNI_OK) return JNI_ERR;
+    jclass plugin = env->FindClass(SME_PLUGIN_CLASS);
+    if (!plugin) return JNI_ERR;
+    JNINativeMethod methods[] = {
+        {const_cast<char *>("nativeLoad"), const_cast<char *>("(Ljava/lang/String;II)Z"), reinterpret_cast<void *>(nativeLoad)},
+        {const_cast<char *>("nativeGenerate"), const_cast<char *>("(Ljava/lang/String;I)Ljava/lang/String;"), reinterpret_cast<void *>(nativeGenerate)},
+        {const_cast<char *>("nativeUnload"), const_cast<char *>("()V"), reinterpret_cast<void *>(nativeUnload)}
+    };
+    if (env->RegisterNatives(plugin, methods, sizeof(methods) / sizeof(methods[0])) != JNI_OK) return JNI_ERR;
+    return JNI_VERSION_1_6;
 }
