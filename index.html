@@ -336,7 +336,7 @@ body.sme-keyboard-open #smeAssistantPanel .sme-assistant-messages{min-height:0;o
 </section>
 <script type="module">
 import { openSMEStorage } from './src/storage/sqlite-store.js';
-import { SME_LOCAL_REASONING_PROVIDER } from './src/assistant/local-runtime-adapter.js';
+import { createSmeLocalReasoningProvider } from './src/assistant/local-runtime-adapter.js';
 import { nextWorkOrderNumber } from './src/storage/work-order-number.js';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Printer } from '@capgo/capacitor-printer';
@@ -3962,7 +3962,7 @@ function smeAssistantClassifyIntent(raw){
 // Proveedor generativo exclusivamente local. No se envían consultas ni registros a servicios externos.
 // Por seguridad, el modelo solo redacta respuestas: las acciones siguen en el registro de herramientas
 // determinista, con validación de permisos y confirmación explícita.
-const SME_ASSISTANT_REASONING_PROVIDER=SME_LOCAL_REASONING_PROVIDER;
+const SME_ASSISTANT_REASONING_PROVIDER=createSmeLocalReasoningProvider({plugin:registerPlugin('SmeLocalAi'),isNative:()=>Capacitor.isNativePlatform()});
 async function smeAssistantOrchestrate(raw){
  const decision=smeAssistantClassifyIntent(raw);
  let providerId='local-rules';
