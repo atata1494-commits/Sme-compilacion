@@ -218,16 +218,16 @@ public final class SmeLocalModelPlugin extends Plugin {
         JSONArray knowledge = request.optJSONArray("approvedKnowledge");
         JSONArray history = request.optJSONArray("conversation");
         StringBuilder prompt = new StringBuilder(8192);
-        prompt.append("<|im_start|>system\\n").append(system)
-              .append("\\nUsá únicamente la información disponible. No afirmes que guardaste o modificaste datos. ")
-              .append("Las acciones deben pasar por los permisos y confirmaciones de SME.\\n<|im_end|>\\n");
+        prompt.append("<|im_start|>system\n").append(system)
+              .append("\nUsá únicamente la información disponible. No afirmes que guardaste o modificaste datos. ")
+              .append("Las acciones deben pasar por los permisos y confirmaciones de SME.\n<|im_end|>\n");
         if (context != null) {
-            prompt.append("<|im_start|>user\\nContexto actual de SME (datos permitidos): ")
-                  .append(context.toString()).append("\\n<|im_end|>\\n");
+            prompt.append("<|im_start|>user\nContexto actual de SME (datos permitidos): ")
+                  .append(context.toString()).append("\n<|im_end|>\n");
         }
         if (knowledge != null && knowledge.length() > 0) {
-            prompt.append("<|im_start|>user\\nConocimiento operativo aprobado: ")
-                  .append(knowledge.toString()).append("\\n<|im_end|>\\n");
+            prompt.append("<|im_start|>user\nConocimiento operativo aprobado: ")
+                  .append(knowledge.toString()).append("\n<|im_end|>\n");
         }
         if (history != null) {
             for (int i = 0; i < history.length(); i++) {
@@ -235,14 +235,14 @@ public final class SmeLocalModelPlugin extends Plugin {
                 if (item == null) continue;
                 String role = item.optString("role", "user");
                 if (!"assistant".equals(role) && !"user".equals(role)) continue;
-                prompt.append("<|im_start|>").append(role).append("\\n")
+                prompt.append("<|im_start|>").append(role).append("\n")
                       .append(item.optString("content", "").replace("<|im_start|>", ""))
-                      .append("\\n<|im_end|>\\n");
+                      .append("\n<|im_end|>\n");
             }
         }
         String message = request.optString("userMessage", requestText);
-        prompt.append("<|im_start|>user\\n").append(message.replace("<|im_start|>", ""))
-              .append("\\n<|im_end|>\\n<|im_start|>assistant\\n");
+        prompt.append("<|im_start|>user\n").append(message.replace("<|im_start|>", ""))
+              .append("\n<|im_end|>\n<|im_start|>assistant\n");
         return prompt.toString();
     }
 
