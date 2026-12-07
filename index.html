@@ -3978,7 +3978,7 @@ function smeAssistantInvokeTool(toolName,args={}){
 function smeAssistantClassifyIntent(raw){
  const query=smeAssistantNormalize(raw);
  if(!query)return {intent:'empty',confidence:1,requiresModel:false};
- if(/^(hola|buen dia|buenas|buenas tardes|buenas noches|que tal|como estas|como va)$/.test(query))return {intent:'greeting',confidence:0.99,requiresModel:false};
+ if(/^(hola|buen dia|buenas|buenas tardes|buenas noches|que tal|como estas|como va)( como estas| como va| todo bien)?$/.test(query))return {intent:'greeting',confidence:0.99,requiresModel:false};
  const has=(...terms)=>terms.some(term=>query.includes(smeAssistantNormalize(term)));
  if(smeAssistantSafetyReview(query))return {intent:'safety_review',confidence:0.98,requiresModel:false,riskLevel:'high'};
  if(smeAssistantConversationDraft)return {intent:'budget_draft_followup',confidence:0.9,requiresModel:false};
@@ -4110,8 +4110,8 @@ function smeAssistantAnalyzeCurrentWorkflow(context){
  return {ok:true,findings,relatedCount:related.size};
 }
 function smeAssistantHandleFriendlyConversation(raw,query){
- const greet=/^(hola|buen dia|buenas|buenas tardes|buenas noches|que tal|como estas|como va|todo bien|como andas|buen dia como va)$/.test(query);
- if(greet){const hour=new Date().getHours();const hello=hour<12?'¡Buen día!':hour<20?'¡Buenas tardes!':'¡Buenas noches!';smeAssistantAppend(hello+' ¿Cómo viene la jornada? Estoy acá para darte una mano con SME o charlar un rato.');return true}
+ const greet=/^(hola|buen dia|buenas|buenas tardes|buenas noches|que tal|como estas|como va|todo bien|como andas|buen dia como va)( como estas| como va| todo bien)?$/.test(query);
+ if(greet){const localHour=Number(new Intl.DateTimeFormat('es-AR',{hour:'2-digit',hour12:false,timeZone:'America/Argentina/Buenos_Aires'}).format(new Date()));const hello=localHour<12?'¡Buen día!':localHour<20?'¡Buenas tardes!':'¡Buenas noches!';smeAssistantAppend(hello+' ¿Cómo viene la jornada? Estoy acá para darte una mano con SME o charlar un rato.');return true}
  if(/^(gracias|muchas gracias|te agradezco|genial gracias|perfecto gracias)$/.test(query)){smeAssistantAppend('¡De nada! Para eso estoy. Cuando quieras seguimos.');return true}
  if(/^(chau|chao|adios|hasta luego|nos vemos|hasta mañana|me voy)$/.test(query)){smeAssistantAppend(/manana/.test(query)?'¡Hasta mañana! Que tengas una buena jornada. Acá voy a estar cuando vuelvas.':'¡Nos vemos! Que tengas un buen día.');return true}
  if(/(dia lindo|lindo dia|hermoso dia|buen clima|que lindo dia|esta lindo|esta hermoso)/.test(query)){smeAssistantAppend('¡Sí, da gusto cuando acompaña el día! Ojalá puedas aprovecharlo un poco. ¿Seguimos con algo del taller o dejamos todo encaminado por hoy?');return true}
