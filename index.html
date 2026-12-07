@@ -3900,12 +3900,52 @@ function smeAssistantReply(raw){
  // requiresModel es una señal de derivación futura, no una llamada remota.
  return smeAssistantHandleLocalIntent(raw);
 }
+function smeAssistantAnalyzeCurrentWorkflow(context){
+ if(!context||!smeAuthenticated||!smeCurrentUser)return {ok:false,reason:'context_unavailable'};
+ const ids={work:context.work?String(context.work.id):'',vehicle:context.vehicle?String(context.vehicle.id):'',client:context.client?String(context.client.id):'',budget:context.budget?String(context.budget.id):''};
+ if(!ids.work&&!ids.vehicle&&!ids.client&&!ids.budget)return {ok:false,reason:'record_not_identified'};
+ const related=new Set();
+ const add=(category,records)=>{(records||[]).forEach(record=>{if(record&&record.id)related.add(category+':'+String(record.id))})};
+ if(ids.work){
+  related.add('trabajos:'+ids.work);
+  add('presupuestos',(db.presupuestos||[]).filter(x=>String(x.trabajoId||'')===ids.work));
+  add('recepciones',(db.recepciones||[]).filter(x=>String(x.trabajoId||'')===ids.work));
+  add('pedidosRepuestos',(db.pedidosRepuestos||[]).filter(x=>x.tipo!=='taller'&&String(x.trabajoId||'')===ids.work));
+ }
+ if(ids.vehicle){
+  related.add('vehiculos:'+ids.vehicle);
+  add('trabajos',(db.trabajos||[]).filter(x=>String(x.vehiculoId||'')===ids.vehicle));
+  add('presupuestos',(db.presupuestos||[]).filter(x=>String(x.vehiculoId||'')===ids.vehicle));
+  add('recepciones',(db.recepciones||[]).filter(x=>String(x.vehiculoId||'')===ids.vehicle));
+  add('pedidosRepuestos',(db.pedidosRepuestos||[]).filter(x=>x.tipo!=='taller'&&String(x.vehiculoId||'')===ids.vehicle));
+ }
+ if(ids.client){
+  related.add('clientes:'+ids.client);
+  add('trabajos',(db.trabajos||[]).filter(x=>String(x.clienteId||'')===ids.client));
+  add('presupuestos',(db.presupuestos||[]).filter(x=>String(x.clienteId||'')===ids.client));
+  add('recepciones',(db.recepciones||[]).filter(x=>String(x.clienteId||'')===ids.client));
+  add('pedidosRepuestos',(db.pedidosRepuestos||[]).filter(x=>x.tipo!=='taller'&&String(x.clienteId||'')===ids.client));
+ }
+ if(ids.budget)related.add('presupuestos:'+ids.budget);
+ const findings=smeAssistantReviewRecords().filter(item=>related.has(item.category+':'+String(item.recordId)));
+ return {ok:true,findings,relatedCount:related.size};
+}
 function smeAssistantHandleLocalIntent(raw){
  const query=smeAssistantNormalize(raw);if(!query)return;
  const greetedBefore=smeAssistantMessages.some(message=>message.who==='assistant'&&message.text.includes('Soy el Asistente SME.'));
  smeAssistantAppend(raw,'user');
  const has=(...words)=>words.some(w=>query.includes(smeAssistantNormalize(w)));
  const safetyReview=smeAssistantSafetyReview(query);if(safetyReview){smeAssistantAppend(safetyReview);smeAssistantSetState('alert');return;}
+ const asksWorkflowReview=/\\b(revisa|revisame|analiza|analizame|controla|controlame|verifica|verificame|que esta mal|hay algun problema|esta todo bien|revisa toda la gestion)\\b/.test(query);
+ if(asksWorkflowReview){
+  const context=smeAssistantCurrentContext(),analysis=smeAssistantAnalyzeCurrentWorkflow(context);
+  if(!analysis.ok){smeAssistantAppend(analysis.reason==='record_not_identified'?'Para revisar una gestión completa necesito que abras una OT, presupuesto, vehículo o cliente concreto. Así evito mezclar registros.':'No pude identificar el contexto actual. Abrí el registro que querés revisar y volvé a pedírmelo.');return}
+  if(!analysis.findings.length){smeAssistantAppend('Revisé las relaciones disponibles de este registro con los módulos a los que tu usuario tiene acceso. No encontré inconsistencias detectables en esos vínculos. Esto no certifica que el trabajo esté bien ejecutado ni que los datos no registrados existan. No modifiqué ningún registro.');return}
+  const lines=analysis.findings.slice(0,8).map((item,index)=>(index+1)+'. '+item.title+'\\n'+item.detail);
+  if(analysis.findings.length>8)lines.push('Hay '+(analysis.findings.length-8)+' observaciones adicionales.');
+  smeAssistantAppend('Encontré puntos para revisar en esta gestión: \\n\\n'+lines.join('\\n\\n')+'\\n\\nTe recomiendo corregirlos desde el módulo correspondiente y volver a revisar. No modifiqué ningún registro.');
+  smeAssistantSetState('alert');return;
+ }
  const asksAlertHelp=/\b(que paso|que significa|por que|como resolver|como solucion|como arreglo|como corrijo|que tengo que hacer|como lo soluciono|como se soluciona|que hago con eso|y como sigo|como sigo|y ahora|y ese|y esa|y eso)\b/.test(query);
  if(asksAlertHelp&&smeAssistantCurrentAlertContext){const context=smeAssistantCurrentAlertContext;if(!smeAssistantCan(context.category,'view')){smeAssistantCurrentAlertContext=null;smeAssistantAppend('No tenés permiso para consultar ese registro.');return}if(context.rule==='work_parts_order_missing'){const work=(db.trabajos||[]).find(item=>String(item.id)===String(context.recordId));if(!work){smeAssistantAppend('La orden ya no está disponible en los registros.');return}const number=work.numero||work.id;const activeRequest=(db.pedidosRepuestos||[]).some(item=>item&&item.tipo!=='taller'&&String(item.trabajoId||'')===String(work.id)&&!['entregado','cancelado','completado','cerrado'].includes(smeAssistantNormalize(item.estado)));if(activeRequest){smeAssistantAppend('Volví a revisar la OT '+number+' y ahora encuentro un pedido de repuestos activo vinculado. Si el aviso sigue visible, actualizá la consulta.');return}smeAssistantAppend('La OT '+number+' está marcada como «Esperando repuesto», pero no encuentro un pedido de repuestos de cliente activo vinculado. Revisá si el pedido ya existe y, si existe, comprobá que esté asociado a esta OT. Si todavía no existe, registralo desde Repuestos. No modifiqué ningún registro.');return}const finding=smeAssistantReadObservations().find(item=>item.key===context.key);if(finding){const advice=finding.rule==='work_parts_order_missing'?'Primero comprobá si el pedido de repuestos existe y está asociado a esta OT. Si no existe, preparalo desde Repuestos. Después verificá el estado real de la orden.':'Revisá el dato señalado en el registro, contrastalo con la información relacionada y corregilo desde el módulo correspondiente si tenés permiso. Si el dato ya fue corregido, actualizá la revisión para comprobar si la observación desaparece.';smeAssistantAppend(finding.detail+'\\n\\nSiguiente paso sugerido: '+advice+'\\n\\nNo modifiqué ningún registro.');return}}
  if(/^(hola|buen dia|buenas|buenas tardes|buenas noches|que tal|como estas|como va)$/.test(query)){smeAssistantAppend(greetedBefore?'¡Hola de nuevo! ¿Qué necesitás resolver?':'¡Hola! ¿Qué necesitás resolver en el taller? Puedo ayudarte a revisar pendientes, consultar información o preparar un borrador.');return;}
