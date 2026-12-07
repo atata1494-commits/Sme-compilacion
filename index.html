@@ -3118,17 +3118,17 @@ function smeAssistantAppendWelcome(state,context,firstName){
  const panorama='Estás en '+context.page+'. '+(state.lines.length?'Panorama: '+state.lines.join(' · ')+'.':'Todavía no hay actividad visible para tu usuario.');
  const closing='Tengo iniciativa, pero no hago cambios delicados a escondidas: te propongo, preparo y vos confirmás.';
  const alerts=Array.isArray(state.alerts)?state.alerts:[];
- const text=[greeting,alerts.length?smeAssistantFormatAlertSummary(alerts):'Por ahora no detecto alertas prioritarias en los datos disponibles.',panorama,closing].join('\\n\\n');
+ const text=[greeting,alerts.length?smeAssistantFormatAlertSummary(alerts):'Por ahora no detecto alertas prioritarias en los datos disponibles.',panorama,closing].join('\n\n');
  smeAssistantMessages.push({who:'assistant',text,at:new Date().toISOString()});if(smeAssistantMessages.length>40)smeAssistantMessages.splice(0,smeAssistantMessages.length-40);
  const box=document.getElementById('smeAssistantMessages');if(!box)return;
- const message=document.createElement('div');message.className='sme-assistant-message assistant';message.appendChild(document.createTextNode(greeting+'\\n\\n'));
+ const message=document.createElement('div');message.className='sme-assistant-message assistant';message.appendChild(document.createTextNode(greeting+'\n\n'));
  if(alerts.length){
   message.appendChild(document.createTextNode('🚨 Hay '+alerts.length+(alerts.length===1?' asunto':' asuntos')+' para revisar: '));
   const targets=[];alerts.slice(0,4).forEach((alert,index)=>{if(index)message.appendChild(document.createTextNode(' · '));const target=smeAssistantAppendAlertText(message,String(alert).replace(/[.!?…]+$/,''));if(target)targets.push(target)});
   if(alerts.length>4)message.appendChild(document.createTextNode(' · y '+(alerts.length-4)+' más'));message.appendChild(document.createTextNode('. Los vemos por partes.'));
   smeAssistantCurrentAlertContext=targets[0]||null;
  }else{message.appendChild(document.createTextNode('Por ahora no detecto alertas prioritarias en los datos disponibles.'));smeAssistantCurrentAlertContext=null}
- message.appendChild(document.createTextNode('\\n\\n'+panorama+'\\n\\n'+closing));box.appendChild(message);box.scrollTop=box.scrollHeight;
+ message.appendChild(document.createTextNode('\n\n'+panorama+'\n\n'+closing));box.appendChild(message);box.scrollTop=box.scrollHeight;
 }
 function smeAssistantOpenAlertTarget(target){
  if(!target||!smeAssistantCan(target.category,'view'))return false;
@@ -3138,6 +3138,7 @@ function smeAssistantOpenAlertTarget(target){
  const list=document.getElementById('recordsList');if(list)list.scrollIntoView({behavior:'smooth',block:'start'});return true;
 }
 function smeAssistantShowAlertMenu(link){
+ if(!smeAssistantCan(link.dataset.assistantAlertCategory,'view'))return;
  const message=link.closest('.sme-assistant-message');if(!message)return;
  message.querySelector('.sme-assistant-alert-menu')?.remove();
  const menu=document.createElement('div');menu.className='sme-assistant-alert-menu';menu.setAttribute('role','group');menu.setAttribute('aria-label','Acciones del aviso');
@@ -3145,8 +3146,8 @@ function smeAssistantShowAlertMenu(link){
  add('Visto','reviewed');add('Postergar 1 h','snooze:1');add('4 h','snooze:4');add('Hasta mañana','snooze:tomorrow');add(smeCurrentUser&&smeCurrentUser.isPrimary?'Ignorar 24 h':'24 h','snooze:24');message.appendChild(menu);
 }
 function smeAssistantHandleAlertAction(button){
- const key=button.dataset.assistantAlertKey,action=button.dataset.assistantAlertAction;if(action==='reviewed')return smeAssistantSetAlertState(key,'reviewed');if(!action.startsWith('snooze:'))return false;
- const choice=action.slice(7),now=new Date(),until=new Date(now);if(choice==='tomorrow'){until.setHours(8,0,0,0);if(until<=now)until.setDate(until.getDate()+1)}else until.setTime(now.getTime()+Number(choice)*60*60*1000);
+ const key=button.dataset.assistantAlertKey,action=button.dataset.assistantAlertAction;const item=smeAssistantReadObservations().find(entry=>entry.key===key);if(!item||!smeAssistantCan(item.category,'view'))return false;if(action==='reviewed')return smeAssistantSetAlertState(key,'reviewed');if(!action.startsWith('snooze:'))return false;
+ const choice=action.slice(7),now=new Date(),until=new Date(now);if(choice==='tomorrow'){until.setDate(until.getDate()+1);until.setHours(8,0,0,0)}else until.setTime(now.getTime()+Number(choice)*60*60*1000);
  return smeAssistantSetAlertState(key,'pending',until.toISOString());
 }
 const SME_ASSISTANT_OBSERVATIONS_KEY='sme_assistant_observations_v1:';
@@ -3810,7 +3811,7 @@ function smeAssistantHandleLocalIntent(raw){
  smeAssistantAppend(raw,'user');
  const has=(...words)=>words.some(w=>query.includes(smeAssistantNormalize(w)));
  const safetyReview=smeAssistantSafetyReview(query);if(safetyReview){smeAssistantAppend(safetyReview);smeAssistantSetState('alert');return;}
- const asksAlertHelp=/\\b(que paso|que significa|por que|como resolver|como solucion|como arreglo|como corrijo|que tengo que hacer|como lo soluciono|como se soluciona)\\b/.test(query);
+ const asksAlertHelp=/\b(que paso|que significa|por que|como resolver|como solucion|como arreglo|como corrijo|que tengo que hacer|como lo soluciono|como se soluciona)\b/.test(query);
  if(asksAlertHelp&&smeAssistantCurrentAlertContext){const context=smeAssistantCurrentAlertContext;if(!smeAssistantCan(context.category,'view')){smeAssistantCurrentAlertContext=null;smeAssistantAppend('No tenés permiso para consultar ese registro.');return}if(context.rule==='work_parts_order_missing'){const work=(db.trabajos||[]).find(item=>String(item.id)===String(context.recordId));if(!work){smeAssistantAppend('La orden ya no está disponible en los registros.');return}const number=work.numero||work.id;const activeRequest=(db.pedidosRepuestos||[]).some(item=>item&&item.tipo!=='taller'&&String(item.trabajoId||'')===String(work.id)&&!['entregado','cancelado','completado','cerrado'].includes(smeAssistantNormalize(item.estado)));if(activeRequest){smeAssistantAppend('Volví a revisar la OT '+number+' y ahora encuentro un pedido de repuestos activo vinculado. Si el aviso sigue visible, actualizá la consulta.');return}smeAssistantAppend('La OT '+number+' está marcada como «Esperando repuesto», pero no encuentro un pedido de repuestos de cliente activo vinculado. Revisá si el pedido ya existe y, si existe, comprobá que esté asociado a esta OT. Si todavía no existe, registralo desde Repuestos. No modifiqué ningún registro.');return}const finding=smeAssistantReadObservations().find(item=>item.key===context.key);if(finding){smeAssistantAppend(finding.detail+' Para resolverlo, revisá la relación indicada en el registro y corregila desde el módulo correspondiente, si tenés permiso. No modifiqué ningún registro.');return}}
  if(/^(hola|buen dia|buenas|buenas tardes|buenas noches|que tal|como estas|como va)$/.test(query)){smeAssistantAppend(greetedBefore?'¡Hola de nuevo! ¿Qué necesitás resolver?':'¡Hola! ¿Qué necesitás resolver en el taller? Puedo ayudarte a revisar pendientes, consultar información o preparar un borrador.');return;}
  const asksAudit=/\\b(historial|auditoria|modific(o|aron|acion|aciones)|cambi(o|os|aron|ada|ado)|quien\\s+(?:la\\s+)?(?:cambio|modifico|actualizo)|cuando\\s+(?:(?:se|la)\\s+)?(?:cambio|modifico|actualizo))\\b/.test(query);
@@ -3948,6 +3949,7 @@ function smeAssistantSetMinimized(minimized){
  if(minimized&&panel&&!panel.hidden){smeAssistantStopVoice();panel.hidden=true;launcher.setAttribute('aria-expanded','false')}
  smeAssistantRefreshIndicator();
 }
+let smeAssistantAlertRefreshTimer=null;
 function smeAssistantRefreshIndicator(){
  const launcher=document.getElementById('smeAssistantLauncher'),badge=document.getElementById('smeAssistantBadge'),restore=document.getElementById('smeAssistantRestore'),restoreBadge=document.getElementById('smeAssistantRestoreBadge'),panel=document.getElementById('smeAssistantPanel');
  if(!launcher||!badge||!restore||!restoreBadge)return;
@@ -3957,6 +3959,9 @@ function smeAssistantRefreshIndicator(){
  restore.hidden=!authenticated||!minimized;
  if(!authenticated){badge.hidden=true;restoreBadge.hidden=true;if(panel)panel.hidden=true;return}
  const state=smeAssistantStatus(),count=state.alerts.length;
+ if(smeAssistantAlertRefreshTimer!==null){clearTimeout(smeAssistantAlertRefreshTimer);smeAssistantAlertRefreshTimer=null}
+ const nextSnooze=state.observations.filter(item=>item.status==='pending'&&item.snoozedUntil).map(item=>new Date(item.snoozedUntil).getTime()).filter(time=>Number.isFinite(time)&&time>Date.now()).sort((a,b)=>a-b)[0];
+ if(nextSnooze)smeAssistantAlertRefreshTimer=setTimeout(()=>{smeAssistantAlertRefreshTimer=null;smeAssistantRefreshIndicator()},Math.max(250,nextSnooze-Date.now()+100));
  const label=count?'Asistente SME. '+count+' asuntos para revisar':'Asistente SME';
  [badge,restoreBadge].forEach(node=>{node.hidden=count===0;node.textContent=count>9?'9+':String(count)});
  launcher.setAttribute('aria-label','Abrir '+label);
@@ -4021,6 +4026,7 @@ function smeAssistantStartVoice(){
  }catch(error){smeAssistantListening=false;smeAssistantVoiceMessage('No pude iniciar el micrófono. Revisá los permisos del dispositivo o usá el dictado del teclado.')}
 }
 function smeAssistantInit(){
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)smeAssistantRefreshIndicator()});
  document.getElementById('smeAssistantRestore')?.addEventListener('click',()=>smeAssistantSetMinimized(false));
  document.getElementById('smeAssistantMinimize')?.addEventListener('click',()=>smeAssistantSetMinimized(true));
  document.getElementById('smeAssistantMic')?.addEventListener('click',smeAssistantStartVoice);
@@ -4132,10 +4138,10 @@ function smeAssistantInit(){
   assistantMessages.addEventListener('pointerdown',e=>{const link=e.target.closest('[data-assistant-alert-key]');if(!link)return;alertSuppressClick=false;alertPointerStart={x:e.clientX,y:e.clientY};if(alertHoldTimer!==null)clearTimeout(alertHoldTimer);alertHoldTimer=setTimeout(()=>{alertHoldTimer=null;alertSuppressClick=true;smeAssistantShowAlertMenu(link)},520)});
   assistantMessages.addEventListener('pointermove',e=>{if(alertHoldTimer!==null&&alertPointerStart&&Math.hypot(e.clientX-alertPointerStart.x,e.clientY-alertPointerStart.y)>12){clearTimeout(alertHoldTimer);alertHoldTimer=null;alertPointerStart=null}});
   const clearAlertHold=()=>{if(alertHoldTimer!==null)clearTimeout(alertHoldTimer);alertHoldTimer=null;alertPointerStart=null};
-  assistantMessages.addEventListener('pointerup',clearAlertHold);assistantMessages.addEventListener('pointercancel',clearAlertHold);
+  assistantMessages.addEventListener('pointerup',clearAlertHold);assistantMessages.addEventListener('pointercancel',()=>{clearAlertHold();alertSuppressClick=false});
   assistantMessages.addEventListener('contextmenu',e=>{if(e.target.closest('[data-assistant-alert-key]'))e.preventDefault()});
   assistantMessages.addEventListener('click',e=>{
-   const action=e.target.closest('[data-assistant-alert-action]');if(action){e.preventDefault();e.stopPropagation();const ok=smeAssistantHandleAlertAction(action);action.closest('.sme-assistant-alert-menu')?.remove();if(ok)smeAssistantRefreshIndicator();return}
+   const action=e.target.closest('[data-assistant-alert-action]');if(action){alertSuppressClick=false;e.preventDefault();e.stopPropagation();const ok=smeAssistantHandleAlertAction(action);action.closest('.sme-assistant-alert-menu')?.remove();if(ok)smeAssistantRefreshIndicator();return}
    const link=e.target.closest('[data-assistant-alert-key]');if(link){if(alertSuppressClick){alertSuppressClick=false;e.preventDefault();e.stopPropagation();return}const target={key:link.dataset.assistantAlertKey,category:link.dataset.assistantAlertCategory,recordId:link.dataset.assistantAlertRecordId,label:link.dataset.assistantAlertLabel};if(!smeAssistantOpenAlertTarget(target))smeAssistantAppend('No puedo abrir ese registro con los permisos disponibles o porque ya no está en los registros.');return}
    if(!e.target.closest('.sme-assistant-alert-menu'))assistantMessages.querySelectorAll('.sme-assistant-alert-menu').forEach(menu=>menu.remove());
   });
