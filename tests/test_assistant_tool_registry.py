@@ -306,16 +306,19 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertNotIn("db.", status)
         self.assertNotIn("save()", status)
 
-    def test_assistant_observations_are_displayed_only_when_the_user_opens_assistant(self):
+    def test_assistant_welcome_restores_inline_alert_and_quick_suggestions_without_observation_link(self):
         opener = SOURCE.split("function smeAssistantOpen()", 1)[1].split("function smeAssistantPrepareBudgetDraft", 1)[0]
-        self.assertIn("smeAssistantRenderObservations()", opener)
+        self.assertIn("smeAssistantFormatAlertSummary(state.alerts)", opener)
+        self.assertIn("smeAssistantSuggestions()", opener)
+        self.assertNotIn("smeAssistantRenderObservations()", opener)
+        summary = SOURCE.split("function smeAssistantFormatAlertSummary", 1)[1].split("const SME_ASSISTANT_OBSERVATIONS_KEY", 1)[0]
+        self.assertIn("🚨 Hay ", summary)
+        self.assertIn("Los vemos por partes.", summary)
         renderer = SOURCE.split("function smeAssistantRenderObservations()", 1)[1].split("function smeAssistantStatus()", 1)[0]
-        self.assertIn("Abrir registro", renderer)
-        self.assertIn("createElement('a')", renderer)
+        self.assertNotIn("Abrir registro", renderer)
+        self.assertNotIn("createElement('a')", renderer)
         self.assertNotIn("Marcar visto", renderer)
         self.assertNotIn("Ignorar 24 horas", renderer)
-        self.assertNotIn("sme-assistant-observation", renderer)
-        self.assertIn("data-assistant-observation-open", SOURCE)
 
 
     def test_observation_actions_are_permission_filtered_and_admin_snooze_is_temporary(self):
@@ -398,8 +401,9 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("add('trabajos',id", review)
         self.assertIn("smeAssistantNormalize(work.estado)==='esperando repuesto'", review)
         self.assertIn("p.tipo!=='taller'", review)
-        renderer = SOURCE.split("function smeAssistantRenderObservations()", 1)[1].split("function smeAssistantStatus()", 1)[0]
-        self.assertIn("Abrir registro", renderer)
+        status = SOURCE.split("function smeAssistantStatus()", 1)[1].split("function smeAssistantOpen()", 1)[0]
+        self.assertIn("smeAssistantNormalize(work.estado)==='esperando repuesto'", status)
+        self.assertIn("alerts.push('OT '", status)
         opener = SOURCE.split("function smeAssistantOpenObservation", 1)[1].split("function smeAssistantRenderObservations", 1)[0]
         self.assertIn("smeNavigateTo(target)", opener)
         self.assertIn("search.value=String(item.recordId)", opener)
