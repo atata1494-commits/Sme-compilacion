@@ -452,6 +452,22 @@ class AssistantToolRegistryTests(unittest.TestCase):
 
 
 
+    def test_assistant_guides_cover_customer_vehicle_and_work_order_data_rules(self):
+        guide = SOURCE.split("const SME_ASSISTANT_MODULE_GUIDE", 1)[1].split("function smeAssistantExplainModule", 1)[0]
+        for module in ("clientes:", "vehiculos:", "trabajos:"):
+            self.assertIn(module, guide)
+        for detail in (
+            "El nombre es obligatorio", "La patente es obligatoria",
+            "el propietario puede quedar sin asignar",
+            "se requiere vehículo y cliente",
+            "SME asigna el número de orden automáticamente",
+            "En diagnóstico", "Esperando repuesto", "En reparación",
+            "Un vehículo vinculado", "Un cliente vinculado"
+        ):
+            self.assertIn(detail, guide)
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 
