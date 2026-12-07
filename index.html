@@ -336,6 +336,7 @@ body.sme-keyboard-open #smeAssistantPanel .sme-assistant-messages{min-height:0;o
 </section>
 <script type="module">
 import { openSMEStorage } from './src/storage/sqlite-store.js';
+import { SME_LOCAL_REASONING_PROVIDER } from './src/assistant/local-runtime-adapter.js';
 import { nextWorkOrderNumber } from './src/storage/work-order-number.js';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Printer } from '@capgo/capacitor-printer';
@@ -3958,24 +3959,38 @@ function smeAssistantClassifyIntent(raw){
  if(knowledge.length)return {intent:'approved_knowledge',confidence:0.65,requiresModel:false};
  return {intent:'open_question',confidence:0.25,requiresModel:true,fallbackReason:'no_local_rule_or_approved_knowledge'};
 }
-// Contrato sustituible del proveedor de razonamiento. El proveedor nulo no accede a red ni a datos.
-const SME_ASSISTANT_REASONING_PROVIDER=Object.freeze({
- id:'none',
- isAvailable(){return false},
- async generate(){throw new Error('reasoning_provider_not_configured')}
-});
-function smeAssistantOrchestrate(raw){
+// Proveedor generativo exclusivamente local. No se envían consultas ni registros a servicios externos.
+// Por seguridad, el modelo solo redacta respuestas: las acciones siguen en el registro de herramientas
+// determinista, con validación de permisos y confirmación explícita.
+const SME_ASSISTANT_REASONING_PROVIDER=SME_LOCAL_REASONING_PROVIDER;
+async function smeAssistantOrchestrate(raw){
  const decision=smeAssistantClassifyIntent(raw);
- smeAssistantLastDecision={...decision,at:new Date().toISOString(),provider:SME_ASSISTANT_REASONING_PROVIDER.id};
- // Una consulta abierta solo podrá salir del modo local cuando exista un proveedor configurado
- // y habilitado explícitamente. El proveedor nulo conserva el fallback sin transmitir información.
- if(decision.requiresModel&&SME_ASSISTANT_REASONING_PROVIDER.isAvailable()){
-  // Punto de integración reservado: el adaptador deberá recibir contexto mínimo y herramientas tipadas.
-  // No se invoca hasta implementar consentimiento, límites y validación de respuesta.
+ let providerId='local-rules';
+ if(decision.requiresModel){
+  const status=await SME_ASSISTANT_REASONING_PROVIDER.refreshStatus();
+  if(SME_ASSISTANT_REASONING_PROVIDER.isAvailable()){
+   try{
+    const knowledge=smeAssistantRelevantKnowledge(raw);
+    const prompt='Consulta del usuario: '+String(raw||'').slice(0,4000)+
+     '\\n\\nContexto de SME: sos el asistente integrado de Servicios Mecánicos Enzo. Ayudás a comprender la aplicación, sus módulos y procedimientos. No afirmes haber consultado datos que no recibiste, no inventes registros, precios ni estados y no ejecutes acciones. Si la pregunta requiere revisar un registro, indicá qué módulo debe abrirse. Si no sabés algo, reconocelo.';
+    const answer=await SME_ASSISTANT_REASONING_PROVIDER.generate({prompt,knowledge});
+    if(answer){
+     smeAssistantLastDecision={...decision,at:new Date().toISOString(),provider:SME_ASSISTANT_REASONING_PROVIDER.id};
+     smeAssistantAppend(raw,'user');
+     smeAssistantAppend(answer);
+     return;
+    }
+   }catch(error){
+    providerId='local-rules-fallback';
+   }
+  }else{
+   providerId=status?.reason||'local-model-not-installed';
+  }
  }
+ smeAssistantLastDecision={...decision,at:new Date().toISOString(),provider:providerId};
  return smeAssistantHandleLocalIntent(raw);
 }
-function smeAssistantReply(raw){
+async function smeAssistantReply(raw){
  return smeAssistantOrchestrate(raw);
 }
 function smeAssistantAnalyzeCurrentWorkflow(context){
