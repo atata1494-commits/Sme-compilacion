@@ -37,8 +37,6 @@ jobs:
           python -m unittest discover -s tests -v
       - name: Build web assets
         run: npm run build
-      - name: Set isolated test package identity
-        run: sed -i "s/com.serviciosmecanicosenzo.app/com.serviciosmecanicosenzo.test/" capacitor.config.ts
       - name: Generate Android project
         run: npx cap add android
       - name: Sync Capacitor plugins and assets
