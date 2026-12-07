@@ -44,9 +44,18 @@ if (!activity.includes('import ' + packageName + '.SmeLocalAiPlugin;')) {
   activity = activity.slice(0, packageEnd) + '\n\nimport ' + packageName + '.SmeLocalAiPlugin;' + activity.slice(packageEnd);
 }
 if (!activity.includes('registerPlugin(SmeLocalAiPlugin.class)')) {
+  if (!activity.includes('import android.os.Bundle;')) {
+    activity = activity.slice(0, packageEnd) + '\n\nimport android.os.Bundle;' + activity.slice(packageEnd);
+  }
   const marker = 'super.onCreate(savedInstanceState);';
-  if (!activity.includes(marker)) throw new Error('No se encontró onCreate para registrar el plugin de IA local.');
-  activity = activity.replace(marker, 'registerPlugin(SmeLocalAiPlugin.class);\n        ' + marker);
+  if (activity.includes(marker)) {
+    activity = activity.replace(marker, 'registerPlugin(SmeLocalAiPlugin.class);\n        ' + marker);
+  } else {
+    const closing = activity.lastIndexOf('}');
+    if (closing < 0) throw new Error('No se pudo insertar el registro del plugin local.');
+    const method = '\n\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(SmeLocalAiPlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n';
+    activity = activity.slice(0, closing) + method + activity.slice(closing);
+  }
 }
 await fs.writeFile(activityPath, activity);
 
