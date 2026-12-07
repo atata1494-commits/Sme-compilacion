@@ -33,6 +33,7 @@ MAIN_ACTIVITY="$(find "$ROOT/android/app/src/main/java" -name MainActivity.java 
 test -n "$MAIN_ACTIVITY"
 PACKAGE="$(sed -n 's/^package[[:space:]]\+\([A-Za-z0-9_.]*\);/\1/p' "$MAIN_ACTIVITY" | head -n1)"
 test -n "$PACKAGE"
+JNI_PLUGIN_CLASS="${PACKAGE//./\\/}.SmeLocalModelPlugin"
 LLAMA_LIB_DIR="$(dirname "$(find "$LLAMA_INSTALL" -name libllama.so -print -quit)")"
 test -f "$LLAMA_LIB_DIR/libllama.so"
 
@@ -41,7 +42,7 @@ cmake -S "$ROOT/android-local-ai/src/main/cpp" -B "$JNI_BUILD" \
   -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK/build/cmake/android.toolchain.cmake" \
   -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 \
   -DLLAMA_CPP_ROOT="$LLAMA_SRC" -DLLAMA_LIB_DIR="$LLAMA_LIB_DIR" \
-  -DSME_PLUGIN_CLASS="$PACKAGE.SmeLocalModelPlugin" \
+  -DSME_PLUGIN_CLASS="$JNI_PLUGIN_CLASS" \
   -DCMAKE_LIBRARY_OUTPUT_DIRECTORY="$JNI_OUT"
 cmake --build "$JNI_BUILD" --config Release --parallel 2
 
@@ -50,4 +51,4 @@ find "$LLAMA_INSTALL" -type f -name '*.so' -exec cp {} "$JNI_LIBS/" \;
 cp "$JNI_OUT/libsme_llama_jni.so" "$JNI_LIBS/"
 test -f "$JNI_LIBS/libllama.so"
 test -f "$JNI_LIBS/libsme_llama_jni.so"
-echo "Motor local ARM64 integrado en android/app/src/main/jniLibs/arm64-v8a para $PACKAGE"
+echo "Motor local ARM64 integrado en android/app/src/main/jniLibs/arm64-v8a para $PACKAGE (JNI $JNI_PLUGIN_CLASS)"
