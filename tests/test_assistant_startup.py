@@ -102,5 +102,17 @@ class AssistantPromptContextTests(unittest.TestCase):
         self.assertIn("Respondé siempre en español rioplatense", request)
 
 
+    def test_reasoning_prompt_is_bounded_for_the_2048_token_phone_context(self):
+        request = SOURCE.split("function smeAssistantBuildReasoningRequest", 1)[1].split(
+            "async function smeAssistantOrchestrate", 1
+        )[0]
+        self.assertIn("smeAssistantRelevantKnowledge(raw).slice(0,3)", request)
+        self.assertIn("safeText(item.record.contenido,320)", request)
+        self.assertIn("smeAssistantMessages.slice(0,-1).slice(-4)", request)
+        self.assertIn("safeText(message.text,320)", request)
+        self.assertIn("userMessage:safeText(raw,1000)", request)
+        self.assertIn("contextTokens:2048", request)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
