@@ -3918,11 +3918,21 @@ function smeAssistantClassifyIntent(raw){
  if(knowledge.length)return {intent:'approved_knowledge',confidence:0.65,requiresModel:false};
  return {intent:'open_question',confidence:0.25,requiresModel:true,fallbackReason:'no_local_rule_or_approved_knowledge'};
 }
+// Contrato sustituible del proveedor de razonamiento. El proveedor nulo no accede a red ni a datos.
+const SME_ASSISTANT_REASONING_PROVIDER=Object.freeze({
+ id:'none',
+ isAvailable(){return false},
+ async generate(){throw new Error('reasoning_provider_not_configured')}
+});
 function smeAssistantOrchestrate(raw){
  const decision=smeAssistantClassifyIntent(raw);
- smeAssistantLastDecision={...decision,at:new Date().toISOString()};
- // La decisión queda separada de la ejecución. El proveedor generativo todavía no está configurado.
- // Incluso si requiresModel es true, se conserva el fallback local sin transmitir datos.
+ smeAssistantLastDecision={...decision,at:new Date().toISOString(),provider:SME_ASSISTANT_REASONING_PROVIDER.id};
+ // Una consulta abierta solo podrá salir del modo local cuando exista un proveedor configurado
+ // y habilitado explícitamente. El proveedor nulo conserva el fallback sin transmitir información.
+ if(decision.requiresModel&&SME_ASSISTANT_REASONING_PROVIDER.isAvailable()){
+  // Punto de integración reservado: el adaptador deberá recibir contexto mínimo y herramientas tipadas.
+  // No se invoca hasta implementar consentimiento, límites y validación de respuesta.
+ }
  return smeAssistantHandleLocalIntent(raw);
 }
 function smeAssistantReply(raw){
