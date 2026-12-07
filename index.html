@@ -3095,6 +3095,7 @@ function smeAssistantFormatAlertSummary(alerts){
  if(list.length>4)items.push('y '+(list.length-4)+' más');
  return '🚨 Hay '+list.length+(list.length===1?' asunto':' asuntos')+' para revisar: '+items.join(' · ')+'. Los vemos por partes.';
 }
+// Alertas contextuales: navegación al registro y acciones por pulsación prolongada, sin tarjetas permanentes.
 let smeAssistantCurrentAlertContext=null;
 function smeAssistantFindAlertTarget(text){
  const raw=String(text||''),match=raw.match(/\bOT\s+(OT-[A-Za-z0-9-]+|[A-Za-z0-9-]+)\b/i);
