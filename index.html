@@ -3162,7 +3162,7 @@ function smeAssistantShowAlertMenu(link){
  add('Visto','reviewed');add('Postergar 1 h','snooze:1');add('4 h','snooze:4');add('Hasta mañana','snooze:tomorrow');add(smeCurrentUser&&smeCurrentUser.isPrimary?'Ignorar 24 h':'24 h','snooze:24');message.appendChild(menu);
 }
 function smeAssistantHandleAlertAction(button){
- const key=button.dataset.assistantAlertKey,action=button.dataset.assistantAlertAction;const item=smeAssistantReadObservations().find(entry=>entry.key===key);if(!item||!smeAssistantCan(item.category,'view'))return false;if(action==='reviewed')return smeAssistantSetAlertState(key,'reviewed');if(!action.startsWith('snooze:'))return false;
+ const key=button.dataset.assistantAlertKey,action=button.dataset.assistantAlertAction;const item=smeAssistantReadObservations().find(entry=>entry.key===key);if(!item||!smeAssistantCan(item.category,'view'))return false;if(action==='reviewed')return smeAssistantSetAlertState(key,'pending','',true);if(!action.startsWith('snooze:'))return false;
  const choice=action.slice(7),now=new Date(),until=new Date(now);if(choice==='tomorrow'){until.setDate(until.getDate()+1);until.setHours(8,0,0,0)}else until.setTime(now.getTime()+Number(choice)*60*60*1000);
  return smeAssistantSetAlertState(key,'pending',until.toISOString());
 }
@@ -3252,10 +3252,10 @@ function smeAssistantSyncObservations(){
  smeAssistantWriteObservations(next.slice(-100));
  return next.filter(item=>item.status==='pending'||item.status==='reviewed');
 }
-function smeAssistantSetAlertState(key,status,snoozeUntil=''){
+function smeAssistantSetAlertState(key,status,snoozeUntil='',markSeen=false){
  if(!['reviewed','pending'].includes(status))return false;
  const items=smeAssistantReadObservations(),index=items.findIndex(item=>item.key===key);if(index<0)return false;
- items[index]={...items[index],status,snoozedUntil:status==='pending'?String(snoozeUntil||''):'',seenAt:status==='reviewed'?new Date().toISOString():(items[index].seenAt||''),updatedAt:new Date().toISOString()};
+ items[index]={...items[index],status,snoozedUntil:status==='pending'?String(snoozeUntil||''):'',seenAt:markSeen||status==='reviewed'?new Date().toISOString():(items[index].seenAt||''),updatedAt:new Date().toISOString()};
  smeAssistantWriteObservations(items);smeAssistantRefreshIndicator();return true;
 }
 function smeAssistantRenderObservations(){return;}
@@ -3271,7 +3271,7 @@ function smeAssistantStatus(){
  // Las alertas accionables de tareas y avisos se generan como observaciones vinculadas,
  // evitando duplicar el mismo asunto con dos textos distintos. Los rótulos históricos
  // "Tarea bloqueada:", "Tarea vencida:" y "Aviso prioritario:" ya no se emiten por separado.
- const observations=smeAssistantSyncObservations();observations.filter(item=>item.status==='pending'&&(!item.snoozedUntil||new Date(item.snoozedUntil).getTime()<=Date.now())).forEach(item=>alerts.push(item.title));return {lines,jobs,budgets,tasks,parts,events,observations,alerts:[...new Set(alerts)]};
+ const observations=smeAssistantSyncObservations();observations.filter(item=>item.status==='pending'&&!item.seenAt&&(!item.snoozedUntil||new Date(item.snoozedUntil).getTime()<=Date.now())).forEach(item=>alerts.push(item.title));return {lines,jobs,budgets,tasks,parts,events,observations,alerts:[...new Set(alerts)]};
 }
 
 function smeAssistantTaskVisible(t){
@@ -3915,6 +3915,19 @@ function smeAssistantHandleLocalIntent(raw){
   smeAssistantConversationDraft={...draft};
   smeAssistantAppend('Preparé una base de consulta orientativa para su revisión.\n\nVehículo: '+(draft.vehiculoReferencia||'Falta identificarlo')+'\nTrabajo solicitado: '+draft.trabajoOrientativo+'\nImporte: pendiente; no voy a inventar precios.\nCliente: '+(draft.clienteId?'Hay un propietario asociado al vehículo; confirmalo en el formulario.':'Pendiente de identificar')+'\n\nTodavía no guardé nada. Al abrir el borrador podrá corregir el trabajo, completar los importes y convertirlo en un presupuesto formal, si corresponde.', 'assistant',[{label:'Abrir y corregir borrador',assistantDraft:{...draft}},{label:'Descartar borrador',discardAssistantDraft:true}]);
   return;
+ }
+ if(has('que necesita atencion ahora','que necesita atencion','ver pendientes','mostrame pendientes','mostrar pendientes')){
+  const pending=smeAssistantStatus().observations.filter(item=>item.status==='pending'&&smeAssistantCan(item.category,'view'));
+  if(!pending.length){smeAssistantAppend('No hay asuntos pendientes detectados en los módulos a los que tenés acceso. Si querés, puedo revisar el panorama general del taller.');return;}
+  const lines=pending.map((item,index)=>{
+   let suggestion=item.detail||'Revisá el registro y confirmá qué acción corresponde.';
+   if(item.rule==='work_parts_order_missing')suggestion='La OT está esperando repuestos y no tiene un pedido activo vinculado detectable. Revisá si el pedido ya existe y vinculalo a esta OT; si todavía no existe, prepará el pedido desde Repuestos.';
+   return (index+1)+'. '+item.title+'\\n'+suggestion;
+  });
+  const actions=[];
+  if(pending.some(item=>item.category==='trabajos')&&smeAssistantCan('trabajos'))actions.push({key:'trabajos',label:'Abrir órdenes'});
+  if(pending.some(item=>item.category==='pedidosRepuestos')&&smeAssistantCan('pedidosRepuestos'))actions.push({key:'pedidosRepuestos',label:'Abrir pedidos de repuestos'});
+  smeAssistantAppend('Estos son los asuntos que siguen pendientes; marcarlos como vistos no los resuelve:\\n\\n'+lines.join('\\n\\n'), 'assistant', actions);return;
  }
  if(has('organizar el dia','organizar mi dia','como viene el dia','resumen del dia','que tengo hoy','que esta pendiente','pendientes del taller')){
   const result=smeAssistantInvokeTool('get_workshop_status');
