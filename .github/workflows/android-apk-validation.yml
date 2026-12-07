@@ -7,6 +7,7 @@ on:
       - sme-integracion-completa-test
       - fixes-budget-rebuild-validation-20261019
       - feature/asistente-interacciones-contextuales
+      - feature/asistente-local-runtime-budget
       - fixes-caja-tareas-teclado-horario
   pull_request:
     branches:
