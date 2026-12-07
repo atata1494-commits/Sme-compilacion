@@ -84,7 +84,7 @@ public class SmeLocalAiPlugin extends Plugin {
                 result.put("threads", 2);
                 result.put("contextTokens", 2048);
                 call.resolve(result);
-            } catch (Throwable error) {
+            } catch (Exception error) {
                 modelLoaded = false;
                 call.reject("local_model_load_failed", error);
             }
@@ -117,7 +117,7 @@ public class SmeLocalAiPlugin extends Plugin {
                 JSObject result = new JSObject();
                 result.put("text", text);
                 call.resolve(result);
-            } catch (Throwable error) {
+            } catch (Exception error) {
                 call.reject("local_generation_failed", error);
             }
         });
