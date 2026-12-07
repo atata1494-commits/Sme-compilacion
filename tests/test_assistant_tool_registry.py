@@ -519,6 +519,17 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("fallbackReason:'no_local_rule_or_approved_knowledge'", classifier)
         self.assertIn("proveedor generativo todavía no está configurado", SOURCE)
 
+    def test_reasoning_provider_is_explicitly_null_and_cannot_transmit_data(self):
+        provider = SOURCE.split("const SME_ASSISTANT_REASONING_PROVIDER=", 1)[1].split("function smeAssistantOrchestrate", 1)[0]
+        self.assertIn("id:'none'", provider)
+        self.assertIn("isAvailable(){return false}", provider)
+        self.assertIn("reasoning_provider_not_configured", provider)
+        self.assertIn("provider:SME_ASSISTANT_REASONING_PROVIDER.id", SOURCE)
+        self.assertIn("if(decision.requiresModel&&SME_ASSISTANT_REASONING_PROVIDER.isAvailable())", SOURCE)
+        self.assertIn("return smeAssistantHandleLocalIntent(raw)", SOURCE)
+        self.assertNotIn("fetch(", provider)
+        self.assertNotIn("XMLHttpRequest", provider)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 
