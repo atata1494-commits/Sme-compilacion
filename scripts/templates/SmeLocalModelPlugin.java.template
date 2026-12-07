@@ -264,7 +264,7 @@ public final class SmeLocalModelPlugin extends Plugin {
         }
         String message = request.optString("userMessage", requestText);
         prompt.append("<|im_start|>user\n").append(message.replace("<|im_start|>", ""))
-              .append("\n<|im_end|>\n<|im_start|>assistant\n");
+              .append("\n/no_think\n<|im_end|>\n<|im_start|>assistant\n");
         return prompt.toString();
     }
 
