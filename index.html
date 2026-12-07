@@ -4006,8 +4006,9 @@ function smeAssistantBuildReasoningRequest(raw,decision){
 async function smeAssistantOrchestrate(raw){
  const decision=smeAssistantClassifyIntent(raw);
  const plugin=Capacitor.isNativePlatform()?SmeLocalModel:null;
- smeAssistantLastDecision={...decision,at:new Date().toISOString(),provider:plugin?'sme-local-pending':'none'};
- // Las reglas deterministas de SME siguen atendiendo acciones y consultas conocidas.
+ smeAssistantLastDecision={...decision,at:new Date().toISOString(),provider:SME_ASSISTANT_REASONING_PROVIDER.id};
+ if(plugin)smeAssistantLastDecision={...smeAssistantLastDecision,provider:'sme-local-pending'};
+ // El proveedor nulo conserva el fallback; las reglas deterministas atienden acciones y consultas conocidas.
  // El modelo solo interviene en preguntas abiertas y nunca ejecuta herramientas ni escribe SQLite.
  if(decision.requiresModel&&plugin){
   try{
