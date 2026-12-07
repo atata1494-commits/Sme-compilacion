@@ -3095,12 +3095,46 @@ function smeAssistantTokenSimilarity(left,right){
  return 1-previous[b.length]/Math.max(a.length,b.length);
 }
 const SME_ASSISTANT_STOP_WORDS=new Set(['que','como','para','por','con','sin','del','las','los','una','uno','unos','unas','esta','este','esto','esa','ese','eso','hay','tengo','tenes','tiene','quiero','necesito','podes','puedo','me','mi','tu','su','de','la','el','en','un','y','o','a']);
+// Comprensión lingüística local: formas flexionadas y equivalencias frecuentes del español.
+const SME_ASSISTANT_SYNONYM_GROUPS=[
+ ['solucion','resolver','arreglar','corregir','reparar','remediar'],
+ ['problema','inconveniente','falla','fallo','error','dificultad'],
+ ['repuesto','pieza','recambio','autoparte'],
+ ['pedido','solicitud','orden','encargo'],
+ ['vehiculo','auto','automovil','coche','camioneta','pickup'],
+ ['demorado','atrasado','retrasado','pendiente','esperando'],
+ ['crear','generar','agregar','registrar','cargar'],
+ ['buscar','encontrar','localizar','ubicar'],
+ ['ver','mostrar','consultar','revisar','mirar'],
+ ['presupuesto','cotizacion','estimacion'],
+ ['cliente','propietario','titular'],
+ ['trabajo','tarea','reparacion','servicio']
+];
+const SME_ASSISTANT_SYNONYM_INDEX=(()=>{const map=new Map();SME_ASSISTANT_SYNONYM_GROUPS.forEach(group=>group.forEach(word=>map.set(word,group)));return map})();
+function smeAssistantStemSpanish(token){
+ let word=String(token||'');
+ if(word.length>5&&/(amientos|imientos|aciones|uciones)$/.test(word))return word.replace(/(amientos|imientos|aciones|uciones)$/,'');
+ if(word.length>5&&/(ando|iendo|ados|idos|adas|idas)$/.test(word))return word.replace(/(ando|iendo|ados|idos|adas|idas)$/,'');
+ if(word.length>4&&/(es|os|as)$/.test(word))return word.slice(0,-2);
+ if(word.length>3&&/s$/.test(word))return word.slice(0,-1);
+ return word;
+}
 function smeAssistantMeaningfulTokens(value){
  return smeAssistantNormalize(value).split(' ').filter(token=>token.length>=3&&!SME_ASSISTANT_STOP_WORDS.has(token));
 }
+function smeAssistantExpandTokens(value){
+ const expanded=new Set();
+ smeAssistantMeaningfulTokens(value).forEach(token=>{
+  expanded.add(token);
+  expanded.add(smeAssistantStemSpanish(token));
+  const group=SME_ASSISTANT_SYNONYM_INDEX.get(token)||SME_ASSISTANT_SYNONYM_INDEX.get(smeAssistantStemSpanish(token));
+  if(group)group.forEach(word=>expanded.add(word));
+ });
+ return [...expanded].filter(token=>token.length>=3);
+}
 function smeAssistantMatchScore(queryText,sourceText){
- const query=smeAssistantMeaningfulTokens(queryText);
- const source=smeAssistantMeaningfulTokens(sourceText);
+ const query=smeAssistantExpandTokens(queryText);
+ const source=smeAssistantExpandTokens(sourceText);
  if(!query.length||!source.length)return 0;
  const matched=query.map(token=>Math.max(0,...source.map(candidate=>smeAssistantTokenSimilarity(token,candidate))));
  const strong=matched.filter(score=>score>=0.72).length;
@@ -3730,7 +3764,7 @@ function smeAssistantRelevantKnowledge(raw){
  return smeAssistantApprovedKnowledge().map(record=>{
   const searchable=[record.titulo,record.categoria,record.contenido].join(' ');
   const score=smeAssistantMatchScore(query,searchable);
-  const matched=smeAssistantMeaningfulTokens(query).filter(token=>smeAssistantMatchScore(token,searchable)>=0.72);
+  const matched=smeAssistantExpandTokens(query).filter(token=>smeAssistantMatchScore(token,searchable)>=0.72);
   return {record,score,matched};
  }).filter(item=>item.score>=0.42&&item.matched.length>0).sort((a,b)=>b.score-a.score).slice(0,3);
 }
