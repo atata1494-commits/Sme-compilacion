@@ -496,8 +496,8 @@ class AssistantToolRegistryTests(unittest.TestCase):
 
     def test_workflow_review_intent_uses_word_boundaries_not_literal_slashes(self):
         handler = SOURCE.split("function smeAssistantHandleLocalIntent", 1)[1].split("function smeAssistant", 1)[0]
-        self.assertIn(r"/\\b(revisa|revisame", handler)
-        self.assertNotIn(r"/\\\\b(revisa|revisame", handler)
+        self.assertIn(r"/\b(revisa|revisame", handler)
+        self.assertNotIn(r"/\\b(revisa|revisame", handler)
 
 
 
