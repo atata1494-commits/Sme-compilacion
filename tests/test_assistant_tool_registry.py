@@ -511,6 +511,23 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("['pedido','solicitud','orden','encargo']", SOURCE)
         self.assertIn("smeAssistantExpandTokens(query)", SOURCE)
 
+    def test_assistant_supports_friendly_small_talk_without_forcing_work_questions(self):
+        handler = SOURCE.split("function smeAssistantHandleFriendlyConversation", 1)[1].split("function smeAssistantHandleLocalIntent", 1)[0]
+        self.assertIn("buenas tardes", handler)
+        self.assertIn("nos vemos", handler)
+        self.assertIn("dia lindo", handler)
+        self.assertIn("se espera frio", handler)
+        self.assertIn("No tengo un pronóstico meteorológico actualizado", handler)
+        self.assertIn("donde queda sme", handler)
+        self.assertIn("Comodoro Rivadavia, Chubut, Argentina", handler)
+        self.assertIn("if(smeAssistantHandleFriendlyConversation(raw,query))return", SOURCE)
+
+    def test_assistant_answers_basic_arithmetic_without_eval(self):
+        handler = SOURCE.split("function smeAssistantHandleFriendlyConversation", 1)[1].split("function smeAssistantHandleLocalIntent", 1)[0]
+        self.assertIn("const math=String(raw||'').trim()", handler)
+        self.assertIn("No se puede dividir por cero", handler)
+        self.assertNotIn("eval(", handler)
+
     def test_assistant_open_ended_fallback_stays_concise_and_uses_similar_knowledge(self):
         self.assertIn("const likelyKnowledge=smeAssistantRelevantKnowledge(raw)", SOURCE)
         self.assertIn("Puedo ayudarte con eso. ¿Me das un dato más para ubicarlo?", SOURCE)
