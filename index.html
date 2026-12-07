@@ -3964,6 +3964,44 @@ const SME_ASSISTANT_REASONING_PROVIDER=Object.freeze({
  isAvailable(){return false},
  async generate(){throw new Error('reasoning_provider_not_configured')}
 });
+// Construye el contexto mínimo y acotado que recibirá un futuro motor generativo local.
+// No incluye DNI, teléfonos, domicilios, credenciales ni el contenido íntegro de registros.
+function smeAssistantBuildReasoningRequest(raw,decision){
+ const context=smeAssistantCurrentContext();
+ const safeText=(value,max=240)=>String(value||'').replace(/[\\u0000-\\u001f\\u007f]/g,' ').replace(/\\s+/g,' ').trim().slice(0,max);
+ const work=context.work&&smeAssistantCan('trabajos','view')?{
+  number:safeText(context.work.numero||context.work.id,40),
+  status:safeText(context.work.estado,60),
+  description:safeText(context.work.trabajo||context.work.problema,240)
+ }:null;
+ const vehicle=context.vehicle&&smeAssistantCan('vehiculos','view')?{
+  description:safeText([context.vehicle.marca,context.vehicle.modelo,context.vehicle.anio].filter(Boolean).join(' '),100)
+ }:null;
+ const budget=context.budget&&smeAssistantCan('presupuestos','view')?{
+  status:safeText(context.budget.estado,60),
+  total:Number.isFinite(Number(context.budget.total))?Number(context.budget.total):null
+ }:null;
+ const knowledge=smeAssistantRelevantKnowledge(raw).map(item=>({
+  title:safeText(item.record.titulo,120),
+  category:safeText(item.record.categoria,80),
+  content:safeText(item.record.contenido,650)
+ }));
+ const history=smeAssistantMessages.slice(-8).map(message=>({
+  role:message.who==='user'?'user':'assistant',
+  content:safeText(message.text,600)
+ }));
+ return {
+  version:1,
+  mode:'local_only',
+  intent:safeText(decision&&decision.intent,60),
+  system:'Sos el asistente conversacional de SME. Respondé en español rioplatense, con tono cordial y claro. Usá solo el contexto y conocimiento aprobado entregados. No inventes funciones, datos ni resultados. No ejecutes acciones ni afirmes haber modificado registros. Si falta información, preguntá. Para acciones, proponé el siguiente paso y dejá que SME valide permisos y confirmaciones.',
+  context:{page:safeText(context.page,80),work,vehicle,budget},
+  approvedKnowledge:knowledge,
+  conversation:history,
+  userMessage:safeText(raw,1200),
+  limits:{maxOutputTokens:320,contextTokens:2048,toolsMayBeSuggested:true,toolsMayBeExecuted:false}
+ };
+}
 function smeAssistantOrchestrate(raw){
  const decision=smeAssistantClassifyIntent(raw);
  smeAssistantLastDecision={...decision,at:new Date().toISOString(),provider:SME_ASSISTANT_REASONING_PROVIDER.id};
