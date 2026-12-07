@@ -60,20 +60,26 @@ if (!activity.includes('registerPlugin(SmeLocalAiPlugin.class)')) {
 await fs.writeFile(activityPath, activity);
 
 let gradle = await fs.readFile(gradlePath, 'utf8');
-if (!gradle.includes('smeLocalAiCmake')) {
-  const androidBlock = gradle.match(/android\s*\{/);
-  if (!androidBlock) throw new Error('No se encontró el bloque android de Gradle.');
-  const insertAt = androidBlock.index + androidBlock[0].length;
-  const config = `
-    ndkVersion "27.2.12479018"
-    defaultConfig {
+if (!gradle.includes('src/main/cpp/CMakeLists.txt')) {
+  const androidBlock = gradle.match(/android\\s*\\{/);
+  const defaultBlock = gradle.match(/defaultConfig\\s*\\{/);
+  if (!androidBlock || !defaultBlock) throw new Error('No se encontraron los bloques android/defaultConfig de Gradle.');
+  const androidInsert = androidBlock.index + androidBlock[0].length;
+  gradle = gradle.slice(0, androidInsert) + '\\n    ndkVersion "27.2.12479018"' + gradle.slice(androidInsert);
+
+  const defaultInsert = gradle.indexOf('{', gradle.indexOf('defaultConfig')) + 1;
+  const defaultConfig = `
         ndk { abiFilters "arm64-v8a" }
         externalNativeBuild {
             cmake {
-                arguments "-DGGML_NATIVE=OFF", "-DGGML_OPENMP=OFF", "-DGGML_LLAMAFILE=OFF", "-DLLAMA_BUILD_TESTS=OFF", "-DLLAMA_BUILD_EXAMPLES=OFF", "-DLLAMA_BUILD_SERVER=OFF", "-DLLAMA_OPENSSL=OFF"
+                arguments "-DGGML_NATIVE=OFF", "-DGGML_OPENMP=OFF", "-DGGML_LLAMAFILE=OFF", "-DGGML_BACKEND_DL=OFF", "-DLLAMA_BUILD_TESTS=OFF", "-DLLAMA_BUILD_EXAMPLES=OFF", "-DLLAMA_BUILD_SERVER=OFF", "-DLLAMA_OPENSSL=OFF"
             }
         }
-    }
+`;
+  gradle = gradle.slice(0, defaultInsert) + defaultConfig + gradle.slice(defaultInsert);
+
+  const buildTypes = gradle.match(/\\n\\s*buildTypes\\s*\\{/);
+  const cmakeBlock = `
     externalNativeBuild {
         cmake {
             path file("src/main/cpp/CMakeLists.txt")
@@ -81,7 +87,12 @@ if (!gradle.includes('smeLocalAiCmake')) {
         }
     }
 `;
-  gradle = gradle.slice(0, insertAt) + config + gradle.slice(insertAt);
+  if (buildTypes) {
+    gradle = gradle.slice(0, buildTypes.index) + cmakeBlock + gradle.slice(buildTypes.index);
+  } else {
+    const closing = gradle.lastIndexOf('}');
+    gradle = gradle.slice(0, closing) + cmakeBlock + gradle.slice(closing);
+  }
   await fs.writeFile(gradlePath, gradle);
 }
 console.log('Puente JNI y plugin Capacitor de IA local configurados para arm64-v8a.');
