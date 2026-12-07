@@ -308,6 +308,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("Hasta mañana", SOURCE)
         self.assertNotIn("Marcar revisado", SOURCE)
         self.assertNotIn("Observaciones para revisar", SOURCE)
+        self.assertNotIn("smeAssistantSetObservationStatus", SOURCE)
 
     def test_alert_badge_respects_reviewed_and_snoozed_states(self):
         status = SOURCE.split("function smeAssistantStatus()", 1)[1].split("function smeAssistantTaskVisible", 1)[0]
