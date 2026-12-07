@@ -491,7 +491,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("SME_ASSISTANT_STOP_WORDS", SOURCE)
         self.assertIn("function smeAssistantMatchScore", SOURCE)
         self.assertIn("const coverage=strong/query.length", SOURCE)
-        self.assertIn("smeAssistantMeaningfulTokens(query)", SOURCE)
+        self.assertIn("smeAssistantExpandTokens(query)", SOURCE)
         self.assertIn("smeAssistantMatchScore(query,searchable)", SOURCE)
         self.assertIn("matched.length>0", SOURCE)
 
