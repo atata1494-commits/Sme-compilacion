@@ -423,7 +423,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
         for field in ("workflow:", "required:", "validations:", "recovery:"):
             self.assertIn(field, guide)
         for detail in (
-            "máximo tres fotografías", "misma cliente y vehículo",
+            "hasta tres fotografías", "mismo cliente y vehículo",
             "firma dibujada o imagen de firma", "testigos encendidos",
             "resumen de anomalías", "el cambio se revierte"
         ):
