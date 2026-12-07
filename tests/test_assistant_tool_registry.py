@@ -501,6 +501,24 @@ class AssistantToolRegistryTests(unittest.TestCase):
 
 
 
+    def test_reply_enters_local_orchestrator_before_dispatch(self):
+        self.assertIn("function smeAssistantOrchestrate(raw)", SOURCE)
+        reply = SOURCE.split("function smeAssistantReply(raw)", 1)[1].split("function smeAssistantAnalyzeCurrentWorkflow", 1)[0]
+        self.assertIn("return smeAssistantOrchestrate(raw)", reply)
+        orchestrator = SOURCE.split("function smeAssistantOrchestrate(raw)", 1)[1].split("function smeAssistantReply(raw)", 1)[0]
+        self.assertIn("smeAssistantClassifyIntent(raw)", orchestrator)
+        self.assertIn("smeAssistantLastDecision={...decision,at:new Date().toISOString()}", orchestrator)
+        self.assertIn("return smeAssistantHandleLocalIntent(raw)", orchestrator)
+        self.assertIn("requiresModel es true", orchestrator)
+        self.assertNotIn("fetch(", orchestrator)
+        self.assertNotIn("XMLHttpRequest", orchestrator)
+
+    def test_open_question_classification_does_not_claim_remote_model_is_connected(self):
+        classifier = SOURCE.split("function smeAssistantClassifyIntent(raw)", 1)[1].split("function smeAssistantOrchestrate(raw)", 1)[0]
+        self.assertIn("requiresModel:true", classifier)
+        self.assertIn("fallbackReason:'no_local_rule_or_approved_knowledge'", classifier)
+        self.assertIn("proveedor generativo todavía no está configurado", SOURCE)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 
