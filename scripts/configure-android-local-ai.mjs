@@ -1,0 +1,74 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const root = process.cwd();
+const cppRoot = path.join(root, 'android/app/src/main/cpp');
+const sourceRoot = path.join(cppRoot, 'llama.cpp');
+const gradlePath = path.join(root, 'android/app/build.gradle');
+const javaRoot = path.join(root, 'android/app/src/main/java');
+
+async function walk(dir) {
+  const entries = await fs.readdir(dir, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...await walk(full));
+    else if (entry.isFile() && entry.name === 'MainActivity.java') files.push(full);
+  }
+  return files;
+}
+
+if (!(await fs.stat(path.join(sourceRoot, 'CMakeLists.txt')).catch(() => null))) {
+  throw new Error('No se encontró el código fuente fijado de llama.cpp para Android.');
+}
+const activities = await walk(javaRoot);
+if (activities.length !== 1) throw new Error('Se esperaba una MainActivity.java para registrar el motor local.');
+const activityPath = activities[0];
+let activity = await fs.readFile(activityPath, 'utf8');
+const packageMatch = activity.match(/^\s*package\s+([A-Za-z0-9_.]+)\s*;/m);
+if (!packageMatch) throw new Error('No se pudo determinar el paquete Android.');
+const packageName = packageMatch[1];
+const packagePath = packageName.replace(/\./g, '/');
+const packageDir = path.join(javaRoot, ...packageName.split('.'));
+await fs.mkdir(packageDir, { recursive: true });
+
+const javaTemplate = await fs.readFile(path.join(root, 'scripts/templates/SmeLocalAiPlugin.java.template'), 'utf8');
+await fs.writeFile(path.join(packageDir, 'SmeLocalAiPlugin.java'), javaTemplate.replaceAll('__PACKAGE__', packageName));
+
+const nativeTemplate = await fs.readFile(path.join(root, 'scripts/templates/sme_local_ai.cpp.template'), 'utf8');
+await fs.writeFile(path.join(cppRoot, 'sme_local_ai.cpp'), nativeTemplate.replaceAll('__PACKAGE_PATH__', packagePath.replace(/\//g, '_')));
+await fs.copyFile(path.join(root, 'scripts/templates/local-ai-CMakeLists.txt.template'), path.join(cppRoot, 'CMakeLists.txt'));
+
+const packageEnd = activity.indexOf(';', activity.indexOf('package ')) + 1;
+if (!activity.includes('import ' + packageName + '.SmeLocalAiPlugin;')) {
+  activity = activity.slice(0, packageEnd) + '\n\nimport ' + packageName + '.SmeLocalAiPlugin;' + activity.slice(packageEnd);
+}
+if (!activity.includes('registerPlugin(SmeLocalAiPlugin.class)')) {
+  const marker = 'super.onCreate(savedInstanceState);';
+  if (!activity.includes(marker)) throw new Error('No se encontró onCreate para registrar el plugin de IA local.');
+  activity = activity.replace(marker, 'registerPlugin(SmeLocalAiPlugin.class);\n        ' + marker);
+}
+await fs.writeFile(activityPath, activity);
+
+let gradle = await fs.readFile(gradlePath, 'utf8');
+if (!gradle.includes('smeLocalAiCmake')) {
+  const androidBlock = gradle.match(/android\s*\{/);
+  if (!androidBlock) throw new Error('No se encontró el bloque android de Gradle.');
+  const insertAt = androidBlock.index + androidBlock[0].length;
+  const config = `
+    defaultConfig {
+        ndk { abiFilters "arm64-v8a" }
+        externalNativeBuild {
+            cmake {
+                arguments "-DGGML_NATIVE=OFF", "-DGGML_OPENMP=OFF", "-DGGML_LLAMAFILE=OFF", "-DLLAMA_BUILD_TESTS=OFF", "-DLLAMA_BUILD_EXAMPLES=OFF", "-DLLAMA_BUILD_SERVER=OFF", "-DLLAMA_OPENSSL=OFF"
+            }
+        }
+    }
+    externalNativeBuild {
+        cmake { path file("src/main/cpp/CMakeLists.txt") }
+    }
+`;
+  gradle = gradle.slice(0, insertAt) + config + gradle.slice(insertAt);
+  await fs.writeFile(gradlePath, gradle);
+}
+console.log('Puente JNI y plugin Capacitor de IA local configurados para arm64-v8a.');
