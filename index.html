@@ -3330,7 +3330,7 @@ function smeAssistantAppendAlertText(node,text){
 }
 function smeAssistantAppendWelcome(state,context,firstName){
  const hour=new Date().getHours();
- const timeGreeting=hour<12?'¡Buen día':hour<19?'¡Buenas tardes':'¡Buenas noches';
+ const timeGreeting=hour<12?'¡Buen día':hour<20?'¡Buenas tardes':'¡Buenas noches';
  const greeting=timeGreeting+', '+firstName+'! Soy el Asistente SME. Estoy listo para ayudarte a organizar el trabajo, revisar pendientes y evaluar el próximo paso.';
  const panorama='Estás en '+context.page+'. '+(state.lines.length?'Panorama: '+state.lines.join(' · ')+'.':'Todavía no hay actividad visible para tu usuario.');
  const closing='Tengo iniciativa, pero no hago cambios delicados a escondidas: te propongo, preparo y vos confirmás.';
