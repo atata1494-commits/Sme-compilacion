@@ -4098,14 +4098,14 @@ function smeAssistantBuildReasoningRequest(raw,decision){
   status:safeText(context.budget.estado,60),
   total:Number.isFinite(Number(context.budget.total))?Number(context.budget.total):null
  }:null;
- const knowledge=smeAssistantRelevantKnowledge(raw).map(item=>({
+ const knowledge=smeAssistantRelevantKnowledge(raw).slice(0,3).map(item=>({
   title:safeText(item.record.titulo,120),
   category:safeText(item.record.categoria,80),
-  content:safeText(item.record.contenido,650)
+  content:safeText(item.record.contenido,320)
  }));
- const history=smeAssistantMessages.slice(0,-1).slice(-8).map(message=>({
+ const history=smeAssistantMessages.slice(0,-1).slice(-4).map(message=>({
   role:message.who==='user'?'user':'assistant',
-  content:safeText(message.text,600)
+  content:safeText(message.text,320)
  }));
  return {
   version:1,
@@ -4115,7 +4115,7 @@ function smeAssistantBuildReasoningRequest(raw,decision){
   context:{page:safeText(context.page,80),localDateTime:new Date().toLocaleString('es-AR',{dateStyle:'full',timeStyle:'short'}),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'zona local del dispositivo',work,vehicle,budget},
   approvedKnowledge:knowledge,
   conversation:history,
-  userMessage:safeText(raw,1200),
+  userMessage:safeText(raw,1000),
   limits:{maxOutputTokens:320,contextTokens:2048,toolsMayBeSuggested:true,toolsMayBeExecuted:false}
  };
 }
