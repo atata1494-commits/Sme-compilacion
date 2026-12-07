@@ -565,7 +565,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
         provider = SOURCE.split("const SME_ASSISTANT_REASONING_PROVIDER=", 1)[1].split("async function smeAssistantOrchestrate", 1)[0]
         self.assertIn("SME_LOCAL_REASONING_PROVIDER", provider)
         self.assertIn("refreshStatus()", SOURCE)
-        self.assertIn("native_model_not_ready", SOURCE)
+        self.assertIn("local_model_not_ready", ADAPTER_SOURCE)
         self.assertIn("if (!this.isAvailable())", ADAPTER_SOURCE)
         self.assertNotIn("fetch(", provider)
         self.assertNotIn("XMLHttpRequest", provider)
