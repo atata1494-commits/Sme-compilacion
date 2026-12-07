@@ -109,6 +109,7 @@ public final class SmeLocalModelPlugin extends Plugin {
                     throw new IllegalStateException("El tamaño publicado del modelo no coincide con el esperado.");
                 }
                 long written = 0;
+                notifyListeners("downloadProgress", progressPayload(0, MODEL_BYTES));
                 try (InputStream input = connection.getInputStream();
                      FileOutputStream output = new FileOutputStream(temporary)) {
                     byte[] buffer = new byte[1024 * 1024];
@@ -119,6 +120,7 @@ public final class SmeLocalModelPlugin extends Plugin {
                             throw new IllegalStateException("La descarga superó el tamaño esperado.");
                         }
                         output.write(buffer, 0, count);
+                        notifyListeners("downloadProgress", progressPayload(written, MODEL_BYTES));
                     }
                     output.getFD().sync();
                 }
@@ -209,6 +211,14 @@ public final class SmeLocalModelPlugin extends Plugin {
         });
     }
 
+
+
+    private static JSObject progressPayload(long received, long total) {
+        JSObject payload = new JSObject();
+        payload.put("receivedBytes", received);
+        payload.put("totalBytes", total);
+        return payload;
+    }
 
     private static String buildChatPrompt(String requestText) throws Exception {
         JSONObject request = new JSONObject(requestText);
