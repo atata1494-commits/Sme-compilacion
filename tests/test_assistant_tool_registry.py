@@ -40,7 +40,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertLess(handler.index("smeAssistantModuleHelpRequest(query)"), handler.index("if(has('crear','nuevo'"))
         self.assertIn("No inventa datos de contacto", SOURCE)
         self.assertIn("Marcar como visto no significa que el problema esté resuelto", SOURCE)
-        self.assertIn("No tengo una guía funcional verificada", SOURCE)
+        self.assertIn("no tengo una guía funcional verificada", SOURCE)
 
     def test_vehicle_diagnosis_uses_history_and_approved_knowledge(self):
         self.assertIn("function smeAssistantAnalyzeVehicleHistory(context,query)", SOURCE)
