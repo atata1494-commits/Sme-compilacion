@@ -10,6 +10,7 @@ STARTUP = SOURCE.split("async function smePrepareLocalAssistantAtStartup()", 1)[
 
 class AssistantStartupTests(unittest.TestCase):
     def test_existing_verified_model_skips_setup_screen(self):
+        self.assertIn('id="smeStartupScreen" hidden', SOURCE)
         status_check = STARTUP.index("const current=await SmeLocalModel.status()")
         installed_branch = STARTUP.index("if(current&&current.installed)")
         show_screen = STARTUP.index("if(screen)screen.hidden=false")
