@@ -3032,6 +3032,32 @@ const SME_ASSISTANT_MODULES=[
  {key:'respaldos',label:'Respaldos',terms:['respaldo','respaldos','copia de seguridad','backup'],create:[]},
  {key:'actividad',label:'Actividad diaria',terms:['actividad','auditoria','resumen diario','quien hizo'],create:[]}
 ];
+const SME_ASSISTANT_MODULE_GUIDE=Object.freeze({
+ clientes:{purpose:'Mantiene la ficha de personas y empresas que trabajan con el taller.',helps:'Consultar o localizar clientes y usar sus datos al vincular vehículos, recepciones, órdenes y presupuestos.',limits:'No inventa datos de contacto ni crea relaciones por coincidencia de nombres.'},
+ vehiculos:{purpose:'Mantiene los vehículos y su identificación vinculada al cliente cuando corresponde.',helps:'Consultar la ficha del vehículo y usarla como referencia para recepciones, órdenes, diagnósticos y antecedentes.',limits:'No supone que dos vehículos son el mismo por compartir patente parcial o descripción.'},
+ trabajos:{purpose:'Administra las órdenes de trabajo y el seguimiento de las reparaciones.',helps:'Consultar órdenes, estado, trabajo solicitado, diagnóstico registrado, repuestos vinculados e historial disponible.',limits:'Un cambio de estado o de datos debe realizarse desde la orden y con permiso de edición.'},
+ recepciones:{purpose:'Registra el ingreso y la recepción del vehículo.',helps:'Iniciar una recepción y continuar el circuito de gestión vinculado con la orden y el presupuesto cuando corresponda.',limits:'La Nueva gestión completa requiere permisos de edición en Recepción, Órdenes y Presupuestos.'},
+ diagnosticos:{purpose:'Guarda la información de inspección y diagnóstico del vehículo.',helps:'Consultar antecedentes registrados y relacionarlos con el vehículo y sus órdenes si el usuario tiene permisos.',limits:'Un antecedente registrado no confirma por sí solo que la falla actual tenga la misma causa.'},
+ presupuestos:{purpose:'Prepara y administra presupuestos para los trabajos del taller.',helps:'Consultar presupuestos y preparar un borrador asistido. El borrador no se guarda hasta que el usuario lo revise y confirme desde el módulo.',limits:'No asigna precios automáticamente ni envía o guarda un presupuesto sin intervención explícita.'},
+ pedidosRepuestos:{purpose:'Gestiona los pedidos de repuestos relacionados con trabajos y vehículos.',helps:'Consultar pedidos en seguimiento y revisar qué repuestos están pendientes, pedidos o recibidos.',limits:'La reposición interna del taller es distinta de los pedidos vinculados a un cliente u orden.'},
+ tareas:{purpose:'Organiza tareas internas, responsables, prioridades y vencimientos.',helps:'Consultar tareas visibles para el usuario y preparar un borrador temporal de tarea.',limits:'La visibilidad depende de los permisos y de la asignación o creación de la tarea.'},
+ avisos:{purpose:'Registra avisos internos sobre asuntos que requieren atención.',helps:'Consultar observaciones, entender por qué se generó un aviso y revisar el registro relacionado.',limits:'Marcar como visto no significa que el problema esté resuelto.'},
+ agenda:{purpose:'Organiza turnos y eventos del taller.',helps:'Consultar próximos turnos y abrir la agenda para revisar o gestionar eventos.',limits:'No confirma turnos ni disponibilidad que no estén registrados.'},
+ caja:{purpose:'Registra movimientos de dinero del taller.',helps:'Abrir Caja para consultar los movimientos disponibles según los permisos del usuario.',limits:'No inventa saldos ni registra ingresos o egresos por una consulta conversacional.'},
+ cuentas:{purpose:'Permite consultar cuentas corrientes y saldos asociados.',helps:'Abrir Cuentas corrientes para revisar los registros disponibles.',limits:'La respuesta depende de los movimientos efectivamente registrados y del permiso de consulta.'},
+ asistencias:{purpose:'Administra el control horario y los fichajes del equipo.',helps:'Abrir Control horario para consultar los registros habilitados para el usuario.',limits:'No modifica fichajes ni aprueba horarios por conversación.'},
+ respaldos:{purpose:'Gestiona copias de seguridad y recuperación de datos.',helps:'Abrir Respaldos para revisar las opciones disponibles de copia y recuperación.',limits:'Antes de restaurar una copia hay que verificar su fecha, origen e integridad.'},
+ actividad:{purpose:'Muestra la actividad registrada en la aplicación.',helps:'Consultar movimientos relevantes y revisar quién realizó una acción cuando quedó registrada.',limits:'No reconstruye acciones que nunca se registraron en la auditoría.'}
+});
+function smeAssistantExplainModule(module){
+ if(!module)return '';
+ const guide=SME_ASSISTANT_MODULE_GUIDE[module.key];
+ if(!guide)return 'Puedo abrir '+module.label+' si tu usuario tiene permiso, pero todavía no tengo una guía funcional verificada para explicar sus procedimientos internos.';
+ return module.label+': '+guide.purpose+'\\n\\nDesde acá puedo ayudarte a: '+guide.helps+'\\n\\nLímite importante: '+guide.limits;
+}
+function smeAssistantModuleHelpRequest(query){
+ return /\\b(que hace|para que sirve|como funciona|como se usa|explicame|ayuda|que puedo hacer)\\b/.test(query);
+}
 let smeAssistantMessages=[];
 let smeAssistantContextMemory=null;
 function smeAssistantResetConversation(){
@@ -4030,6 +4056,15 @@ function smeAssistantHandleLocalIntent(raw){
  if(has('nueva gestion','nuevo trabajo completo','iniciar una gestion')){
   if(smeAssistantCan('recepciones','edit')&&smeAssistantCan('trabajos','edit')&&smeAssistantCan('presupuestos','edit')){smeAssistantAppend('Te llevo a Recepción para iniciar la Nueva gestión. Desde ahí continuás con la orden y el presupuesto, sin volver a cargar los datos vinculados.');smeAssistantNavigate('recepciones','create')}
   else smeAssistantAppend('La Nueva gestión completa requiere permisos de edición en Recepción, Órdenes y Presupuestos.');return;
+ }
+ if(smeAssistantModuleHelpRequest(query)){
+  const module=SME_ASSISTANT_MODULES.find(item=>smeAssistantCan(item.key)&&[...item.terms,...item.create].some(term=>query.includes(smeAssistantNormalize(term))));
+  if(module){smeAssistantAppend(smeAssistantExplainModule(module));return;}
+  if(has('que hace sme','que podes hacer','que sabes hacer','como funciona sme')){
+   const available=SME_ASSISTANT_MODULES.filter(item=>smeAssistantCan(item.key)).map(item=>item.label);
+   smeAssistantAppend('Soy el asistente operativo de SME. Puedo ayudarte a entender la aplicación, consultar información, relacionar registros, revisar avisos y preparar borradores sin guardarlos automáticamente.\\n\\nMódulos que tu usuario puede consultar: '+(available.join(', ')||'No hay módulos habilitados para consulta')+'.\\n\\nTambién puedo explicar errores y guiarte para resolverlos. Si una pantalla o procedimiento todavía no tiene una guía verificada, te lo voy a aclarar en vez de inventar pasos.');
+   return;
+  }
  }
  if(has('crear','nuevo','nueva','agregar','abrir','buscar','ver','consultar','presupuesto','cotizar','cliente','vehiculo','orden','repuesto','tarea','turno','agenda','caja','respaldo','asistencia')){
   const module=SME_ASSISTANT_MODULES.find(m=>smeAssistantCan(m.key)&&[...m.terms,...m.create].some(term=>query.includes(smeAssistantNormalize(term))));
