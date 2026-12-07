@@ -363,3 +363,25 @@ class AssistantToolRegistryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+    def test_contextual_alert_targets_cover_existing_observation_modules(self):
+        resolver = SOURCE.split("function smeAssistantFindAlertTarget", 1)[1].split("function smeAssistantAppendAlertText", 1)[0]
+        for category in ("trabajos", "presupuestos", "recepciones", "pedidosRepuestos"):
+            self.assertIn(category + ":", resolver)
+        self.assertIn("smeAssistantCan(item.category,'view')", resolver)
+        self.assertIn("item.status!=='resolved'", resolver)
+        self.assertIn("item.title", resolver)
+
+    def test_contextual_alert_opening_uses_the_matching_module_record(self):
+        opener = SOURCE.split("function smeAssistantOpenAlertTarget", 1)[1].split("function smeAssistantShowAlertMenu", 1)[0]
+        for category in ("trabajos", "presupuestos", "recepciones", "pedidosRepuestos"):
+            self.assertIn(category + ":", opener)
+        self.assertIn("smeAssistantCurrentAlertContext=", opener)
+        self.assertIn("smeAssistantNavigate(target.category,'view')", opener)
+        self.assertIn("if(!target||!smeAssistantCan(target.category,'view'))return false", opener)
+
+    def test_contextual_alert_links_are_created_from_the_observation_title(self):
+        renderer = SOURCE.split("function smeAssistantAppendAlertText", 1)[1].split("function smeAssistantAppendWelcome", 1)[0]
+        self.assertIn("smeAssistantFindAlertTarget(raw)", renderer)
+        self.assertIn("observation.title", renderer)
+        self.assertIn("sme-assistant-inline-ref", renderer)
