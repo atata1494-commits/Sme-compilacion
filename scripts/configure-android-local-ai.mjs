@@ -65,7 +65,7 @@ if (!gradle.includes('src/main/cpp/CMakeLists.txt')) {
   const defaultBlock = gradle.match(/defaultConfig\s*\{/);
   if (!androidBlock || !defaultBlock) throw new Error('No se encontraron los bloques android/defaultConfig de Gradle.');
   const androidInsert = androidBlock.index + androidBlock[0].length;
-  gradle = gradle.slice(0, androidInsert) + '\\n    ndkVersion "27.2.12479018"' + gradle.slice(androidInsert);
+  gradle = gradle.slice(0, androidInsert) + '\n    ndkVersion "27.2.12479018"' + gradle.slice(androidInsert);
 
   const defaultInsert = gradle.indexOf('{', gradle.indexOf('defaultConfig')) + 1;
   const defaultConfig = `
