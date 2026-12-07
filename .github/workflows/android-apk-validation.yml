@@ -74,6 +74,16 @@ jobs:
       - name: Configure private local assistant model manager
         run: node scripts/configure-android-local-model.mjs
 
+      - name: Install Android NDK for local inference
+        run: |
+          ANDROID_HOME="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018"
+          echo "ANDROID_NDK=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Build and package local AI engine (ARM64)
+        run: bash scripts/build-android-local-ai-native.sh
+
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
