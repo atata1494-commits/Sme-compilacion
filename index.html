@@ -3966,6 +3966,12 @@ function smeAssistantClassifyIntent(raw){
 // Por seguridad, el modelo solo redacta respuestas: las acciones siguen en el registro de herramientas
 // determinista, con validación de permisos y confirmación explícita.
 const SME_ASSISTANT_REASONING_PROVIDER=createSmeLocalReasoningProvider({plugin:registerPlugin('SmeLocalAi'),isNative:()=>Capacitor.isNativePlatform()});
+// Historial efímero y acotado: solo se usa con el modelo local y vive en memoria durante la sesión.
+const SME_ASSISTANT_LOCAL_HISTORY=[];
+function smeAssistantRememberLocalTurn(userText,assistantText){
+ SME_ASSISTANT_LOCAL_HISTORY.push({role:'user',text:String(userText||'').slice(0,1200)},{role:'assistant',text:String(assistantText||'').slice(0,1600)});
+ while(SME_ASSISTANT_LOCAL_HISTORY.length>8)SME_ASSISTANT_LOCAL_HISTORY.shift();
+}
 function smeAssistantSplitGreeting(raw){
  const value=String(raw||'').trim();
  const match=value.match(/^(hola|buenas(?:\s+tardes|\s+noches)?|buen\s+d[ií]a|qu[eé]\s+tal)(?:[,.!;:]*)\s*(?:(?:c[oó]mo\s+va|c[oó]mo\s+est[aá]s|todo\s+bien)[,.!;:]*)?\s*/i);
@@ -3990,13 +3996,15 @@ async function smeAssistantOrchestrateWithOptions(raw,options={}){
   if(SME_ASSISTANT_REASONING_PROVIDER.isAvailable()){
    try{
     const knowledge=smeAssistantRelevantKnowledge(raw);
-    const prompt='Consulta del usuario: '+String(raw||'').slice(0,4000)+
+    const history=SME_ASSISTANT_LOCAL_HISTORY.map(turn=>(turn.role==='user'?'Usuario: ':'Asistente: ')+turn.text).join('\n');
+    const prompt=(history?'Conversación reciente (solo contexto, prevalece la consulta actual):\n'+history+'\n\n':'')+'Consulta actual del usuario: '+String(raw||'').slice(0,1800)+
      '\n\nContexto de SME: sos el asistente integrado de Servicios Mecánicos Enzo. Ayudás a comprender la aplicación, sus módulos y procedimientos. No afirmes haber consultado datos que no recibiste, no inventes registros, precios ni estados y no ejecutes acciones. Si la pregunta requiere revisar un registro, indicá qué módulo debe abrirse. Si no sabés algo, reconocelo.';
     const answer=await SME_ASSISTANT_REASONING_PROVIDER.generate({prompt,knowledge});
     if(answer){
      smeAssistantLastDecision={...decision,at:new Date().toISOString(),provider:SME_ASSISTANT_REASONING_PROVIDER.id};
      if(!options.userAlreadyAppended)smeAssistantAppend(raw,'user');
      smeAssistantAppend(answer);
+     smeAssistantRememberLocalTurn(raw,answer);
      return;
     }
    }catch(error){
