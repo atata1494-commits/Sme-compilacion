@@ -36,7 +36,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
             self.assertIn(module + ":{purpose:", SOURCE)
         self.assertIn("function smeAssistantExplainModule(module)", SOURCE)
         self.assertIn("function smeAssistantModuleHelpRequest(query)", SOURCE)
-        handler = SOURCE.split("function smeAssistantHandleLocalIntent(raw)", 1)[1].split("function smeShowContextHelp", 1)[0]
+        handler = SOURCE.split("function smeAssistantHandleLocalIntent(raw,alreadyAppended=false)", 1)[1].split("function smeShowContextHelp", 1)[0]
         self.assertLess(handler.index("smeAssistantModuleHelpRequest(query)"), handler.index("if(has('crear','nuevo'"))
         self.assertIn("No inventa datos de contacto", SOURCE)
         self.assertIn("Marcar como visto no significa que el problema esté resuelto", SOURCE)
