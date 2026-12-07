@@ -41,4 +41,4 @@ if (!activity.includes('import android.os.Bundle;')) {
   activity = activity.slice(0, packageEnd) + '\n\nimport android.os.Bundle;' + activity.slice(packageEnd);
 }
 await fs.writeFile(activityPath, activity);
-console.log('Plugin de descarga/verificación del modelo local generado; inferencia nativa aún no conectada.');
+console.log('Plugin Android de descarga, verificación e inferencia local generado.');
