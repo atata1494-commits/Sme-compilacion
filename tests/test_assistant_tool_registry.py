@@ -311,7 +311,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("smeAssistantRenderObservations()", opener)
         renderer = SOURCE.split("function smeAssistantRenderObservations()", 1)[1].split("function smeAssistantStatus()", 1)[0]
         self.assertIn("Marcar visto", renderer)
-        self.assertIn("Ver registro", renderer)
+        self.assertIn("Abrir registro", renderer)
         self.assertIn("Ignorar 24 horas", renderer)
         self.assertIn("smeAssistantIsPrimaryAdmin()", renderer)
         self.assertIn("textContent=item.detail", renderer)
@@ -436,6 +436,20 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("Qué pasó:", helper)
         self.assertIn("Cómo revisarlo:", helper)
         self.assertIn("No modifiqué ningún registro", helper)
+
+    def test_observations_are_single_plain_messages_without_cards_or_action_buttons(self):
+        renderer = SOURCE.split("function smeAssistantRenderObservations()", 1)[1].split("function smeAssistantStatus()", 1)[0]
+        self.assertIn("Abrir registro", renderer)
+        self.assertIn("createElement('a')", renderer)
+        for forbidden in ("sme-assistant-observation", "Marcar visto", "Ignorar 1 hora", "Ignorar 24 horas", "Ignorar 7 días", "createElement('button')"):
+            self.assertNotIn(forbidden, renderer)
+        status = SOURCE.split("function smeAssistantStatus()", 1)[1].split("function smeAssistantTaskVisible", 1)[0]
+        self.assertNotIn("espera repuestos y no tiene un pedido vinculado detectable", status)
+        self.assertNotIn("alerts.push(item.title)", status)
+        opener = SOURCE.split("function smeAssistantOpen()", 1)[1].split("function smeAssistantPrepareBudgetDraft", 1)[0]
+        self.assertNotIn("smeAssistantSuggestions()", opener)
+        self.assertIn("data-assistant-observation-open", SOURCE)
+
 
 
 if __name__ == "__main__":
