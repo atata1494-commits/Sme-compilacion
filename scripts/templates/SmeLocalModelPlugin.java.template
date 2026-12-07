@@ -1,8 +1,5 @@
 package __PACKAGE__;
 
-import android.os.Handler;
-import android.os.Looper;
-
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -26,6 +23,16 @@ public final class SmeLocalModelPlugin extends Plugin {
     private static final long MODEL_BYTES = 484220288L;
     private static final String MODEL_SHA256 = "373db06783953f0981572d008f183eb2167b93304f5adbf7c4ce6ed6a91ee437";
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private volatile boolean nativeReady = false;
+
+    static {
+        System.loadLibrary("llama");
+        System.loadLibrary("sme_llama_jni");
+    }
+
+    private static native boolean nativeLoad(String path, int context, int threads);
+    private static native String nativeGenerate(String prompt, int maxTokens);
+    private static native void nativeUnload();
 
     private File modelFile() {
         File directory = new File(getContext().getFilesDir(), "sme-models");
@@ -123,6 +130,71 @@ public final class SmeLocalModelPlugin extends Plugin {
         });
     }
 
+
+    @PluginMethod
+    public void load(PluginCall call) {
+        worker.execute(() -> {
+            try {
+                File file = modelFile();
+                if (!file.isFile() || file.length() != MODEL_BYTES || !MODEL_SHA256.equals(sha256(file))) {
+                    throw new IllegalStateException("El modelo no está instalado o no superó la verificación.");
+                }
+                if (!nativeReady) {
+                    if (!nativeLoad(file.getAbsolutePath(), 2048, 3)) {
+                        throw new IllegalStateException("El motor local no pudo cargar el modelo.");
+                    }
+                    nativeReady = true;
+                }
+                JSObject result = new JSObject();
+                result.put("ready", true);
+                result.put("contextTokens", 2048);
+                result.put("threads", 3);
+                call.resolve(result);
+            } catch (Exception error) {
+                call.reject("No se pudo iniciar la inteligencia local: " + error.getMessage(), error);
+            }
+        });
+    }
+
+    @PluginMethod
+    public void generate(PluginCall call) {
+        String userText = call.getString("prompt", "");
+        if (userText == null || userText.trim().isEmpty()) {
+            call.reject("El mensaje está vacío.");
+            return;
+        }
+        if (userText.length() > 12000) {
+            call.reject("El mensaje supera el límite permitido.");
+            return;
+        }
+        worker.execute(() -> {
+            try {
+                if (!nativeReady) throw new IllegalStateException("El motor local todavía no está cargado.");
+                String prompt = "<|im_start|>system\\nEres el asistente de SME. Responde en español, de forma clara, cordial y práctica. No inventes datos de la aplicación ni ejecutes acciones. Si falta información, pregunta.\\n<|im_end|>\\n"
+                        + "<|im_start|>user\\n" + userText + "\\n<|im_end|>\\n<|im_start|>assistant\\n";
+                String answer = nativeGenerate(prompt, 256);
+                JSObject result = new JSObject();
+                result.put("text", answer == null ? "" : answer.trim());
+                call.resolve(result);
+            } catch (Exception error) {
+                call.reject("Falló la generación local: " + error.getMessage(), error);
+            }
+        });
+    }
+
+    @PluginMethod
+    public void unload(PluginCall call) {
+        worker.execute(() -> {
+            if (nativeReady) {
+                nativeUnload();
+                nativeReady = false;
+            }
+            JSObject result = new JSObject();
+            result.put("ready", false);
+            call.resolve(result);
+        });
+    }
+
     private static String sha256(File file) throws Exception {
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         try (InputStream input = new FileInputStream(file)) {
@@ -137,7 +209,8 @@ public final class SmeLocalModelPlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() {
-        worker.shutdownNow();
+        worker.execute(() -> { if (nativeReady) { nativeUnload(); nativeReady = false; } });
+        worker.shutdown();
         super.handleOnDestroy();
     }
 }
