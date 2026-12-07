@@ -1,0 +1,72 @@
+name: Validate local AI native engine for Android
+
+on:
+  push:
+    branches:
+      - feature/asistente-interacciones-contextuales
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sme-local-ai-native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-llama-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout SME
+        uses: actions/checkout@v4
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned Android NDK and CMake
+        run: |
+          sdkmanager "ndk;27.2.12479018" "cmake;3.31.6.0"
+          echo "ANDROID_NDK=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Checkout pinned llama.cpp release
+        uses: actions/checkout@v4
+        with:
+          repository: ggml-org/llama.cpp
+          ref: v1.1.1
+          path: third_party/llama.cpp
+
+      - name: Configure llama.cpp for Android arm64
+        run: |
+          cmake -S third_party/llama.cpp -B build/llama-android \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-28 \
+            -DCMAKE_ANDROID_NDK="$ANDROID_NDK" \
+            -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/build/llama-install" \
+            -DBUILD_SHARED_LIBS=ON \
+            -DGGML_NATIVE=OFF \
+            -DGGML_OPENMP=OFF \
+            -DGGML_LLAMAFILE=OFF \
+            -DGGML_CPU_KLEIDIAI=ON \
+            -DLLAMA_OPENSSL=OFF \
+            -DLLAMA_BUILD_TESTS=OFF \
+            -DLLAMA_BUILD_EXAMPLES=OFF \
+            -DLLAMA_BUILD_SERVER=OFF
+
+      - name: Build native inference libraries
+        run: cmake --build build/llama-android --config Release --parallel 2
+
+      - name: Install and verify native libraries
+        run: |
+          cmake --install build/llama-android --config Release
+          find build/llama-install -type f -name '*.so' -print
+          test -n "$(find build/llama-install -type f -name '*.so' -print -quit)"
+
+      - name: Upload native engine validation artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SME-llama-android-arm64-validation
+          path: build/llama-install/
+          if-no-files-found: error
+          retention-days: 3
