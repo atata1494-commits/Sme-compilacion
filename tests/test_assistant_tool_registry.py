@@ -541,14 +541,18 @@ class AssistantToolRegistryTests(unittest.TestCase):
 
 
     def test_reply_enters_local_orchestrator_before_dispatch(self):
-        self.assertIn("function smeAssistantOrchestrate(raw)", SOURCE)
+        self.assertIn("async function smeAssistantOrchestrate(raw)", SOURCE)
         reply = SOURCE.split("function smeAssistantReply(raw)", 1)[1].split("function smeAssistantAnalyzeCurrentWorkflow", 1)[0]
         self.assertIn("return smeAssistantOrchestrate(raw)", reply)
         orchestrator = SOURCE.split("function smeAssistantOrchestrate(raw)", 1)[1].split("function smeAssistantReply(raw)", 1)[0]
         self.assertIn("smeAssistantClassifyIntent(raw)", orchestrator)
         self.assertIn("smeAssistantLastDecision={...decision,at:new Date().toISOString(),provider:SME_ASSISTANT_REASONING_PROVIDER.id}", orchestrator)
         self.assertIn("return smeAssistantHandleLocalIntent(raw)", orchestrator)
-        self.assertIn("if(decision.requiresModel&&SME_ASSISTANT_REASONING_PROVIDER.isAvailable())", orchestrator)
+        self.assertIn("if(decision.requiresModel&&plugin)", orchestrator)
+        self.assertIn("await plugin.status()", orchestrator)
+        self.assertIn("await plugin.load()", orchestrator)
+        self.assertIn("await plugin.generate({prompt})", orchestrator)
+        self.assertIn("sme-local-qwen3", orchestrator)
         self.assertIn("proveedor nulo conserva el fallback", orchestrator)
         self.assertNotIn("fetch(", orchestrator)
         self.assertNotIn("XMLHttpRequest", orchestrator)
@@ -583,7 +587,8 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("isAvailable(){return false}", provider)
         self.assertIn("reasoning_provider_not_configured", provider)
         self.assertIn("provider:SME_ASSISTANT_REASONING_PROVIDER.id", SOURCE)
-        self.assertIn("if(decision.requiresModel&&SME_ASSISTANT_REASONING_PROVIDER.isAvailable())", SOURCE)
+        self.assertIn("if(decision.requiresModel&&plugin)", SOURCE)
+        self.assertIn("SME_ASSISTANT_REASONING_PROVIDER.isAvailable(){return false}", SOURCE)
         self.assertIn("return smeAssistantHandleLocalIntent(raw)", SOURCE)
         self.assertNotIn("fetch(", provider)
         self.assertNotIn("XMLHttpRequest", provider)
