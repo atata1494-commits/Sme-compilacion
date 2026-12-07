@@ -5,6 +5,10 @@ if(NOT SME_PLUGIN_CLASS)
   message(FATAL_ERROR "SME_PLUGIN_CLASS must identify the generated Java plugin class")
 endif()
 
+if(NOT SME_PLUGIN_CLASS MATCHES "^[A-Za-z0-9_]+(/[A-Za-z0-9_]+)+$")
+  message(FATAL_ERROR "SME_PLUGIN_CLASS must use the JNI slash-form class descriptor")
+endif()
+
 if(NOT EXISTS "${LLAMA_LIB_DIR}/libllama.so")
   message(FATAL_ERROR "libllama.so not found in LLAMA_LIB_DIR=${LLAMA_LIB_DIR}")
 endif()
