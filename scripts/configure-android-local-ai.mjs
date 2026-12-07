@@ -61,8 +61,8 @@ await fs.writeFile(activityPath, activity);
 
 let gradle = await fs.readFile(gradlePath, 'utf8');
 if (!gradle.includes('src/main/cpp/CMakeLists.txt')) {
-  const androidBlock = gradle.match(/android\\s*\\{/);
-  const defaultBlock = gradle.match(/defaultConfig\\s*\\{/);
+  const androidBlock = gradle.match(/android\s*\{/);
+  const defaultBlock = gradle.match(/defaultConfig\s*\{/);
   if (!androidBlock || !defaultBlock) throw new Error('No se encontraron los bloques android/defaultConfig de Gradle.');
   const androidInsert = androidBlock.index + androidBlock[0].length;
   gradle = gradle.slice(0, androidInsert) + '\\n    ndkVersion "27.2.12479018"' + gradle.slice(androidInsert);
@@ -78,7 +78,7 @@ if (!gradle.includes('src/main/cpp/CMakeLists.txt')) {
 `;
   gradle = gradle.slice(0, defaultInsert) + defaultConfig + gradle.slice(defaultInsert);
 
-  const buildTypes = gradle.match(/\\n\\s*buildTypes\\s*\\{/);
+  const buildTypes = gradle.match(/\n\s*buildTypes\s*\{/);
   const cmakeBlock = `
     externalNativeBuild {
         cmake {
