@@ -3094,13 +3094,19 @@ function smeAssistantTokenSimilarity(left,right){
  }
  return 1-previous[b.length]/Math.max(a.length,b.length);
 }
+const SME_ASSISTANT_STOP_WORDS=new Set(['que','como','para','por','con','sin','del','las','los','una','uno','unos','unas','esta','este','esto','esa','ese','eso','hay','tengo','tenes','tiene','quiero','necesito','podes','puedo','me','mi','tu','su','de','la','el','en','un','y','o','a']);
+function smeAssistantMeaningfulTokens(value){
+ return smeAssistantNormalize(value).split(' ').filter(token=>token.length>=3&&!SME_ASSISTANT_STOP_WORDS.has(token));
+}
 function smeAssistantMatchScore(queryText,sourceText){
- const query=smeAssistantNormalize(queryText).split(' ').filter(x=>x.length>=3);
- const source=smeAssistantNormalize(sourceText).split(' ').filter(x=>x.length>=3);
+ const query=smeAssistantMeaningfulTokens(queryText);
+ const source=smeAssistantMeaningfulTokens(sourceText);
  if(!query.length||!source.length)return 0;
  const matched=query.map(token=>Math.max(0,...source.map(candidate=>smeAssistantTokenSimilarity(token,candidate))));
  const strong=matched.filter(score=>score>=0.72).length;
- return matched.reduce((sum,score)=>sum+score,0)/query.length+(strong?0.12:0);
+ const coverage=strong/query.length;
+ const average=matched.reduce((sum,score)=>sum+score,0)/query.length;
+ return Math.min(1,average+(coverage>=0.5?0.12:0));
 }
 function smeAssistantCan(key,action='view'){return smeCan(key,action)}
 function smeAssistantSetState(state='attentive'){
@@ -3724,7 +3730,7 @@ function smeAssistantRelevantKnowledge(raw){
  return smeAssistantApprovedKnowledge().map(record=>{
   const searchable=[record.titulo,record.categoria,record.contenido].join(' ');
   const score=smeAssistantMatchScore(query,searchable);
-  const matched=query.split(' ').filter(token=>token.length>=3&&smeAssistantMatchScore(token,searchable)>=0.72);
+  const matched=smeAssistantMeaningfulTokens(query).filter(token=>smeAssistantMatchScore(token,searchable)>=0.72);
   return {record,score,matched};
  }).filter(item=>item.score>=0.42&&item.matched.length>0).sort((a,b)=>b.score-a.score).slice(0,3);
 }
