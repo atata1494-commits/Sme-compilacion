@@ -78,6 +78,7 @@ jobs:
             -DANDROID_PLATFORM=android-28 \
             -DLLAMA_CPP_ROOT="$GITHUB_WORKSPACE/third_party/llama.cpp" \
             -DLLAMA_LIB_DIR="$GITHUB_WORKSPACE/$LLAMA_LIB_DIR" \
+            -DSME_PLUGIN_CLASS="com/serviciosmecanicosenzo/app/SmeLocalModelPlugin" \
             -DCMAKE_LIBRARY_OUTPUT_DIRECTORY="$GITHUB_WORKSPACE/build/sme-jni-libs"
           cmake --build build/sme-jni --config Release --parallel 2
           test -f build/sme-jni-libs/libsme_llama_jni.so
