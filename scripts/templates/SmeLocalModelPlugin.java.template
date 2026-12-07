@@ -5,6 +5,8 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -178,8 +180,7 @@ public final class SmeLocalModelPlugin extends Plugin {
         worker.execute(() -> {
             try {
                 if (!nativeReady) throw new IllegalStateException("El motor local todavía no está cargado.");
-                String prompt = "<|im_start|>system\nEres el asistente de SME. Responde en español, de forma clara, cordial y práctica. No inventes datos de la aplicación ni ejecutes acciones. Si falta información, pregunta.\n<|im_end|>\n"
-                        + "<|im_start|>user\n" + userText + "\n<|im_end|>\n<|im_start|>assistant\n";
+                String prompt = buildChatPrompt(userText);
                 String answer = nativeGenerate(prompt, 256);
                 JSObject result = new JSObject();
                 result.put("text", answer == null ? "" : answer.trim());
@@ -201,6 +202,43 @@ public final class SmeLocalModelPlugin extends Plugin {
             result.put("ready", false);
             call.resolve(result);
         });
+    }
+
+
+    private static String buildChatPrompt(String requestText) throws Exception {
+        JSONObject request = new JSONObject(requestText);
+        String system = request.optString("system",
+                "Sos el asistente de SME. Respondé en español, con claridad y cordialidad. No inventes datos ni ejecutes acciones.");
+        JSONObject context = request.optJSONObject("context");
+        JSONArray knowledge = request.optJSONArray("approvedKnowledge");
+        JSONArray history = request.optJSONArray("conversation");
+        StringBuilder prompt = new StringBuilder(8192);
+        prompt.append("<|im_start|>system\\n").append(system)
+              .append("\\nUsá únicamente la información disponible. No afirmes que guardaste o modificaste datos. ")
+              .append("Las acciones deben pasar por los permisos y confirmaciones de SME.\\n<|im_end|>\\n");
+        if (context != null) {
+            prompt.append("<|im_start|>user\\nContexto actual de SME (datos permitidos): ")
+                  .append(context.toString()).append("\\n<|im_end|>\\n");
+        }
+        if (knowledge != null && knowledge.length() > 0) {
+            prompt.append("<|im_start|>user\\nConocimiento operativo aprobado: ")
+                  .append(knowledge.toString()).append("\\n<|im_end|>\\n");
+        }
+        if (history != null) {
+            for (int i = 0; i < history.length(); i++) {
+                JSONObject item = history.optJSONObject(i);
+                if (item == null) continue;
+                String role = item.optString("role", "user");
+                if (!"assistant".equals(role) && !"user".equals(role)) continue;
+                prompt.append("<|im_start|>").append(role).append("\\n")
+                      .append(item.optString("content", "").replace("<|im_start|>", ""))
+                      .append("\\n<|im_end|>\\n");
+            }
+        }
+        String message = request.optString("userMessage", requestText);
+        prompt.append("<|im_start|>user\\n").append(message.replace("<|im_start|>", ""))
+              .append("\\n<|im_end|>\\n<|im_start|>assistant\\n");
+        return prompt.toString();
     }
 
     private static String sha256(File file) throws Exception {
