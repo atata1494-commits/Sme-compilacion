@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 #include <algorithm>
+#include <cstring>
 
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "SME-Llama", __VA_ARGS__)
 
