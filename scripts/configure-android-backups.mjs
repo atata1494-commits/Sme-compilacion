@@ -50,12 +50,12 @@ if (!activity.includes('SmeBackupPlugin.class')) {
   const onCreateMatch = activity.match(/public\s+void\s+onCreate\s*\(\s*Bundle\s+([A-Za-z0-9_]+)\s*\)\s*\{/);
   if (!onCreateMatch) throw new Error('MainActivity no contiene un onCreate(Bundle) para registrar los plugins.');
   const bodyStart = onCreateMatch.index + onCreateMatch[0].length;
-  activity = activity.slice(0, bodyStart) + '\\n        registerPlugin(SmeBackupPlugin.class);' + activity.slice(bodyStart);
+  activity = activity.slice(0, bodyStart) + '\n        registerPlugin(SmeBackupPlugin.class);' + activity.slice(bodyStart);
 }
 if (!activity.includes('SmeBackupScheduler.schedule')) {
   const superCall = 'super.onCreate(savedInstanceState);';
   if (!activity.includes(superCall)) throw new Error('No se encontró super.onCreate para programar los respaldos.');
-  activity = activity.replace(superCall, superCall + '\\n        SmeBackupScheduler.schedule(getApplicationContext());');
+  activity = activity.replace(superCall, superCall + '\n        SmeBackupScheduler.schedule(getApplicationContext());');
 }
 await fs.writeFile(activityPath, activity);
 
