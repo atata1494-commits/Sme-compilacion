@@ -509,7 +509,8 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("smeAssistantClassifyIntent(raw)", orchestrator)
         self.assertIn("smeAssistantLastDecision={...decision,at:new Date().toISOString(),provider:SME_ASSISTANT_REASONING_PROVIDER.id}", orchestrator)
         self.assertIn("return smeAssistantHandleLocalIntent(raw)", orchestrator)
-        self.assertIn("requiresModel es true", orchestrator)
+        self.assertIn("if(decision.requiresModel&&SME_ASSISTANT_REASONING_PROVIDER.isAvailable())", orchestrator)
+        self.assertIn("proveedor nulo conserva el fallback", orchestrator)
         self.assertNotIn("fetch(", orchestrator)
         self.assertNotIn("XMLHttpRequest", orchestrator)
 
