@@ -79,7 +79,7 @@ class AssistantMemoryTests(unittest.TestCase):
         )[0]
         self.assertIn("contextMemory:context", persist)
         self.assertIn("String(savedContext.userId||'')===String(smeCurrentUser&&smeCurrentUser.id||'')", restore)
-        self.assertIn("Date.now()-Number(savedContext.at)<30*60*1000", restore)
+        self.assertIn("Date.now()-Number(savedContext.at)<7*24*60*60*1000", restore)
         self.assertIn("workId", restore)
         self.assertIn("vehicleId", restore)
         self.assertIn("budgetId", restore)
