@@ -1,10 +1,6 @@
-import { Capacitor, registerPlugin } from '@capacitor/core';
-
-const NativeSmeLocalAi = registerPlugin('SmeLocalAi');
-
 export function createSmeLocalReasoningProvider({
-  plugin = NativeSmeLocalAi,
-  isNative = () => Capacitor.isNativePlatform()
+  plugin = {},
+  isNative = () => false
 } = {}) {
   let status = { nativeAvailable: false, modelLoaded: false };
   let refreshPromise = null;
@@ -83,4 +79,3 @@ export function createSmeLocalReasoningProvider({
   });
 }
 
-export const SME_LOCAL_REASONING_PROVIDER = createSmeLocalReasoningProvider();
