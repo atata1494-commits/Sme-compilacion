@@ -67,6 +67,21 @@ jobs:
           find build/llama-install -type f -name '*.so' -print
           test -n "$(find build/llama-install -type f -name '*.so' -print -quit)"
 
+      - name: Compile SME JNI inference bridge
+        run: |
+          LLAMA_LIB_DIR="$(dirname "$(find build/llama-install -type f -name 'libllama.so' -print -quit)")"
+          test -n "$LLAMA_LIB_DIR"
+          cmake -S android-local-ai/src/main/cpp -B build/sme-jni \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-28 \
+            -DLLAMA_CPP_ROOT="$GITHUB_WORKSPACE/third_party/llama.cpp" \
+            -DLLAMA_LIB_DIR="$GITHUB_WORKSPACE/$LLAMA_LIB_DIR" \
+            -DCMAKE_LIBRARY_OUTPUT_DIRECTORY="$GITHUB_WORKSPACE/build/sme-jni-libs"
+          cmake --build build/sme-jni --config Release --parallel 2
+          test -f build/sme-jni-libs/libsme_llama_jni.so
+
       - name: Upload native engine validation artifact
         uses: actions/upload-artifact@v4
         with:
