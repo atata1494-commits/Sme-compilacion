@@ -26,6 +26,7 @@ public final class SmeLocalModelPlugin extends Plugin {
     private static final String MODEL_SHA256 = "373db06783953f0981572d008f183eb2167b93304f5adbf7c4ce6ed6a91ee437";
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private volatile boolean nativeReady = false;
+    private volatile boolean modelVerified = false;
 
     private static volatile boolean librariesLoaded = false;
 
@@ -56,7 +57,8 @@ public final class SmeLocalModelPlugin extends Plugin {
         worker.execute(() -> {
             try {
                 File file = modelFile();
-                boolean valid = file.isFile() && file.length() == MODEL_BYTES && MODEL_SHA256.equals(sha256(file));
+                boolean valid = file.isFile() && file.length() == MODEL_BYTES && (modelVerified || MODEL_SHA256.equals(sha256(file)));
+                modelVerified = valid;
                 JSObject result = new JSObject();
                 result.put("installed", valid);
                 result.put("sizeBytes", valid ? file.length() : 0);
@@ -76,7 +78,8 @@ public final class SmeLocalModelPlugin extends Plugin {
             try {
                 File destination = modelFile();
                 if (destination.isFile() && destination.length() == MODEL_BYTES
-                        && MODEL_SHA256.equals(sha256(destination))) {
+                        && (modelVerified || MODEL_SHA256.equals(sha256(destination)))) {
+                    modelVerified = true;
                     JSObject result = new JSObject();
                     result.put("installed", true);
                     result.put("downloaded", false);
@@ -125,6 +128,7 @@ public final class SmeLocalModelPlugin extends Plugin {
                 if (!temporary.renameTo(destination)) {
                     throw new IllegalStateException("No se pudo guardar el modelo verificado.");
                 }
+                modelVerified = true;
                 JSObject result = new JSObject();
                 result.put("installed", true);
                 result.put("downloaded", true);
@@ -146,9 +150,10 @@ public final class SmeLocalModelPlugin extends Plugin {
             try {
                 loadNativeLibraries();
                 File file = modelFile();
-                if (!file.isFile() || file.length() != MODEL_BYTES || !MODEL_SHA256.equals(sha256(file))) {
+                if (!file.isFile() || file.length() != MODEL_BYTES || (!modelVerified && !MODEL_SHA256.equals(sha256(file)))) {
                     throw new IllegalStateException("El modelo no está instalado o no superó la verificación.");
                 }
+                modelVerified = true;
                 if (!nativeReady) {
                     if (!nativeLoad(file.getAbsolutePath(), 2048, 3)) {
                         throw new IllegalStateException("El motor local no pudo cargar el modelo.");
