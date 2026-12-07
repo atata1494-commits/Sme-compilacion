@@ -485,9 +485,20 @@ class AssistantToolRegistryTests(unittest.TestCase):
     def test_assistant_understands_accents_punctuation_and_near_match_terms(self):
         self.assertIn("normalizeSearch(String(value||''))", SOURCE)
         self.assertIn("function smeAssistantTokenSimilarity", SOURCE)
+        self.assertIn("function smeAssistantMeaningfulTokens", SOURCE)
+        self.assertIn("SME_ASSISTANT_STOP_WORDS", SOURCE)
         self.assertIn("function smeAssistantMatchScore", SOURCE)
+        self.assertIn("const coverage=strong/query.length", SOURCE)
+        self.assertIn("smeAssistantMeaningfulTokens(query)", SOURCE)
         self.assertIn("smeAssistantMatchScore(query,searchable)", SOURCE)
         self.assertIn("matched.length>0", SOURCE)
+
+    def test_assistant_similarity_ignores_common_question_words_before_scoring(self):
+        tokens = SOURCE.split("function smeAssistantMeaningfulTokens", 1)[1].split("function smeAssistantMatchScore", 1)[0]
+        self.assertIn("!SME_ASSISTANT_STOP_WORDS.has(token)", tokens)
+        self.assertIn("'como'", SOURCE)
+        self.assertIn("'necesito'", SOURCE)
+        self.assertIn("const coverage=strong/query.length", SOURCE)
 
     def test_assistant_open_ended_fallback_stays_concise_and_uses_similar_knowledge(self):
         self.assertIn("const likelyKnowledge=smeAssistantRelevantKnowledge(raw)", SOURCE)
