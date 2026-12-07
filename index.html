@@ -3947,6 +3947,9 @@ function smeAssistantClassifyIntent(raw){
  if(/^(hola|buen dia|buenas|buenas tardes|buenas noches|que tal|como estas|como va)$/.test(query))return {intent:'greeting',confidence:0.99,requiresModel:false};
  const has=(...terms)=>terms.some(term=>query.includes(smeAssistantNormalize(term)));
  if(smeAssistantSafetyReview(query))return {intent:'safety_review',confidence:0.98,requiresModel:false,riskLevel:'high'};
+ const alertHelp=/\b(que paso|que significa|por que|como resolver|como solucion|como lo solucion|como lo resolvemos|como arreglo|como corrijo|que tengo que hacer|que podemos hacer|como podemos|como lo soluciono|como se soluciona|que hago con eso|y como sigo|como sigo|y ahora|y ese|y esa|y eso)\b/.test(query);
+ const pendingAlertCount=smeAssistantReadObservations().filter(item=>item&&item.status!=='resolved'&&item.recordId&&item.category&&smeAssistantCan(item.category,'view')).length;
+ if(alertHelp&&(smeAssistantCurrentAlertContext||pendingAlertCount===1))return {intent:'alert_help',confidence:0.96,requiresModel:false};
  if(smeAssistantConversationDraft)return {intent:'budget_draft_followup',confidence:0.9,requiresModel:false};
  if(has('que podes hacer','que sabes hacer','ayudame','ayuda','como me ayudas'))return {intent:'capabilities',confidence:0.95,requiresModel:false};
  if(has('presupuesto','cotizacion','cotización','cotizar')&&has('necesito','quiero','preparame','prepará','armame','armá','haceme','hacerme','de','para'))return {intent:'budget_draft',confidence:0.9,requiresModel:false};
