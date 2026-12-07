@@ -47,7 +47,7 @@ if (!activity.includes('import ' + packageName + '.SmeBackupPlugin;')) {
   activity = activity.slice(0, refreshedPackageEnd) + '\n\nimport ' + packageName + '.SmeBackupPlugin;' + activity.slice(refreshedPackageEnd);
 }
 if (!activity.includes('SmeBackupPlugin.class')) {
-  const onCreateMatch = activity.match(/public\\s+void\\s+onCreate\\s*\\(\\s*Bundle\\s+([A-Za-z0-9_]+)\\s*\\)\\s*\\{/);
+  const onCreateMatch = activity.match(/public\s+void\s+onCreate\s*\(\s*Bundle\s+([A-Za-z0-9_]+)\s*\)\s*\{/);
   if (!onCreateMatch) throw new Error('MainActivity no contiene un onCreate(Bundle) para registrar los plugins.');
   const bodyStart = onCreateMatch.index + onCreateMatch[0].length;
   activity = activity.slice(0, bodyStart) + '\\n        registerPlugin(SmeBackupPlugin.class);' + activity.slice(bodyStart);
