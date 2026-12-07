@@ -28,6 +28,20 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("smeAssistantInvokeTool('get_approved_knowledge',{query:raw})", SOURCE)
         self.assertIn("smeAssistantApprovedKnowledge()", SOURCE)
 
+    def test_assistant_explains_verified_sme_module_purpose_and_limits(self):
+        self.assertIn("const SME_ASSISTANT_MODULE_GUIDE=Object.freeze({", SOURCE)
+        for module in ("clientes", "vehiculos", "trabajos", "recepciones", "diagnosticos",
+                       "presupuestos", "pedidosRepuestos", "tareas", "avisos", "agenda",
+                       "caja", "cuentas", "asistencias", "respaldos", "actividad"):
+            self.assertIn(module + ":{purpose:", SOURCE)
+        self.assertIn("function smeAssistantExplainModule(module)", SOURCE)
+        self.assertIn("function smeAssistantModuleHelpRequest(query)", SOURCE)
+        handler = SOURCE.split("function smeAssistantHandleLocalIntent(raw)", 1)[1].split("function smeShowContextHelp", 1)[0]
+        self.assertLess(handler.index("smeAssistantModuleHelpRequest(query)"), handler.index("if(has('crear','nuevo'"))
+        self.assertIn("No inventa datos de contacto", SOURCE)
+        self.assertIn("Marcar como visto no significa que el problema esté resuelto", SOURCE)
+        self.assertIn("No tengo una guía funcional verificada", SOURCE)
+
     def test_vehicle_diagnosis_uses_history_and_approved_knowledge(self):
         self.assertIn("function smeAssistantAnalyzeVehicleHistory(context,query)", SOURCE)
         self.assertIn("smeAssistantCan('diagnosticos','view')", SOURCE)
