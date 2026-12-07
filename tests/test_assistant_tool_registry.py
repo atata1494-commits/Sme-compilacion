@@ -28,6 +28,13 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("smeAssistantInvokeTool('get_approved_knowledge',{query:raw})", SOURCE)
         self.assertIn("smeAssistantApprovedKnowledge()", SOURCE)
 
+    def test_open_recommendation_questions_analyze_current_records_without_writing(self):
+        self.assertIn("if(has('que me recomendas'", SOURCE)
+        self.assertIn("const status=smeAssistantStatus()", SOURCE)
+        self.assertIn("status.observations.filter(item=>item.status==='pending'", SOURCE)
+        self.assertIn("Siguiente paso sugerido:", SOURCE)
+        self.assertIn("no hice cambios", SOURCE)
+
     def test_unknown_or_unauthorized_tools_are_rejected(self):
         self.assertIn("unknown_tool", SOURCE)
         self.assertIn("permission_denied", SOURCE)
