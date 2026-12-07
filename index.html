@@ -3976,7 +3976,7 @@ async function smeAssistantOrchestrate(raw,options={}){
   if(!options.userAlreadyAppended)smeAssistantAppend(raw,'user');
   const hour=new Date().getHours();
   const hello=hour<12?'¡Buen día!':hour<20?'¡Buenas tardes!':'¡Buenas noches!';
-  smeAssistantAppend(hello+' ¿Y vos, cómo va? Vamos con eso: '+split.remainder);
+  smeAssistantAppend(hello+' Todo bien, gracias. Vamos con eso.');
   return smeAssistantOrchestrate(split.remainder,{userAlreadyAppended:true});
  }
  const decision=smeAssistantClassifyIntent(raw);
