@@ -178,8 +178,8 @@ public final class SmeLocalModelPlugin extends Plugin {
         worker.execute(() -> {
             try {
                 if (!nativeReady) throw new IllegalStateException("El motor local todavía no está cargado.");
-                String prompt = "<|im_start|>system\\nEres el asistente de SME. Responde en español, de forma clara, cordial y práctica. No inventes datos de la aplicación ni ejecutes acciones. Si falta información, pregunta.\\n<|im_end|>\\n"
-                        + "<|im_start|>user\\n" + userText + "\\n<|im_end|>\\n<|im_start|>assistant\\n";
+                String prompt = "<|im_start|>system\nEres el asistente de SME. Responde en español, de forma clara, cordial y práctica. No inventes datos de la aplicación ni ejecutes acciones. Si falta información, pregunta.\n<|im_end|>\n"
+                        + "<|im_start|>user\n" + userText + "\n<|im_end|>\n<|im_start|>assistant\n";
                 String answer = nativeGenerate(prompt, 256);
                 JSObject result = new JSObject();
                 result.put("text", answer == null ? "" : answer.trim());
