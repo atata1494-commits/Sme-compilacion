@@ -40,6 +40,15 @@ export function createSmeLocalReasoningProvider({
       return refreshPromise;
     },
 
+    async installModel() {
+      if (!isNative()) throw new Error('local_ai_requires_android');
+      if (typeof plugin.installModel !== 'function') throw new Error('local_model_installer_unavailable');
+      const installed = await plugin.installModel();
+      if (typeof installed?.path !== 'string' || !installed.path) throw new Error('local_model_install_path_missing');
+      const loaded = await this.loadModel(installed.path);
+      return { ...installed, loaded: loaded?.loaded === true };
+    },
+
     async loadModel(path) {
       if (!isNative()) throw new Error('local_ai_requires_android');
       if (typeof path !== 'string' || !path.trim()) throw new Error('model_path_required');
