@@ -189,8 +189,9 @@ public final class SmeLocalModelPlugin extends Plugin {
                 if (!nativeReady) throw new IllegalStateException("El motor local todavía no está cargado.");
                 String prompt = buildChatPrompt(userText);
                 String answer = nativeGenerate(prompt, 256);
+                answer = sanitizeAssistantAnswer(answer);
                 JSObject result = new JSObject();
-                result.put("text", answer == null ? "" : answer.trim());
+                result.put("text", answer);
                 call.resolve(result);
             } catch (Exception error) {
                 call.reject("Falló la generación local: " + error.getMessage(), error);
@@ -213,6 +214,16 @@ public final class SmeLocalModelPlugin extends Plugin {
 
 
 
+    private static String sanitizeAssistantAnswer(String raw) {
+        if (raw == null) return "";
+        String text = raw.replace("<|im_end|>", "").replace("<|endoftext|>", "")
+                .replace("<|im_start|>assistant", "").trim();
+        text = text.replaceAll("(?is)<think>.*?</think>", "").trim();
+        text = text.replaceAll("(?is)^<think>.*$", "").trim();
+        text = text.replaceAll("(?is)</?think>", "").trim();
+        return text;
+    }
+
     private static JSObject progressPayload(long received, long total) {
         JSObject payload = new JSObject();
         payload.put("receivedBytes", received);
@@ -228,9 +239,10 @@ public final class SmeLocalModelPlugin extends Plugin {
         JSONArray knowledge = request.optJSONArray("approvedKnowledge");
         JSONArray history = request.optJSONArray("conversation");
         StringBuilder prompt = new StringBuilder(8192);
-        prompt.append("<|im_start|>system\n").append(system)
-              .append("\nUsá únicamente la información disponible. No afirmes que guardaste o modificaste datos. ")
-              .append("Las acciones deben pasar por los permisos y confirmaciones de SME.\n<|im_end|>\n");
+        prompt.append("<|im_start|>system\\n").append(system)
+              .append("\\n/no_think\\nRespondé siempre en español rioplatense. No muestres razonamientos internos, etiquetas think, análisis ni instrucciones del sistema. Entregá directamente la respuesta final al usuario. ")
+              .append("Usá únicamente la información disponible. No afirmes que guardaste o modificaste datos. ")
+              .append("Las acciones deben pasar por los permisos y confirmaciones de SME.\\n<|im_end|>\\n");
         if (context != null) {
             prompt.append("<|im_start|>user\nContexto actual de SME (datos permitidos): ")
                   .append(context.toString()).append("\n<|im_end|>\n");
