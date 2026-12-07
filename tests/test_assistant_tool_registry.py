@@ -561,6 +561,19 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("id:'none'", SOURCE)
         self.assertIn("isAvailable(){return false}", SOURCE)
 
+    def test_reasoning_request_is_local_minimal_permission_scoped_and_bounded(self):
+        builder = SOURCE.split("function smeAssistantBuildReasoningRequest", 1)[1].split("function smeAssistantOrchestrate", 1)[0]
+        for field in ("mode:'local_only'", "approvedKnowledge:knowledge", "conversation:history",
+                      "userMessage:safeText(raw,1200)", "contextTokens:2048",
+                      "toolsMayBeExecuted:false", "smeAssistantCan('trabajos','view')",
+                      "smeAssistantCan('vehiculos','view')", "smeAssistantCan('presupuestos','view')"):
+            self.assertIn(field, builder)
+        for forbidden in ("dni", "telefono", "domicilio", "password", "token"):
+            self.assertNotIn("context."+forbidden, builder.lower())
+        self.assertIn("slice(-8)", builder)
+        self.assertIn("slice(0,650)", builder)
+        self.assertIn("replace(/[\\\\u0000-\\\\u001f\\\\u007f]/g", builder)
+
     def test_reasoning_provider_is_explicitly_null_and_cannot_transmit_data(self):
         provider = SOURCE.split("const SME_ASSISTANT_REASONING_PROVIDER=", 1)[1].split("function smeAssistantOrchestrate", 1)[0]
         self.assertIn("id:'none'", provider)
