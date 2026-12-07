@@ -4055,7 +4055,8 @@ function smeAssistantHandleFriendlyConversation(raw,query){
  if(math){const a=Number(math[1].replace(',','.')),b=Number(math[3].replace(',','.')),op=math[2];let result=op==='+'?a+b:op==='-'?a-b:(op==='*'||op.toLowerCase()==='x'||op==='×')?a*b:(b===0?null:a/b);smeAssistantAppend(result===null?'No se puede dividir por cero.':String(a)+' '+op+' '+String(b)+' = '+String(Number(result.toFixed(8))));return true}
  return false;
 }
-function smeAssistantHandleLocalIntent(raw,options={}){
+function smeAssistantHandleLocalIntent(raw){
+ const options=arguments[1]||{};
  const query=smeAssistantNormalize(raw);if(!query)return;
  const greetedBefore=smeAssistantMessages.some(message=>message.who==='assistant'&&message.text.includes('Soy el Asistente SME.'));
  if(!options.userAlreadyAppended)smeAssistantAppend(raw,'user');
