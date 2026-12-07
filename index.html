@@ -3969,8 +3969,8 @@ const SME_ASSISTANT_REASONING_PROVIDER=createSmeLocalReasoningProvider({plugin:r
 // Historial efímero y acotado: solo se usa con el modelo local y vive en memoria durante la sesión.
 const SME_ASSISTANT_LOCAL_HISTORY=[];
 function smeAssistantRememberLocalTurn(userText,assistantText){
- SME_ASSISTANT_LOCAL_HISTORY.push({role:'user',text:String(userText||'').slice(0,1200)},{role:'assistant',text:String(assistantText||'').slice(0,1600)});
- while(SME_ASSISTANT_LOCAL_HISTORY.length>8)SME_ASSISTANT_LOCAL_HISTORY.shift();
+ SME_ASSISTANT_LOCAL_HISTORY.push({role:'user',text:String(userText||'').slice(0,500)},{role:'assistant',text:String(assistantText||'').slice(0,700)});
+ while(SME_ASSISTANT_LOCAL_HISTORY.length>6)SME_ASSISTANT_LOCAL_HISTORY.shift();
 }
 function smeAssistantSplitGreeting(raw){
  const value=String(raw||'').trim();
