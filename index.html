@@ -3056,7 +3056,7 @@ function smeAssistantExplainModule(module){
  return module.label+': '+guide.purpose+'\\n\\nDesde acá puedo ayudarte a: '+guide.helps+'\\n\\nLímite importante: '+guide.limits;
 }
 function smeAssistantModuleHelpRequest(query){
- return /\\b(que hace|para que sirve|como funciona|como se usa|explicame|ayuda|que puedo hacer)\\b/.test(query);
+ return /\b(que hace|para que sirve|como funciona|como se usa|explicame|ayuda|que puedo hacer)\b/.test(query);
 }
 let smeAssistantMessages=[];
 let smeAssistantContextMemory=null;
@@ -3455,12 +3455,12 @@ function smeAssistantDescribeRelatedContext(context){
 }
 function smeAssistantResolveFollowUp(raw){
  const query=smeAssistantNormalize(raw);
- const demonstrative=/\\b(ese|esa|este|esta|el anterior|la anterior|ese mismo|esa misma)\\b/.test(query);
- const asksProgress=/\\b(que falta|que se hizo|que hicieron|como va|en que quedo|cual es el estado|que queda pendiente|que falta hacer)\\b/.test(query);
- const asksRelated=/\\b(que sabes de|que informacion|datos relacionados|informacion relacionada|que tiene asociado|que esta asociado|mostrame los datos|mostrar datos|historial del|relacionado con)\\b/.test(query);
+ const demonstrative=/\b(ese|esa|este|esta|el anterior|la anterior|ese mismo|esa misma)\b/.test(query);
+ const asksProgress=/\b(que falta|que se hizo|que hicieron|como va|en que quedo|cual es el estado|que queda pendiente|que falta hacer)\b/.test(query);
+ const asksRelated=/\b(que sabes de|que informacion|datos relacionados|informacion relacionada|que tiene asociado|que esta asociado|mostrame los datos|mostrar datos|historial del|relacionado con)\b/.test(query);
  if(!demonstrative&&!asksProgress&&!asksRelated)return null;
  const context=smeAssistantCurrentContext();
- const wantsWork=/\\b(orden|ot|trabajo)\\b/.test(query),wantsVehicle=/\\b(vehiculo|auto|camioneta)\\b/.test(query),wantsClient=/\\b(cliente|persona)\\b/.test(query),wantsBudget=/\\b(presupuesto|cotizacion)\\b/.test(query);
+ const wantsWork=/\b(orden|ot|trabajo)\b/.test(query),wantsVehicle=/\b(vehiculo|auto|camioneta)\b/.test(query),wantsClient=/\b(cliente|persona)\b/.test(query),wantsBudget=/\b(presupuesto|cotizacion)\b/.test(query);
  const candidates=[];
  if(wantsWork&&context.work)candidates.push({type:'work',record:context.work,label:'la OT '+(context.work.numero||context.work.id)});
  if(wantsVehicle&&context.vehicle)candidates.push({type:'vehicle',record:context.vehicle,label:'el vehículo '+vehicleName(context.vehicle.id)});
@@ -3900,15 +3900,15 @@ function smeAssistantHandleLocalIntent(raw){
  smeAssistantAppend(raw,'user');
  const has=(...words)=>words.some(w=>query.includes(smeAssistantNormalize(w)));
  const safetyReview=smeAssistantSafetyReview(query);if(safetyReview){smeAssistantAppend(safetyReview);smeAssistantSetState('alert');return;}
- const asksAlertHelp=/\\b(que paso|que significa|por que|como resolver|como solucion|como arreglo|como corrijo|que tengo que hacer|como lo soluciono|como se soluciona|que hago con eso|y como sigo|como sigo|y ahora|y ese|y esa|y eso)\\b/.test(query);
+ const asksAlertHelp=/\b(que paso|que significa|por que|como resolver|como solucion|como arreglo|como corrijo|que tengo que hacer|como lo soluciono|como se soluciona|que hago con eso|y como sigo|como sigo|y ahora|y ese|y esa|y eso)\b/.test(query);
  if(asksAlertHelp&&smeAssistantCurrentAlertContext){const context=smeAssistantCurrentAlertContext;if(!smeAssistantCan(context.category,'view')){smeAssistantCurrentAlertContext=null;smeAssistantAppend('No tenés permiso para consultar ese registro.');return}if(context.rule==='work_parts_order_missing'){const work=(db.trabajos||[]).find(item=>String(item.id)===String(context.recordId));if(!work){smeAssistantAppend('La orden ya no está disponible en los registros.');return}const number=work.numero||work.id;const activeRequest=(db.pedidosRepuestos||[]).some(item=>item&&item.tipo!=='taller'&&String(item.trabajoId||'')===String(work.id)&&!['entregado','cancelado','completado','cerrado'].includes(smeAssistantNormalize(item.estado)));if(activeRequest){smeAssistantAppend('Volví a revisar la OT '+number+' y ahora encuentro un pedido de repuestos activo vinculado. Si el aviso sigue visible, actualizá la consulta.');return}smeAssistantAppend('La OT '+number+' está marcada como «Esperando repuesto», pero no encuentro un pedido de repuestos de cliente activo vinculado. Revisá si el pedido ya existe y, si existe, comprobá que esté asociado a esta OT. Si todavía no existe, registralo desde Repuestos. No modifiqué ningún registro.');return}const finding=smeAssistantReadObservations().find(item=>item.key===context.key);if(finding){const advice=finding.rule==='work_parts_order_missing'?'Primero comprobá si el pedido de repuestos existe y está asociado a esta OT. Si no existe, preparalo desde Repuestos. Después verificá el estado real de la orden.':'Revisá el dato señalado en el registro, contrastalo con la información relacionada y corregilo desde el módulo correspondiente si tenés permiso. Si el dato ya fue corregido, actualizá la revisión para comprobar si la observación desaparece.';smeAssistantAppend(finding.detail+'\\n\\nSiguiente paso sugerido: '+advice+'\\n\\nNo modifiqué ningún registro.');return}}
  if(/^(hola|buen dia|buenas|buenas tardes|buenas noches|que tal|como estas|como va)$/.test(query)){smeAssistantAppend(greetedBefore?'¡Hola de nuevo! ¿Qué necesitás resolver?':'¡Hola! ¿Qué necesitás resolver en el taller? Puedo ayudarte a revisar pendientes, consultar información o preparar un borrador.');return;}
- const asksDiagnosis=/\\b(diagnostico|diagnosticar|falla|fallo|falla mecanica|averia|averiado|no arranca|no enciende|hace ruido|humea|pierde aceite|pierde agua|se recalienta|tironea|ratea|vibra|pierde fuerza|consume mucho)\\b/.test(query);
+ const asksDiagnosis=/\b(diagnostico|diagnosticar|falla|fallo|falla mecanica|averia|averiado|no arranca|no enciende|hace ruido|humea|pierde aceite|pierde agua|se recalienta|tironea|ratea|vibra|pierde fuerza|consume mucho)\b/.test(query);
  if(asksDiagnosis){
   const context=smeAssistantCurrentContext();
   if(context.vehicle&&!smeAssistantCan('vehiculos','view')){smeAssistantAppend('No tenés permiso para consultar los datos de ese vehículo.');return;}
   const history=smeAssistantAnalyzeVehicleHistory(context,query);
-  const safety=/\\b(freno|frenos|direccion|dirección|airbag|combustible|fuga|recalienta|temperatura|rueda|neumatico|neumático)\\b/.test(query);
+  const safety=/\b(freno|frenos|direccion|dirección|airbag|combustible|fuga|recalienta|temperatura|rueda|neumatico|neumático)\b/.test(query);
   let response='Puedo ayudarte a ordenar el diagnóstico, pero primero separo los datos comprobados de las hipótesis.';
   if(history.length)response+='\\n\\nDatos y antecedentes disponibles:\\n'+history.join('\\n');
   else response+='\\n\\nTodavía no tengo un vehículo identificado ni antecedentes suficientes para relacionar esta falla.';
@@ -3917,10 +3917,10 @@ function smeAssistantHandleLocalIntent(raw){
   response+='\\n\\nCon esos datos te propongo una secuencia de pruebas, indicando qué resultado confirma o descarta cada hipótesis. No voy a presentar una causa como confirmada sin mediciones o inspección.';
   smeAssistantAppend(response);return;
  }
- const asksAudit=/\\b(historial|auditoria|modific(o|aron|acion|aciones)|cambi(o|os|aron|ada|ado)|quien\\s+(?:la\\s+)?(?:cambio|modifico|actualizo)|cuando\\s+(?:(?:se|la)\\s+)?(?:cambio|modifico|actualizo))\\b/.test(query);
+ const asksAudit=/\b(historial|auditoria|modific(o|aron|acion|aciones)|cambi(o|os|aron|ada|ado)|quien\s+(?:la\s+)?(?:cambio|modifico|actualizo)|cuando\s+(?:(?:se|la)\s+)?(?:cambio|modifico|actualizo))\b/.test(query);
  if(asksAudit){
   const context=smeAssistantCurrentContext();
-  const wantsWork=/\\b(orden|ot|trabajo)\\b/.test(query);
+  const wantsWork=/\b(orden|ot|trabajo)\b/.test(query);
   const work=context.work;
   if(!work||(!wantsWork&&!smeRelatedFilter?.workId&&!smeAssistantContextMemory?.workId)){
    smeAssistantAppend('Para revisar el historial necesito una OT identificada. Abrí la orden correspondiente o indicame su número; no voy a elegir una por aproximación.');
@@ -3941,7 +3941,7 @@ function smeAssistantHandleLocalIntent(raw){
   smeAssistantAppend('Historial disponible de la OT '+(work.numero||work.id)+':\\n\\n'+lines.join('\\n')+'\\n\\nAlcance: la auditoría registra acciones, usuario y fecha. Cuando una edición fue registrada con comparación de campos, también muestra el valor anterior y el nuevo; los movimientos antiguos o no detallados pueden no contener esa comparación.');
   return;
  }
- if(smeAssistantConversationDraft&&/\\b(que falta|que le falta|esta completo|como va el borrador|estado del borrador)\\b/.test(query)){
+ if(smeAssistantConversationDraft&&/\b(que falta|que le falta|esta completo|como va el borrador|estado del borrador)\b/.test(query)){
   if(!smeAssistantCan('presupuestos','edit')){smeAssistantConversationDraft=null;smeAssistantAppend('Tu usuario no tiene permiso para consultar este borrador de presupuesto.');return;}
   const summary=smeAssistantSummarizeBudgetDraft();
   if(summary){
