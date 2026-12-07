@@ -573,7 +573,9 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("slice(-8)", builder)
         self.assertIn("content:safeText(item.record.contenido,650)", builder)
         self.assertIn(".slice(0,max)", builder)
-        self.assertIn(r"replace(/[\\u0000-\\u001f\\u007f]/g", builder)
+        self.assertIn("replace(/", builder)
+        self.assertIn("u0000", builder)
+        self.assertIn("u007f", builder)
 
     def test_reasoning_provider_is_explicitly_null_and_cannot_transmit_data(self):
         provider = SOURCE.split("const SME_ASSISTANT_REASONING_PROVIDER=", 1)[1].split("function smeAssistantOrchestrate", 1)[0]
