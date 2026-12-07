@@ -3231,22 +3231,7 @@ function smeAssistantOpenObservation(item){
  return true;
 }
 function smeAssistantRenderObservations(){
- const box=document.getElementById('smeAssistantMessages');if(!box)return;
- const items=smeAssistantSyncObservations().filter(item=>item.status==='pending'&&(!item.snoozedUntil||new Date(item.snoozedUntil).getTime()<=Date.now()));
- if(!items.length)return;
- const existing=new Set(Array.from(box.querySelectorAll('[data-assistant-observation-open]')).map(node=>node.dataset.assistantObservationOpen));
- const fresh=items.filter(item=>!existing.has(item.key));
- if(!fresh.length)return;
- const message=document.createElement('div');message.className='sme-assistant-message assistant';message.setAttribute('aria-label','Asuntos para revisar');
- fresh.slice(0,8).forEach((item,index)=>{
-  if(!smeAssistantActiveObservationKey)smeAssistantActiveObservationKey=item.key;
-  if(index)message.appendChild(document.createTextNode('\\n'));
-  const description=document.createElement('span');description.textContent=item.title+'. '+item.detail+' ';message.appendChild(description);
-  const open=document.createElement('a');open.href='#';open.textContent='Abrir registro';open.dataset.assistantObservationOpen=item.key;open.setAttribute('role','button');message.appendChild(open);
- });
- const stored=smeAssistantReadObservations(),seenAt=new Date().toISOString(),keys=new Set(fresh.map(item=>item.key));
- smeAssistantWriteObservations(stored.map(item=>keys.has(item.key)?{...item,seenAt:item.seenAt||seenAt}:item));
- box.appendChild(message);box.scrollTop=box.scrollHeight;
+ // Las observaciones se resumen en el saludo del asistente; no se generan enlaces ni mensajes separados.
 }
 
 function smeAssistantStatus(){
@@ -4156,7 +4141,6 @@ function smeAssistantInit(){
  // Las tarjetas de propuesta se dibujan dentro de #smeAssistantMessages,
  // por eso sus controles necesitan delegación de eventos en ese contenedor.
  document.getElementById('smeAssistantMessages')?.addEventListener('click',e=>{
-  const observation=e.target.closest('[data-assistant-observation-open]');if(observation){e.preventDefault();const item=smeAssistantReadObservations().find(x=>x.key===observation.dataset.assistantObservationOpen);if(!item||!smeAssistantOpenObservation(item))smeAssistantAppend('No puedo abrir ese registro porque tu permiso de consulta ya no está disponible.');return}
   const copy=e.target.closest('[data-assistant-copy]');if(copy){smeAssistantCopyText(copy.dataset.assistantCopy);return}
   const discardTask=e.target.closest('[data-assistant-discard-task-draft]');if(discardTask){smeAssistantTaskDraft=null;smeAssistantAppend('Borrador temporal de tarea descartado. No se guardó ningún registro.');return}
   const discardDraft=e.target.closest('[data-assistant-discard-draft]');if(discardDraft){smeAssistantConversationDraft=null;smePendingAssistantBudgetDraft=null;smeAssistantAppend('Borrador temporal descartado. No se guardó ningún presupuesto.');return}
