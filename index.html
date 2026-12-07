@@ -3966,6 +3966,8 @@ function smeAssistantClassifyIntent(raw){
 // Por seguridad, el modelo solo redacta respuestas: las acciones siguen en el registro de herramientas
 // determinista, con validación de permisos y confirmación explícita.
 const SME_ASSISTANT_REASONING_PROVIDER=createSmeLocalReasoningProvider({plugin:registerPlugin('SmeLocalAi'),isNative:()=>Capacitor.isNativePlatform()});
+// Si el modelo ya fue instalado, se carga silenciosamente al iniciar SME; nunca se descarga sin permiso.
+SME_ASSISTANT_REASONING_PROVIDER.refreshStatus().catch(()=>{});
 // Historial efímero y acotado: solo se usa con el modelo local y vive en memoria durante la sesión.
 const SME_ASSISTANT_LOCAL_HISTORY=[];
 function smeAssistantRememberLocalTurn(userText,assistantText){
