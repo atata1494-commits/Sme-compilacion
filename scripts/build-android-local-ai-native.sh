@@ -33,7 +33,7 @@ MAIN_ACTIVITY="$(find "$ROOT/android/app/src/main/java" -name MainActivity.java 
 test -n "$MAIN_ACTIVITY"
 PACKAGE="$(sed -n 's/^package[[:space:]]\+\([A-Za-z0-9_.]*\);/\1/p' "$MAIN_ACTIVITY" | head -n1)"
 test -n "$PACKAGE"
-JNI_PLUGIN_CLASS="${PACKAGE//./\\/}.SmeLocalModelPlugin"
+JNI_PLUGIN_CLASS="$(echo "$PACKAGE" | tr '.' '/')/SmeLocalModelPlugin"
 LLAMA_LIB_DIR="$(dirname "$(find "$LLAMA_INSTALL" -name libllama.so -print -quit)")"
 test -f "$LLAMA_LIB_DIR/libllama.so"
 
