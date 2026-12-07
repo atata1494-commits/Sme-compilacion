@@ -52,6 +52,64 @@ public class SmeLocalAiPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void ensureReady(PluginCall call) {
+        if (nativeIsLoaded()) {
+            JSObject ready = new JSObject();
+            ready.put("nativeAvailable", true);
+            ready.put("modelLoaded", true);
+            ready.put("installed", true);
+            call.resolve(ready);
+            return;
+        }
+        inferenceQueue.execute(() -> {
+            try {
+                File model = new File(getContext().getFilesDir(), "sme-qwen3-0.6b-q4_k_m.gguf");
+                if (!model.isFile() || model.length() <= 0 || model.length() > MAX_MODEL_BYTES) {
+                    JSObject missing = new JSObject();
+                    missing.put("nativeAvailable", true);
+                    missing.put("modelLoaded", false);
+                    missing.put("installed", false);
+                    call.resolve(missing);
+                    return;
+                }
+                final String expectedSha256 = "7af3fdf842f87b24672f8a7f1dd50404043f0bfb71093ff91c31d2b49df4631d";
+                if (!expectedSha256.equals(sha256(model))) {
+                    JSObject invalid = new JSObject();
+                    invalid.put("nativeAvailable", true);
+                    invalid.put("modelLoaded", false);
+                    invalid.put("installed", false);
+                    invalid.put("reason", "model_integrity_check_failed");
+                    call.resolve(invalid);
+                    return;
+                }
+                ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
+                ActivityManager manager = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
+                if (manager == null) throw new IOException("memory_service_unavailable");
+                manager.getMemoryInfo(memory);
+                if (memory.lowMemory || memory.availMem < MIN_AVAILABLE_MEMORY) {
+                    JSObject deferred = new JSObject();
+                    deferred.put("nativeAvailable", true);
+                    deferred.put("modelLoaded", false);
+                    deferred.put("installed", true);
+                    deferred.put("reason", "insufficient_free_memory");
+                    call.resolve(deferred);
+                    return;
+                }
+                boolean loaded = nativeLoadModel(model.getAbsolutePath(), 2, 2048, 64, 32);
+                modelLoaded = loaded;
+                JSObject result = new JSObject();
+                result.put("nativeAvailable", true);
+                result.put("modelLoaded", loaded);
+                result.put("installed", true);
+                if (!loaded) result.put("reason", "native_model_load_failed");
+                call.resolve(result);
+            } catch (Exception error) {
+                call.reject("local_model_auto_load_failed", error);
+            }
+        });
+    }
+
+    @PluginMethod
     public void installModel(PluginCall call) {
         inferenceQueue.execute(() -> {
             HttpURLConnection connection = null;
