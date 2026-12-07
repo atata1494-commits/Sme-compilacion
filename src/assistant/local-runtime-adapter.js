@@ -22,7 +22,7 @@ export function createSmeLocalReasoningProvider({
         return { ...status };
       }
       if (refreshPromise) return refreshPromise;
-      refreshPromise = plugin.getStatus()
+      refreshPromise = (typeof plugin.ensureReady === 'function' ? plugin.ensureReady() : plugin.getStatus())
         .then(value => {
           status = {
             nativeAvailable: value?.nativeAvailable === true,
