@@ -102,7 +102,7 @@ Java___PACKAGE_PATH___SmeLocalAiPlugin_nativeGenerate(
 
     // Qwen3 Instruct chat framing. The caller supplies only the user turn;
     // application instructions and approved SME knowledge are added in JS.
-    const std::string prompt =
+    llama_memory_clear(llama_get_memory(g_context), true);\n\n    const std::string prompt =
         "<|im_start|>system\nEres el asistente local de Servicios Mecanicos Enzo (SME). "
         "Responde en espanol claro, de forma practica y prudente. No inventes datos, "
         "no afirmes haber ejecutado acciones y respeta las instrucciones del sistema. "
