@@ -3972,7 +3972,7 @@ async function smeAssistantOrchestrate(raw){
    try{
     const knowledge=smeAssistantRelevantKnowledge(raw);
     const prompt='Consulta del usuario: '+String(raw||'').slice(0,4000)+
-     '\\n\\nContexto de SME: sos el asistente integrado de Servicios Mecánicos Enzo. Ayudás a comprender la aplicación, sus módulos y procedimientos. No afirmes haber consultado datos que no recibiste, no inventes registros, precios ni estados y no ejecutes acciones. Si la pregunta requiere revisar un registro, indicá qué módulo debe abrirse. Si no sabés algo, reconocelo.';
+     '\n\nContexto de SME: sos el asistente integrado de Servicios Mecánicos Enzo. Ayudás a comprender la aplicación, sus módulos y procedimientos. No afirmes haber consultado datos que no recibiste, no inventes registros, precios ni estados y no ejecutes acciones. Si la pregunta requiere revisar un registro, indicá qué módulo debe abrirse. Si no sabés algo, reconocelo.';
     const answer=await SME_ASSISTANT_REASONING_PROVIDER.generate({prompt,knowledge});
     if(answer){
      smeAssistantLastDecision={...decision,at:new Date().toISOString(),provider:SME_ASSISTANT_REASONING_PROVIDER.id};
