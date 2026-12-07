@@ -698,7 +698,7 @@ function smeBusinessActivity(action,detail,options={}){
   }catch(error){console.error('No se pudo guardar el movimiento en la auditoría SQLite:',error)}
  })();
 }
-function smeActivityLabel(target){const el=target.closest('button,[role=button]');if(!el)return '';return String(el.getAttribute('aria-label')||el.innerText||el.textContent||el.dataset.go||el.dataset.page||'Acción').replace(/\\s+/g,' ').trim().slice(0,140)}
+function smeActivityLabel(target){const el=target.closest('button,[role=button]');if(!el)return '';return String(el.getAttribute('aria-label')||el.innerText||el.textContent||el.dataset.go||el.dataset.page||'Acción').replace(/\s+/g,' ').trim().slice(0,140)}
 function smeActivityPageLabel(p){return ({inicio:'Inicio',taller:'Taller',gestion:'Gestión',mas:'Más',clientes:'Clientes',vehiculos:'Vehículos',trabajos:'Órdenes de trabajo',presupuestos:'Presupuestos',pedidosRepuestos:'Pedidos de repuestos',repuestosHub:'Repuestos',repuestosPedidos:'Pedidos de repuestos',repuestosReposicion:'Reposición del taller',repuestosListas:'Listas de repuestos',recepciones:'Recepción',diagnosticos:'Diagnósticos',asistencias:'Control horario',terceros:'Trabajos externos',tareas:'Tareas',avisos:'Avisos',gastos:'Autorizaciones de gastos',agenda:'Agenda',caja:'Caja',cuentas:'Cuentas corrientes',usuarios:'Usuarios',respaldos:'Respaldos',conflictos:'Conflictos de sincronización',actividad:'Actividad diaria'})[p]||p}
 function smeActivityWidget(){
  if(!smeCurrentUser?.isPrimary)return '';
@@ -3961,7 +3961,7 @@ function smeAssistantHandleLocalIntent(raw){
  smeAssistantAppend(raw,'user');
  const has=(...words)=>words.some(w=>query.includes(smeAssistantNormalize(w)));
  const safetyReview=smeAssistantSafetyReview(query);if(safetyReview){smeAssistantAppend(safetyReview);smeAssistantSetState('alert');return;}
- const asksWorkflowReview=/\\b(revisa|revisame|analiza|analizame|controla|controlame|verifica|verificame|que esta mal|hay algun problema|esta todo bien|revisa toda la gestion)\\b/.test(query);
+ const asksWorkflowReview=/\b(revisa|revisame|analiza|analizame|controla|controlame|verifica|verificame|que esta mal|hay algun problema|esta todo bien|revisa toda la gestion)\b/.test(query);
  if(asksWorkflowReview){
   const context=smeAssistantCurrentContext(),analysis=smeAssistantAnalyzeCurrentWorkflow(context);
   if(!analysis.ok){smeAssistantAppend(analysis.reason==='record_not_identified'?'Para revisar una gestión completa necesito que abras una OT, presupuesto, vehículo o cliente concreto. Así evito mezclar registros.':'No pude identificar el contexto actual. Abrí el registro que querés revisar y volvé a pedírmelo.');return}
