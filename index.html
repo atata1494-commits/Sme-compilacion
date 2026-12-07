@@ -3400,11 +3400,30 @@ function smeAssistantCurrentContext(){
  const budget=budgetId?(db.presupuestos||[]).find(x=>String(x.id)===String(budgetId)):null;
  return {page:labels[page]||'la sección actual',work,vehicle,client,budget};
 }
+function smeAssistantDescribeRelatedContext(context){
+ const lines=[],work=context.work,vehicle=context.vehicle,client=context.client,budget=context.budget;
+ const canJobs=smeAssistantCan('trabajos','view'),canVehicles=smeAssistantCan('vehiculos','view'),canClients=smeAssistantCan('clientes','view'),canBudgets=smeAssistantCan('presupuestos','view'),canParts=smeAssistantCan('pedidosRepuestos','view');
+ if(work&&canJobs){
+  lines.push('Orden: OT '+(work.numero||work.id)+' · '+(work.estado||'estado no registrado'));
+  if(work.trabajo||work.problema)lines.push('Trabajo: '+(work.trabajo||work.problema));
+  if(work.diagnostico)lines.push('Diagnóstico registrado: '+work.diagnostico);
+  if(vehicle&&canVehicles)lines.push('Vehículo: '+vehicleName(vehicle.id));
+  if(client&&canClients)lines.push('Cliente: '+(client.nombre||'sin nombre'));
+  if(canParts){const requests=(db.pedidosRepuestos||[]).filter(item=>String(item.trabajoId||'')===String(work.id));if(requests.length){lines.push('Pedidos vinculados: '+requests.length);requests.forEach(item=>lines.push('· '+(item.numero||item.nombre||'Pedido')+' — '+(item.estado||'estado no registrado')))}else lines.push('Pedidos vinculados: no encuentro pedidos asociados a esta OT');}
+  if(canBudgets){const budgets=(db.presupuestos||[]).filter(item=>String(item.trabajoId||'')===String(work.id));if(budgets.length){lines.push('Presupuestos vinculados: '+budgets.length);budgets.forEach(item=>lines.push('· '+(item.numero||item.id)+' — '+(item.estado||'estado no registrado')))}else lines.push('Presupuestos vinculados: no encuentro uno asociado a esta OT');}
+  return lines;
+ }
+ if(vehicle&&canVehicles){lines.push('Vehículo: '+vehicleName(vehicle.id));if(client&&canClients)lines.push('Titular registrado: '+(client.nombre||'sin nombre'));if(canJobs){const jobs=(db.trabajos||[]).filter(item=>String(item.vehiculoId||'')===String(vehicle.id));lines.push('Órdenes registradas: '+jobs.length);jobs.slice(0,8).forEach(item=>lines.push('· OT '+(item.numero||item.id)+' — '+(item.estado||'estado no registrado')))}if(canBudgets){const budgets=(db.presupuestos||[]).filter(item=>String(item.vehiculoId||'')===String(vehicle.id));lines.push('Presupuestos asociados: '+budgets.length);budgets.slice(0,5).forEach(item=>lines.push('· '+(item.numero||item.id)+' — '+(item.estado||'estado no registrado')))}return lines;}
+ if(client&&canClients){lines.push('Cliente: '+(client.nombre||'sin nombre'));if(canVehicles){const vehicles=(db.vehiculos||[]).filter(item=>String(item.clienteId||'')===String(client.id));lines.push('Vehículos registrados: '+vehicles.length);vehicles.slice(0,8).forEach(item=>lines.push('· '+vehicleName(item.id)))}if(canJobs){const jobs=(db.trabajos||[]).filter(item=>String(item.clienteId||'')===String(client.id));lines.push('Órdenes registradas: '+jobs.length);jobs.slice(0,8).forEach(item=>lines.push('· OT '+(item.numero||item.id)+' — '+(item.estado||'estado no registrado')))}return lines;}
+ if(budget&&canBudgets){lines.push('Presupuesto: '+(budget.numero||budget.id)+' — '+(budget.estado||'estado no registrado'));if(budget.trabajoId&&canJobs){const linked=(db.trabajos||[]).find(item=>String(item.id)===String(budget.trabajoId));if(linked)lines.push('OT relacionada: '+(linked.numero||linked.id)+' — '+(linked.estado||'estado no registrado'))}if(budget.vehiculoId&&canVehicles){const linked=(db.vehiculos||[]).find(item=>String(item.id)===String(budget.vehiculoId));if(linked)lines.push('Vehículo: '+vehicleName(linked.id))}return lines;}
+ return lines;
+}
 function smeAssistantResolveFollowUp(raw){
  const query=smeAssistantNormalize(raw);
  const demonstrative=/\\b(ese|esa|este|esta|el anterior|la anterior|ese mismo|esa misma)\\b/.test(query);
  const asksProgress=/\\b(que falta|que se hizo|que hicieron|como va|en que quedo|cual es el estado|que queda pendiente|que falta hacer)\\b/.test(query);
- if(!demonstrative&&!asksProgress)return null;
+ const asksRelated=/\\b(que sabes de|que informacion|datos relacionados|informacion relacionada|que tiene asociado|que esta asociado|mostrame los datos|mostrar datos|historial del|relacionado con)\\b/.test(query);
+ if(!demonstrative&&!asksProgress&&!asksRelated)return null;
  const context=smeAssistantCurrentContext();
  const wantsWork=/\\b(orden|ot|trabajo)\\b/.test(query),wantsVehicle=/\\b(vehiculo|auto|camioneta)\\b/.test(query),wantsClient=/\\b(cliente|persona)\\b/.test(query),wantsBudget=/\\b(presupuesto|cotizacion)\\b/.test(query);
  const candidates=[];
@@ -3412,7 +3431,7 @@ function smeAssistantResolveFollowUp(raw){
  if(wantsVehicle&&context.vehicle)candidates.push({type:'vehicle',record:context.vehicle,label:'el vehículo '+vehicleName(context.vehicle.id)});
  if(wantsClient&&context.client)candidates.push({type:'client',record:context.client,label:'el cliente '+(context.client.nombre||'sin nombre')});
  if(wantsBudget&&context.budget)candidates.push({type:'budget',record:context.budget,label:'el presupuesto '+(context.budget.numero||context.budget.id)});
- if(!wantsWork&&!wantsVehicle&&!wantsClient&&!wantsBudget&&asksProgress){
+ if(!wantsWork&&!wantsVehicle&&!wantsClient&&!wantsBudget&&(asksProgress||asksRelated)){
   // La referencia implícita queda limitada al módulo activo: no mezcla registros relacionados.
   const pageFocus={ 'Órdenes de trabajo':'work','Presupuestos':'budget','Clientes':'client','Vehículos':'vehicle' }[context.page]||null;
   if(pageFocus==='work'&&context.work)candidates.push({type:'work',record:context.work,label:'la OT '+(context.work.numero||context.work.id)});
@@ -3423,7 +3442,7 @@ function smeAssistantResolveFollowUp(raw){
  }
  if(!candidates.length)return null;
  if(candidates.length!==1)return {ambiguous:true,types:candidates.map(x=>x.label)};
- return {ambiguous:false,asksProgress,...candidates[0]};
+ return {ambiguous:false,asksProgress,asksRelated,...candidates[0]};
 }
 
 function smeAssistantNavigate(key,action='view'){
@@ -3897,6 +3916,7 @@ function smeAssistantHandleLocalIntent(raw){
    const details=['OT '+(work.numero||work.id),'Estado: '+(work.estado||'No registrado'),'Trabajo solicitado: '+(work.trabajo||work.problema||'No registrado'),'Diagnóstico: '+(work.diagnostico||'No registrado'),'Repuestos registrados: '+(parts.length?parts.join(', '):'Ninguno')];
    smeAssistantAppend('Esto es lo que figura actualmente en '+followUp.label+':\n\n'+details.join('\n')+'\n\nNo puedo asegurar que una tarea esté terminada si no fue registrada. Si querés, revisamos un punto concreto.');return;
   }
+  if(followUp.asksRelated){const related=smeAssistantDescribeRelatedContext(smeAssistantCurrentContext());if(related.length){smeAssistantAppend('Esto es lo que puedo relacionar con '+followUp.label+', según los registros y permisos disponibles:\\n\\n'+related.join('\\n')+'\\n\\nSi falta una relación, puede que todavía no esté vinculada en SME. No voy a asumir que existe por compartir un vehículo o un cliente.');return}}
   smeAssistantAppend('Puedo continuar con '+followUp.label+'. Decime qué necesitás revisar o hacer.');return;
  }
  if(smeAssistantConversationDraft&&smeAssistantUpdateBudgetDraft(raw))return;
