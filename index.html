@@ -3077,7 +3077,31 @@ function smeAssistantResetConversation(){
  if(launcher)launcher.setAttribute('aria-expanded','false');
  smeAssistantSetState('attentive');
 }
-function smeAssistantNormalize(value){return normalizeSearch(String(value||'')).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+function smeAssistantNormalize(value){return normalizeSearch(String(value||'')).replace(/[^a-z0-9 ]/g,' ').replace(/\\s+/g,' ').trim()}
+function smeAssistantTokenSimilarity(left,right){
+ const a=smeAssistantNormalize(left),b=smeAssistantNormalize(right);
+ if(!a||!b)return 0;
+ if(a===b)return 1;
+ if(a.length>=4&&b.length>=4&&(a.startsWith(b)||b.startsWith(a)||a.includes(b)||b.includes(a)))return 0.88;
+ if(Math.abs(a.length-b.length)>2||Math.min(a.length,b.length)<4)return 0;
+ const previous=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){
+  let diagonal=previous[0];previous[0]=i;
+  for(let j=1;j<=b.length;j++){
+   const above=previous[j],cost=a[i-1]===b[j-1]?0:1;
+   previous[j]=Math.min(previous[j]+1,previous[j-1]+1,diagonal+cost);diagonal=above;
+  }
+ }
+ return 1-previous[b.length]/Math.max(a.length,b.length);
+}
+function smeAssistantMatchScore(queryText,sourceText){
+ const query=smeAssistantNormalize(queryText).split(' ').filter(x=>x.length>=3);
+ const source=smeAssistantNormalize(sourceText).split(' ').filter(x=>x.length>=3);
+ if(!query.length||!source.length)return 0;
+ const matched=query.map(token=>Math.max(0,...source.map(candidate=>smeAssistantTokenSimilarity(token,candidate))));
+ const strong=matched.filter(score=>score>=0.72).length;
+ return matched.reduce((sum,score)=>sum+score,0)/query.length+(strong?0.12:0);
+}
 function smeAssistantCan(key,action='view'){return smeCan(key,action)}
 function smeAssistantSetState(state='attentive'){
  const launcher=document.getElementById('smeAssistantLauncher'),panel=document.getElementById('smeAssistantPanel');
@@ -3695,13 +3719,14 @@ function smeAssistantSafetyReview(query){
 }
 
 function smeAssistantRelevantKnowledge(raw){
- const query=smeAssistantNormalize(raw),tokens=query.split(' ').filter(token=>token.length>=4);
- if(!tokens.length)return [];
+ const query=smeAssistantNormalize(raw);
+ if(!query)return [];
  return smeAssistantApprovedKnowledge().map(record=>{
-  const searchable=smeAssistantNormalize([record.titulo,record.categoria,record.contenido].join(' '));
-  const matched=[...new Set(tokens.filter(token=>searchable.includes(token)))];
-  return {record,score:matched.length,matched};
- }).filter(item=>item.score>=2).sort((a,b)=>b.score-a.score).slice(0,3);
+  const searchable=[record.titulo,record.categoria,record.contenido].join(' ');
+  const score=smeAssistantMatchScore(query,searchable);
+  const matched=query.split(' ').filter(token=>token.length>=3&&smeAssistantMatchScore(token,searchable)>=0.72);
+  return {record,score,matched};
+ }).filter(item=>item.score>=0.42&&item.matched.length>0).sort((a,b)=>b.score-a.score).slice(0,3);
 }
 // Clasificación explícita previa a la resolución. No ejecuta acciones ni concede permisos.
 let smeAssistantLastDecision=null;
@@ -4060,7 +4085,7 @@ function smeAssistantHandleLocalIntent(raw){
    smeAssistantAppend('En la OT '+(focused.numero||focused.id)+' no encuentro observaciones pendientes detectadas por el asistente. El estado registrado es «'+(focused.estado||'sin estado')+'». Trabajo solicitado: '+(focused.trabajo||focused.problema||'no registrado')+'. Repuestos registrados: '+(parts.length?parts.join(', '):'ninguno')+'. Mi recomendación es contrastar estos datos con el vehículo y el trabajo real antes de avanzar. Si hay un síntoma o inconveniente concreto, contámelo y lo analizamos.');
    return;
   }
-  smeAssistantAppend('No detecto observaciones pendientes en los módulos que tenés habilitados. Puedo revisar un registro concreto si lo abrís o me indicás su número; prefiero no recomendar acciones sin identificar qué situación estamos evaluando.');
+  const likelyKnowledge=smeAssistantRelevantKnowledge(raw);if(likelyKnowledge.length){const best=likelyKnowledge[0];smeAssistantAppend(String(best.record.contenido||'').trim().slice(0,650)||'Encontré información relacionada, pero está incompleta. ¿Qué parte querés resolver?');return;}\n  smeAssistantAppend('Puedo ayudarte con eso. ¿Me das un dato más para ubicarlo?');
   return;
  }
  if(has('que necesita atencion ahora','que necesita atencion','ver pendientes','mostrame pendientes','mostrar pendientes')){
