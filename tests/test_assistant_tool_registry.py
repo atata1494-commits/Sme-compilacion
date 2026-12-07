@@ -573,14 +573,14 @@ class AssistantToolRegistryTests(unittest.TestCase):
     def test_reasoning_request_is_local_minimal_permission_scoped_and_bounded(self):
         builder = SOURCE.split("function smeAssistantBuildReasoningRequest", 1)[1].split("function smeAssistantOrchestrate", 1)[0]
         for field in ("mode:'local_only'", "approvedKnowledge:knowledge", "conversation:history",
-                      "userMessage:safeText(raw,1200)", "contextTokens:2048",
+                      "userMessage:safeText(raw,1000)", "contextTokens:2048",
                       "toolsMayBeExecuted:false", "smeAssistantCan('trabajos','view')",
                       "smeAssistantCan('vehiculos','view')", "smeAssistantCan('presupuestos','view')"):
             self.assertIn(field, builder)
         for forbidden in ("dni", "telefono", "domicilio", "password", "token"):
             self.assertNotIn("context."+forbidden, builder.lower())
-        self.assertIn("slice(-8)", builder)
-        self.assertIn("content:safeText(item.record.contenido,650)", builder)
+        self.assertIn("slice(-4)", builder)
+        self.assertIn("content:safeText(item.record.contenido,320)", builder)
         self.assertIn(".slice(0,max)", builder)
         self.assertIn("replace(/", builder)
         self.assertIn("u0000", builder)
