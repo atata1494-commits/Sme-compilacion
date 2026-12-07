@@ -51,3 +51,26 @@ test('approved knowledge is bounded before native call', async () => {
   assert.match(received, /Tema 2/);
   assert.doesNotMatch(received, /Tema 3/);
 });
+
+test('installModel downloads once through the native installer and loads the verified file', async () => {
+  const calls = [];
+  const plugin = {
+    async installModel() { calls.push('install'); return { path: '/private/sme-model.gguf', alreadyInstalled: false }; },
+    async loadModel(args) { calls.push(args.path); return { loaded: true }; }
+  };
+  const provider = createSmeLocalReasoningProvider({ plugin, isNative: () => true });
+  const result = await provider.installModel();
+  assert.deepEqual(calls, ['install', '/private/sme-model.gguf']);
+  assert.equal(result.loaded, true);
+  assert.equal(provider.isAvailable(), true);
+});
+
+test('installModel is unavailable outside Android and does not invoke native methods', async () => {
+  let called = false;
+  const provider = createSmeLocalReasoningProvider({
+    plugin: { async installModel() { called = true; } },
+    isNative: () => false
+  });
+  await assert.rejects(provider.installModel(), /local_ai_requires_android/);
+  assert.equal(called, false);
+});
