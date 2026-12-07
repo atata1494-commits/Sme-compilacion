@@ -47,14 +47,14 @@ if (!activity.includes('registerPlugin(SmeLocalAiPlugin.class)')) {
   if (!activity.includes('import android.os.Bundle;')) {
     activity = activity.slice(0, packageEnd) + '\n\nimport android.os.Bundle;' + activity.slice(packageEnd);
   }
-  const onCreateMatch = activity.match(/public\\s+void\\s+onCreate\\s*\\(\\s*Bundle\\s+([A-Za-z0-9_]+)\\s*\\)\\s*\\{/);
+  const onCreateMatch = activity.match(/public\s+void\s+onCreate\s*\(\s*Bundle\s+([A-Za-z0-9_]+)\s*\)\s*\{/);
   if (onCreateMatch) {
     const bodyStart = onCreateMatch.index + onCreateMatch[0].length;
-    activity = activity.slice(0, bodyStart) + '\\n        registerPlugin(SmeLocalAiPlugin.class);' + activity.slice(bodyStart);
+    activity = activity.slice(0, bodyStart) + '\n        registerPlugin(SmeLocalAiPlugin.class);' + activity.slice(bodyStart);
   } else {
     const closing = activity.lastIndexOf('}');
     if (closing < 0) throw new Error('No se pudo insertar el registro del plugin local.');
-    const method = '\\n\\n    @Override\\n    public void onCreate(Bundle savedInstanceState) {\\n        registerPlugin(SmeLocalAiPlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }\\n';
+    const method = '\n\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(SmeLocalAiPlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n';
     activity = activity.slice(0, closing) + method + activity.slice(closing);
   }
 }
