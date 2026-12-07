@@ -4148,7 +4148,6 @@ function smeAssistantInit(){
   });
  }
  document.getElementById('smeAssistantMessages')?.addEventListener('click',e=>{
-  const observation=e.target.closest('[data-assistant-observation-key]');if(observation){const ok=smeAssistantSetObservationStatus(observation.dataset.assistantObservationKey,observation.dataset.assistantObservationStatus);if(ok){observation.closest('.sme-assistant-observation')?.remove();smeAssistantAppend(observation.dataset.assistantObservationStatus==='reviewed'?'Observación marcada como revisada. No se modificó ningún registro.':'Observación descartada. No se modificó ningún registro.')}return}
   const copy=e.target.closest('[data-assistant-copy]');if(copy){smeAssistantCopyText(copy.dataset.assistantCopy);return}
   const discardTask=e.target.closest('[data-assistant-discard-task-draft]');if(discardTask){smeAssistantTaskDraft=null;smeAssistantAppend('Borrador temporal de tarea descartado. No se guardó ningún registro.');return}
   const discardDraft=e.target.closest('[data-assistant-discard-draft]');if(discardDraft){smeAssistantConversationDraft=null;smePendingAssistantBudgetDraft=null;smeAssistantAppend('Borrador temporal descartado. No se guardó ningún presupuesto.');return}
