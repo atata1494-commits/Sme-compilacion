@@ -32,8 +32,8 @@ static jboolean JNICALL nativeLoad(JNIEnv *env, jclass, jstring jpath, jint cont
     if (!g_model) { LOGE("model load failed"); return JNI_FALSE; }
     auto cp = llama_context_default_params();
     cp.n_ctx = (uint32_t) std::max(512, std::min((int)context, 4096));
-    cp.n_batch = 256;
-    cp.n_ubatch = 128;
+    cp.n_batch = cp.n_ctx;
+    cp.n_ubatch = 256;
     cp.n_threads = std::max(2, std::min((int)threads, 4));
     cp.n_threads_batch = cp.n_threads;
     g_ctx = llama_init_from_model(g_model, cp);
@@ -56,6 +56,12 @@ static jstring JNICALL nativeGenerate(JNIEnv *env, jclass, jstring jprompt, jint
     env->ReleaseStringUTFChars(jprompt, prompt);
     if (n <= 0) return env->NewStringUTF("");
     tokens.resize((size_t)n);
+    const int contextLimit = (int) llama_n_ctx(g_ctx);
+    const int generationLimit = std::max(1, std::min((int)maxTokens, 320));
+    if (n >= contextLimit || n + generationLimit > contextLimit) {
+        LOGE("prompt too large for context: prompt=%d output=%d context=%d", n, generationLimit, contextLimit);
+        return env->NewStringUTF("");
+    }
     llama_memory_clear(llama_get_memory(g_ctx), true);
     llama_batch batch = llama_batch_init(n, 0, 1);
     for (int i = 0; i < n; ++i) {
@@ -71,11 +77,12 @@ static jstring JNICALL nativeGenerate(JNIEnv *env, jclass, jstring jprompt, jint
 
     auto sp = llama_sampler_chain_default_params();
     llama_sampler *sampler = llama_sampler_chain_init(sp);
+    if (!sampler) return env->NewStringUTF("");
     llama_sampler_chain_add(sampler, llama_sampler_init_top_k(40));
     llama_sampler_chain_add(sampler, llama_sampler_init_temp(0.7f));
     llama_sampler_chain_add(sampler, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
     std::string output;
-    const int limit = std::max(1, std::min((int)maxTokens, 320));
+    const int limit = generationLimit;
     int position = n;
     for (int step = 0; step < limit; ++step) {
         llama_token token = llama_sampler_sample(sampler, g_ctx, -1);
