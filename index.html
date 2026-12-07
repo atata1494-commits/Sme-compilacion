@@ -4959,27 +4959,33 @@ async function smePrepareLocalAssistantAtStartup(){
  };
  const finish=()=>{if(screen)screen.hidden=true;requireLocalAdmin()};
  if(!Capacitor.isNativePlatform()){finish();return}
- if(screen)screen.hidden=false;
- if(statusText)statusText.textContent='Comprobando si la inteligencia local ya está instalada…';
  let progressListener=null;
  try{
+  // En aperturas posteriores, el modelo ya verificado permanece en archivos privados.
+  // Ocultamos la pantalla de primera preparación y recargamos el motor en segundo plano.
+  const current=await SmeLocalModel.status();
+  if(current&&current.installed){
+   finish();
+   void SmeLocalModel.load().catch(error=>console.warn('No se pudo precargar el asistente local; se reintentará al conversar.',error));
+   return;
+  }
+  // La pantalla solo aparece cuando es necesario descargar o reparar el modelo.
+  if(screen)screen.hidden=false;
+  if(statusText)statusText.textContent='Preparando por primera vez la inteligencia local…';
   progressListener=await SmeLocalModel.addListener('downloadProgress',event=>{
    const total=Number(event&&event.totalBytes)||484220288;
    const received=Number(event&&event.receivedBytes)||0;
    setProgress(total>0?received/total*100:0,'Descargando inteligencia local: '+(received/1048576).toFixed(0)+' de '+(total/1048576).toFixed(0)+' MiB');
   });
-  let current=await SmeLocalModel.status();
-  if(!current||!current.installed){
-   setProgress(0,'Preparando el espacio seguro para la inteligencia local…');
-   const downloaded=await SmeLocalModel.ensureModel();
-   current=downloaded;
-  }else setProgress(100,'Modelo local encontrado y verificado.');
-  setProgress(100,'Cargando el asistente local en este teléfono…');
+  setProgress(0,'Preparando el espacio seguro para la inteligencia local…');
+  await SmeLocalModel.ensureModel();
+  setProgress(100,'Modelo local verificado. Cargando el asistente…');
   await SmeLocalModel.load();
   if(statusText)statusText.textContent='¡Todo listo! SME está preparado.';
   await new Promise(resolve=>setTimeout(resolve,450));
  }catch(error){
   console.warn('Preparación inicial de la inteligencia local no completada:',error);
+  if(screen)screen.hidden=false;
   if(statusText)statusText.textContent='No pudimos preparar la inteligencia local. Revisá tu conexión y podés reintentar. También podés entrar a SME y usar las funciones disponibles sin el modelo.';
   if(percent)percent.textContent='Preparación pendiente';
   if(actions)actions.hidden=false;
@@ -4991,7 +4997,6 @@ async function smePrepareLocalAssistantAtStartup(){
  }
  finish();
 }
-
 void smePrepareLocalAssistantAtStartup();
 
 </script>
