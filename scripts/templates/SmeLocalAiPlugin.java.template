@@ -3,6 +3,7 @@ package __PACKAGE__;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.os.Debug;
+import android.os.StatFs;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -68,13 +69,17 @@ public class SmeLocalAiPlugin extends Plugin {
                     call.resolve(existing);
                     return;
                 }
-                if (model.exists() && !model.delete()) throw new IOException("cannot_replace_invalid_model");
+                StatFs storage = new StatFs(getContext().getFilesDir().getAbsolutePath());
+                long requiredBytes = MAX_MODEL_BYTES + 64L * 1024L * 1024L;
+                if (storage.getAvailableBytes() < requiredBytes) {
+                    throw new IOException("insufficient_storage_for_local_model");
+                }
                 temporary = new File(getContext().getFilesDir(), model.getName() + ".part");
                 if (temporary.exists() && !temporary.delete()) throw new IOException("cannot_clear_partial_model");
                 connection = (HttpURLConnection) new URL(modelUrl).openConnection();
                 connection.setInstanceFollowRedirects(true);
                 connection.setConnectTimeout(20000);
-                connection.setReadTimeout(45000);
+                connection.setReadTimeout(120000);
                 connection.setRequestProperty("User-Agent", "SME-Android-LocalAI");
                 connection.connect();
                 int response = connection.getResponseCode();
@@ -96,6 +101,7 @@ public class SmeLocalAiPlugin extends Plugin {
                 if (temporary.length() <= 0 || !expectedSha256.equals(sha256(temporary))) {
                     throw new IOException("model_sha256_mismatch");
                 }
+                if (model.exists() && !model.delete()) throw new IOException("cannot_replace_invalid_model");
                 if (!temporary.renameTo(model)) throw new IOException("model_atomic_install_failed");
                 JSObject result = new JSObject();
                 result.put("path", model.getAbsolutePath());
