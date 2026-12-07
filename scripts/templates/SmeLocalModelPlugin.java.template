@@ -25,9 +25,16 @@ public final class SmeLocalModelPlugin extends Plugin {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private volatile boolean nativeReady = false;
 
-    static {
+    private static volatile boolean librariesLoaded = false;
+
+    private static synchronized void loadNativeLibraries() {
+        if (librariesLoaded) return;
+        System.loadLibrary("ggml-base");
+        System.loadLibrary("ggml-cpu");
+        System.loadLibrary("ggml");
         System.loadLibrary("llama");
         System.loadLibrary("sme_llama_jni");
+        librariesLoaded = true;
     }
 
     private static native boolean nativeLoad(String path, int context, int threads);
@@ -135,6 +142,7 @@ public final class SmeLocalModelPlugin extends Plugin {
     public void load(PluginCall call) {
         worker.execute(() -> {
             try {
+                loadNativeLibraries();
                 File file = modelFile();
                 if (!file.isFile() || file.length() != MODEL_BYTES || !MODEL_SHA256.equals(sha256(file))) {
                     throw new IllegalStateException("El modelo no está instalado o no superó la verificación.");
