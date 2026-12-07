@@ -1,0 +1,143 @@
+package __PACKAGE__;
+
+import android.os.Handler;
+import android.os.Looper;
+
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.security.MessageDigest;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+@CapacitorPlugin(name = "SmeLocalModel")
+public final class SmeLocalModelPlugin extends Plugin {
+    private static final String MODEL_NAME = "Qwen3-0.6B-Q4_K_M.gguf";
+    private static final String MODEL_URL = "https://huggingface.co/tauqir02/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf";
+    private static final long MODEL_BYTES = 484220288L;
+    private static final String MODEL_SHA256 = "373db06783953f0981572d008f183eb2167b93304f5adbf7c4ce6ed6a91ee437";
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+
+    private File modelFile() {
+        File directory = new File(getContext().getFilesDir(), "sme-models");
+        if (!directory.exists() && !directory.mkdirs()) {
+            throw new IllegalStateException("No se pudo crear el almacenamiento privado del modelo.");
+        }
+        return new File(directory, MODEL_NAME);
+    }
+
+    @PluginMethod
+    public void status(PluginCall call) {
+        worker.execute(() -> {
+            try {
+                File file = modelFile();
+                boolean valid = file.isFile() && file.length() == MODEL_BYTES && MODEL_SHA256.equals(sha256(file));
+                JSObject result = new JSObject();
+                result.put("installed", valid);
+                result.put("sizeBytes", valid ? file.length() : 0);
+                result.put("model", MODEL_NAME);
+                call.resolve(result);
+            } catch (Exception error) {
+                call.reject("No se pudo verificar el modelo local.", error);
+            }
+        });
+    }
+
+    @PluginMethod
+    public void ensureModel(PluginCall call) {
+        worker.execute(() -> {
+            HttpURLConnection connection = null;
+            File temporary = null;
+            try {
+                File destination = modelFile();
+                if (destination.isFile() && destination.length() == MODEL_BYTES
+                        && MODEL_SHA256.equals(sha256(destination))) {
+                    JSObject result = new JSObject();
+                    result.put("installed", true);
+                    result.put("downloaded", false);
+                    result.put("modelPath", destination.getAbsolutePath());
+                    call.resolve(result);
+                    return;
+                }
+                if (destination.exists() && !destination.delete()) {
+                    throw new IllegalStateException("No se pudo reemplazar el archivo de modelo inválido.");
+                }
+                temporary = new File(destination.getParentFile(), MODEL_NAME + ".part");
+                if (temporary.exists() && !temporary.delete()) {
+                    throw new IllegalStateException("No se pudo limpiar una descarga incompleta.");
+                }
+                connection = (HttpURLConnection) new URL(MODEL_URL).openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(120000);
+                connection.setInstanceFollowRedirects(true);
+                connection.setRequestProperty("User-Agent", "SME-Android-LocalAssistant/1.0");
+                int status = connection.getResponseCode();
+                if (status < 200 || status >= 300) {
+                    throw new IllegalStateException("El servidor del modelo respondió HTTP " + status + ".");
+                }
+                long announced = connection.getContentLengthLong();
+                if (announced > 0 && announced != MODEL_BYTES) {
+                    throw new IllegalStateException("El tamaño publicado del modelo no coincide con el esperado.");
+                }
+                long written = 0;
+                try (InputStream input = connection.getInputStream();
+                     FileOutputStream output = new FileOutputStream(temporary)) {
+                    byte[] buffer = new byte[1024 * 1024];
+                    int count;
+                    while ((count = input.read(buffer)) != -1) {
+                        written += count;
+                        if (written > MODEL_BYTES) {
+                            throw new IllegalStateException("La descarga superó el tamaño esperado.");
+                        }
+                        output.write(buffer, 0, count);
+                    }
+                    output.getFD().sync();
+                }
+                if (written != MODEL_BYTES || !MODEL_SHA256.equals(sha256(temporary))) {
+                    throw new IllegalStateException("La verificación SHA-256 del modelo no coincide. La descarga se descartó.");
+                }
+                if (!temporary.renameTo(destination)) {
+                    throw new IllegalStateException("No se pudo guardar el modelo verificado.");
+                }
+                JSObject result = new JSObject();
+                result.put("installed", true);
+                result.put("downloaded", true);
+                result.put("modelPath", destination.getAbsolutePath());
+                call.resolve(result);
+            } catch (Exception error) {
+                if (temporary != null && temporary.exists()) temporary.delete();
+                call.reject("No se pudo preparar el modelo local: " + error.getMessage(), error);
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        });
+    }
+
+    private static String sha256(File file) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        try (InputStream input = new FileInputStream(file)) {
+            byte[] buffer = new byte[1024 * 1024];
+            int count;
+            while ((count = input.read(buffer)) != -1) digest.update(buffer, 0, count);
+        }
+        StringBuilder output = new StringBuilder(64);
+        for (byte value : digest.digest()) output.append(String.format(java.util.Locale.ROOT, "%02x", value & 0xff));
+        return output.toString();
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        worker.shutdownNow();
+        super.handleOnDestroy();
+    }
+}
