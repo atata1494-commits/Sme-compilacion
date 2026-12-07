@@ -102,3 +102,5 @@ jobs:
             --title "SME APK de prueba ${GITHUB_SHA::7}" \
             --notes "APK de prueba generada automáticamente desde la rama ${GITHUB_REF_NAME}. Commit: ${GITHUB_SHA}. Instalar solo para pruebas." \
             --prerelease
+
+# Local assistant native build enabled for this test branch.
