@@ -407,6 +407,17 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("if(vehicleId&&!vehicle)", review)
 
 
+    def test_assistant_intent_regexes_use_real_word_boundaries(self):
+        help_request = SOURCE.split("function smeAssistantModuleHelpRequest", 1)[1].split("let smeAssistantMessages", 1)[0]
+        followup = SOURCE.split("function smeAssistantResolveFollowUp", 1)[1].split("function smeAssistantNavigate", 1)[0]
+        self.assertIn(r"/\b", help_request)
+        self.assertNotIn(r"/\\b", help_request)
+        self.assertIn(r"/\b", followup)
+        self.assertNotIn(r"/\\b", followup)
+        self.assertNotIn(r"\\s", followup)
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 
