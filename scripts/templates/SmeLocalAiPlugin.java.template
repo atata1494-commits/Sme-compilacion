@@ -1,0 +1,136 @@
+package __PACKAGE__;
+
+import android.app.ActivityManager;
+import android.content.Context;
+import android.os.Debug;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+@CapacitorPlugin(name = "SmeLocalAi")
+public class SmeLocalAiPlugin extends Plugin {
+    private static final long MIN_AVAILABLE_MEMORY = 1536L * 1024L * 1024L;
+    private static final long MAX_MODEL_BYTES = 600L * 1024L * 1024L;
+    private final ExecutorService inferenceQueue = Executors.newSingleThreadExecutor();
+    private volatile boolean modelLoaded = false;
+
+    static {
+        System.loadLibrary("sme_local_ai");
+    }
+
+    private static native boolean nativeLoadModel(String path, int threads, int contextTokens, int batchTokens, int microBatchTokens);
+    private static native String nativeGenerate(String prompt, int maxTokens);
+    private static native void nativeUnload();
+    private static native boolean nativeIsLoaded();
+
+    @PluginMethod
+    public void getStatus(PluginCall call) {
+        JSObject result = new JSObject();
+        ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
+        ActivityManager manager = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
+        if (manager != null) manager.getMemoryInfo(memory);
+        modelLoaded = nativeIsLoaded();
+        result.put("nativeAvailable", true);
+        result.put("modelLoaded", modelLoaded);
+        result.put("availableMemoryBytes", memory.availMem);
+        result.put("lowMemory", memory.lowMemory);
+        result.put("nativeHeapBytes", Debug.getNativeHeapAllocatedSize());
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public void loadModel(PluginCall call) {
+        String path = call.getString("path", "");
+        if (path == null || path.trim().isEmpty()) {
+            call.reject("model_path_required");
+            return;
+        }
+        File model = new File(path);
+        if (!model.isFile() || !model.canRead()) {
+            call.reject("model_file_unavailable");
+            return;
+        }
+        if (model.length() <= 0 || model.length() > MAX_MODEL_BYTES) {
+            call.reject("model_file_size_out_of_policy");
+            return;
+        }
+        ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
+        ActivityManager manager = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
+        if (manager == null) {
+            call.reject("memory_service_unavailable");
+            return;
+        }
+        manager.getMemoryInfo(memory);
+        if (memory.lowMemory || memory.availMem < MIN_AVAILABLE_MEMORY) {
+            call.reject("insufficient_free_memory");
+            return;
+        }
+        inferenceQueue.execute(() -> {
+            try {
+                boolean loaded = nativeLoadModel(path, 2, 2048, 64, 32);
+                modelLoaded = loaded;
+                if (!loaded) {
+                    call.reject("native_model_load_failed");
+                    return;
+                }
+                JSObject result = new JSObject();
+                result.put("loaded", true);
+                result.put("modelBytes", model.length());
+                result.put("threads", 2);
+                result.put("contextTokens", 2048);
+                call.resolve(result);
+            } catch (Throwable error) {
+                modelLoaded = false;
+                call.reject("local_model_load_failed", error);
+            }
+        });
+    }
+
+    @PluginMethod
+    public void generate(PluginCall call) {
+        String prompt = call.getString("prompt", "");
+        int maxTokens = call.getInt("maxTokens", 192);
+        if (prompt == null || prompt.trim().isEmpty()) {
+            call.reject("prompt_required");
+            return;
+        }
+        if (prompt.length() > 12000 || maxTokens < 1 || maxTokens > 192) {
+            call.reject("generation_limits_exceeded");
+            return;
+        }
+        if (!nativeIsLoaded()) {
+            call.reject("local_model_not_loaded");
+            return;
+        }
+        inferenceQueue.execute(() -> {
+            try {
+                String text = nativeGenerate(prompt, maxTokens);
+                if (text == null || text.trim().isEmpty()) {
+                    call.reject("empty_model_response");
+                    return;
+                }
+                JSObject result = new JSObject();
+                result.put("text", text);
+                call.resolve(result);
+            } catch (Throwable error) {
+                call.reject("local_generation_failed", error);
+            }
+        });
+    }
+
+    @PluginMethod
+    public void unload(PluginCall call) {
+        inferenceQueue.execute(() -> {
+            nativeUnload();
+            modelLoaded = false;
+            JSObject result = new JSObject();
+            result.put("unloaded", true);
+            call.resolve(result);
+        });
+    }
+}
