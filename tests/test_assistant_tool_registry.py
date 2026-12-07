@@ -444,7 +444,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
         for detail in (
             "precio único", "borrador conversacional es temporal",
             "Pendiente de aceptación", "Pendiente de revisión",
-            "administrador principal", "Esperar un repuesto",
+            "administrador principal", "esperar un repuesto",
             "Reposición del taller", "Comprado", "Recibido",
             "no lleva cliente, vehículo ni OT"
         ):
