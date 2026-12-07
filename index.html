@@ -4007,7 +4007,7 @@ async function smeAssistantOrchestrateWithOptions(raw,options={}){
   }
  }
  smeAssistantLastDecision={...decision,at:new Date().toISOString(),provider:providerId};
- return smeAssistantHandleLocalIntentWithOptions(raw,options);
+ return smeAssistantHandleLocalIntent(raw);
 }
 async function smeAssistantReply(raw){
  return smeAssistantOrchestrate(raw);
@@ -4055,8 +4055,7 @@ function smeAssistantHandleFriendlyConversation(raw,query){
  if(math){const a=Number(math[1].replace(',','.')),b=Number(math[3].replace(',','.')),op=math[2];let result=op==='+'?a+b:op==='-'?a-b:(op==='*'||op.toLowerCase()==='x'||op==='×')?a*b:(b===0?null:a/b);smeAssistantAppend(result===null?'No se puede dividir por cero.':String(a)+' '+op+' '+String(b)+' = '+String(Number(result.toFixed(8))));return true}
  return false;
 }
-function smeAssistantHandleLocalIntent(raw){return smeAssistantHandleLocalIntentWithOptions(raw,{});}
-function smeAssistantHandleLocalIntentWithOptions(raw,options={}){
+function smeAssistantHandleLocalIntent(raw,options={}){
  const query=smeAssistantNormalize(raw);if(!query)return;
  const greetedBefore=smeAssistantMessages.some(message=>message.who==='assistant'&&message.text.includes('Soy el Asistente SME.'));
  if(!options.userAlreadyAppended)smeAssistantAppend(raw,'user');
