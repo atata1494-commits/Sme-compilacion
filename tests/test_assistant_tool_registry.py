@@ -563,7 +563,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
 
     def test_reasoning_provider_is_local_and_gated_by_native_model_status(self):
         provider = SOURCE.split("const SME_ASSISTANT_REASONING_PROVIDER=", 1)[1].split("async function smeAssistantOrchestrate", 1)[0]
-        self.assertIn("SME_LOCAL_REASONING_PROVIDER", provider)
+        self.assertIn("createSmeLocalReasoningProvider", provider)
         self.assertIn("refreshStatus()", SOURCE)
         self.assertIn("local_model_not_ready", ADAPTER_SOURCE)
         self.assertIn("if (!this.isAvailable())", ADAPTER_SOURCE)
