@@ -28,6 +28,16 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("smeAssistantInvokeTool('get_approved_knowledge',{query:raw})", SOURCE)
         self.assertIn("smeAssistantApprovedKnowledge()", SOURCE)
 
+    def test_related_record_lookup_respects_each_module_permission(self):
+        self.assertIn("function smeAssistantDescribeRelatedContext(context)", SOURCE)
+        self.assertIn("smeAssistantCan('trabajos','view')", SOURCE)
+        self.assertIn("smeAssistantCan('vehiculos','view')", SOURCE)
+        self.assertIn("smeAssistantCan('clientes','view')", SOURCE)
+        self.assertIn("smeAssistantCan('presupuestos','view')", SOURCE)
+        self.assertIn("smeAssistantCan('pedidosRepuestos','view')", SOURCE)
+        self.assertIn("asksRelated", SOURCE)
+        self.assertIn("No voy a asumir que existe por compartir un vehículo o un cliente.", SOURCE)
+
     def test_opened_alert_keeps_record_context_for_natural_followups(self):
         self.assertIn("alertCategory:target.category,alertRecordId:String(record.id)", SOURCE)
         self.assertIn("y como sigo|como sigo|y ahora|y ese|y esa|y eso", SOURCE)
