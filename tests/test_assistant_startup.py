@@ -85,5 +85,22 @@ class AssistantMemoryTests(unittest.TestCase):
         self.assertIn("budgetId", restore)
 
 
+class AssistantPromptContextTests(unittest.TestCase):
+    def test_model_receives_device_local_datetime_and_timezone(self):
+        request = SOURCE.split("function smeAssistantBuildReasoningRequest", 1)[1].split(
+            "async function smeAssistantOrchestrate", 1
+        )[0]
+        self.assertIn("new Date().toLocaleString('es-AR'", request)
+        self.assertIn("timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone", request)
+
+    def test_greeting_rules_use_local_time_and_default_to_neutral_when_missing(self):
+        request = SOURCE.split("function smeAssistantBuildReasoningRequest", 1)[1].split(
+            "async function smeAssistantOrchestrate", 1
+        )[0]
+        self.assertIn("La fecha y hora local informadas en el contexto", request)
+        self.assertIn("usá un saludo neutro o no saludes", request)
+        self.assertIn("Respondé siempre en español rioplatense", request)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
