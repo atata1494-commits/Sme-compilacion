@@ -122,5 +122,30 @@ class AssistantWelcomeTests(unittest.TestCase):
         self.assertIn("hour<12?'¡Buen día':hour<20?'¡Buenas tardes':'¡Buenas noches'", welcome)
 
 
+class AssistantAlertFollowupTests(unittest.TestCase):
+    def test_natural_followups_keep_the_active_alert_context(self):
+        orchestrator = SOURCE.split("async function smeAssistantOrchestrate", 1)[1].split(
+            "function smeAssistantReply", 1
+        )[0]
+        local_intent = SOURCE.split("function smeAssistantHandleLocalIntent", 1)[1].split(
+            "function ", 1
+        )[0]
+        self.assertIn("alertFollowup", orchestrator)
+        self.assertIn("if(alertFollowup&&smeAssistantCurrentAlertContext)return smeAssistantHandleLocalIntent(raw)", orchestrator)
+        self.assertIn("como podemos solucionarlo", orchestrator)
+        self.assertIn("podemos resolverlo", orchestrator)
+        self.assertIn("solucionarlo", local_intent)
+        self.assertIn("smeAssistantCurrentAlertContext", local_intent)
+
+    def test_missing_parts_order_advice_checks_current_link_before_recommending(self):
+        local_intent = SOURCE.split("function smeAssistantHandleLocalIntent", 1)[1].split(
+            "function ", 1
+        )[0]
+        self.assertIn("work_parts_order_missing", local_intent)
+        self.assertIn("smeAssistantCan(context.category,'view')", local_intent)
+        self.assertIn("pedidosRepuestos", local_intent)
+        self.assertIn("No modifiqué ningún registro", local_intent)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
