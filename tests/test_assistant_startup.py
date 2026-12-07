@@ -114,5 +114,13 @@ class AssistantPromptContextTests(unittest.TestCase):
         self.assertIn("contextTokens:2048", request)
 
 
+class AssistantWelcomeTests(unittest.TestCase):
+    def test_nineteen_hour_greeting_is_afternoon_not_morning(self):
+        welcome = SOURCE.split("function smeAssistantAppendWelcome", 1)[1].split(
+            "function ", 1
+        )[0]
+        self.assertIn("hour<12?'¡Buen día':hour<20?'¡Buenas tardes':'¡Buenas noches'", welcome)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
