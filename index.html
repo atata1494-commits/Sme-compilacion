@@ -3400,6 +3400,15 @@ function smeAssistantCurrentContext(){
  const budget=budgetId?(db.presupuestos||[]).find(x=>String(x.id)===String(budgetId)):null;
  return {page:labels[page]||'la sección actual',work,vehicle,client,budget};
 }
+function smeAssistantAnalyzeVehicleHistory(context,query){
+ const canVehicles=smeAssistantCan('vehiculos','view'),canClients=smeAssistantCan('clientes','view'),canJobs=smeAssistantCan('trabajos','view'),canDiagnostics=smeAssistantCan('diagnosticos','view');
+ const vehicle=context.vehicle,client=context.client,lines=[];
+ if(vehicle&&canVehicles){lines.push('Vehículo identificado: '+vehicleName(vehicle.id));if(client&&canClients)lines.push('Cliente registrado: '+(client.nombre||'sin nombre'));}
+ if(vehicle&&canDiagnostics){const reports=(db.diagnosticos||[]).filter(item=>String(item.vehiculoId||'')===String(vehicle.id)).slice(-5);if(reports.length){lines.push('Antecedentes de diagnóstico registrados:');reports.forEach(report=>{const flags=[];DIAG_SECTIONS.forEach(section=>section.fields.forEach(field=>{const value=report.checks&&report.checks[field.id];if(value&&value.value&&!['OK','Normal','Bueno','Buena','Correcta','Funciona','Sin fuga','Sin holgura','Sin humo anormal','No','Todos OK'].includes(value.value))flags.push(field.label+': '+value.value)}));lines.push('· '+(report.fecha||'fecha no registrada')+' — '+(report.observaciones||'sin observaciones')+(flags.length?' — '+flags.slice(0,6).join('; '):''));});}else lines.push('No encuentro diagnósticos anteriores registrados para este vehículo.');}
+ if(vehicle&&canJobs){const jobs=(db.trabajos||[]).filter(item=>String(item.vehiculoId||'')===String(vehicle.id)).slice(-5);if(jobs.length){lines.push('Órdenes anteriores o actuales:');jobs.forEach(item=>lines.push('· OT '+(item.numero||item.id)+' — '+(item.estado||'sin estado')+' — '+(item.trabajo||item.problema||'sin descripción')))}}
+ const knowledge=smeAssistantRelevantKnowledge(query);if(knowledge.length){lines.push('Conocimiento aprobado relacionado:');knowledge.forEach(item=>lines.push('· '+item.record.titulo+': '+String(item.record.contenido||'').slice(0,900)));}
+ return lines;
+}
 function smeAssistantDescribeRelatedContext(context){
  const lines=[],work=context.work,vehicle=context.vehicle,client=context.client,budget=context.budget;
  const canJobs=smeAssistantCan('trabajos','view'),canVehicles=smeAssistantCan('vehiculos','view'),canClients=smeAssistantCan('clientes','view'),canBudgets=smeAssistantCan('presupuestos','view'),canParts=smeAssistantCan('pedidosRepuestos','view');
@@ -3868,6 +3877,20 @@ function smeAssistantHandleLocalIntent(raw){
  const asksAlertHelp=/\\b(que paso|que significa|por que|como resolver|como solucion|como arreglo|como corrijo|que tengo que hacer|como lo soluciono|como se soluciona|que hago con eso|y como sigo|como sigo|y ahora|y ese|y esa|y eso)\\b/.test(query);
  if(asksAlertHelp&&smeAssistantCurrentAlertContext){const context=smeAssistantCurrentAlertContext;if(!smeAssistantCan(context.category,'view')){smeAssistantCurrentAlertContext=null;smeAssistantAppend('No tenés permiso para consultar ese registro.');return}if(context.rule==='work_parts_order_missing'){const work=(db.trabajos||[]).find(item=>String(item.id)===String(context.recordId));if(!work){smeAssistantAppend('La orden ya no está disponible en los registros.');return}const number=work.numero||work.id;const activeRequest=(db.pedidosRepuestos||[]).some(item=>item&&item.tipo!=='taller'&&String(item.trabajoId||'')===String(work.id)&&!['entregado','cancelado','completado','cerrado'].includes(smeAssistantNormalize(item.estado)));if(activeRequest){smeAssistantAppend('Volví a revisar la OT '+number+' y ahora encuentro un pedido de repuestos activo vinculado. Si el aviso sigue visible, actualizá la consulta.');return}smeAssistantAppend('La OT '+number+' está marcada como «Esperando repuesto», pero no encuentro un pedido de repuestos de cliente activo vinculado. Revisá si el pedido ya existe y, si existe, comprobá que esté asociado a esta OT. Si todavía no existe, registralo desde Repuestos. No modifiqué ningún registro.');return}const finding=smeAssistantReadObservations().find(item=>item.key===context.key);if(finding){const advice=finding.rule==='work_parts_order_missing'?'Primero comprobá si el pedido de repuestos existe y está asociado a esta OT. Si no existe, preparalo desde Repuestos. Después verificá el estado real de la orden.':'Revisá el dato señalado en el registro, contrastalo con la información relacionada y corregilo desde el módulo correspondiente si tenés permiso. Si el dato ya fue corregido, actualizá la revisión para comprobar si la observación desaparece.';smeAssistantAppend(finding.detail+'\\n\\nSiguiente paso sugerido: '+advice+'\\n\\nNo modifiqué ningún registro.');return}}
  if(/^(hola|buen dia|buenas|buenas tardes|buenas noches|que tal|como estas|como va)$/.test(query)){smeAssistantAppend(greetedBefore?'¡Hola de nuevo! ¿Qué necesitás resolver?':'¡Hola! ¿Qué necesitás resolver en el taller? Puedo ayudarte a revisar pendientes, consultar información o preparar un borrador.');return;}
+ const asksDiagnosis=/\\b(diagnostico|diagnosticar|falla|fallo|falla mecanica|averia|averiado|no arranca|no enciende|hace ruido|humea|pierde aceite|pierde agua|se recalienta|tironea|ratea|vibra|pierde fuerza|consume mucho)\\b/.test(query);
+ if(asksDiagnosis){
+  const context=smeAssistantCurrentContext();
+  if(context.vehicle&&!smeAssistantCan('vehiculos','view')){smeAssistantAppend('No tenés permiso para consultar los datos de ese vehículo.');return;}
+  const history=smeAssistantAnalyzeVehicleHistory(context,query);
+  const safety=/\\b(freno|frenos|direccion|dirección|airbag|combustible|fuga|recalienta|temperatura|rueda|neumatico|neumático)\\b/.test(query);
+  let response='Puedo ayudarte a ordenar el diagnóstico, pero primero separo los datos comprobados de las hipótesis.';
+  if(history.length)response+='\\n\\nDatos y antecedentes disponibles:\\n'+history.join('\\n');
+  else response+='\\n\\nTodavía no tengo un vehículo identificado ni antecedentes suficientes para relacionar esta falla.';
+  response+='\\n\\nPara orientar la revisión necesito: vehículo (marca, modelo, año y motor), síntoma exacto, cuándo aparece (en frío, caliente, ralentí, acelerando o circulando), testigos o códigos OBD y qué comprobaciones ya hiciste.';
+  if(safety)response+='\\n\\nPrecaución: como puede involucrar un sistema crítico, no uses el vehículo ni continúes la prueba si hay pérdida de frenos, dirección anormal, fuga de combustible, sobretemperatura o riesgo para las personas. Primero asegurá el vehículo y verificá la condición de forma segura.';
+  response+='\\n\\nCon esos datos te propongo una secuencia de pruebas, indicando qué resultado confirma o descarta cada hipótesis. No voy a presentar una causa como confirmada sin mediciones o inspección.';
+  smeAssistantAppend(response);return;
+ }
  const asksAudit=/\\b(historial|auditoria|modific(o|aron|acion|aciones)|cambi(o|os|aron|ada|ado)|quien\\s+(?:la\\s+)?(?:cambio|modifico|actualizo)|cuando\\s+(?:(?:se|la)\\s+)?(?:cambio|modifico|actualizo))\\b/.test(query);
  if(asksAudit){
   const context=smeAssistantCurrentContext();
