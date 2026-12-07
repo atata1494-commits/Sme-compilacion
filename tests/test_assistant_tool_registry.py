@@ -245,7 +245,8 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("list.length===1?' asunto':' asuntos'", formatter)
         self.assertIn("replace(/[.!?…]+$/,'')", formatter)
         self.assertIn("items.join(' · ')+'. Los vemos por partes.'", formatter)
-        self.assertIn("smeAssistantFormatAlertSummary(state.alerts)", SOURCE)
+        self.assertIn("smeAssistantFormatAlertSummary(alerts)", SOURCE)
+        self.assertIn("smeAssistantAppendWelcome(state,context,firstName)", SOURCE)
         self.assertNotIn("asunto(s)", SOURCE)
 
     def test_greeting_after_initial_introduction_does_not_repeat_full_presentation(self):
