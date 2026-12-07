@@ -3147,7 +3147,7 @@ function smeAssistantRestoreConversation(){
   const messages=Array.isArray(saved&&saved.messages)?saved.messages:[];
   const savedContext=saved&&saved.contextMemory;
   if(savedContext&&String(savedContext.userId||'')===String(smeCurrentUser&&smeCurrentUser.id||'')
-      &&Number(savedContext.at)>0&&Date.now()-Number(savedContext.at)<30*60*1000){
+      &&Number(savedContext.at)>0&&Date.now()-Number(savedContext.at)<7*24*60*60*1000){
    const allowed=['workId','vehicleId','clientId','budgetId','alertKey','alertCategory','alertRecordId'];
    const restored={userId:String(savedContext.userId),at:Number(savedContext.at)};
    allowed.forEach(field=>{if(savedContext[field]!=null)restored[field]=String(savedContext[field]).slice(0,160)});
