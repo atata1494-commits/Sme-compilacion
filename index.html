@@ -3739,7 +3739,7 @@ function smeAssistantOpen(){
  if(!smeAuthenticated||!smeCurrentUser)return;
  const panel=document.getElementById('smeAssistantPanel'),launcher=document.getElementById('smeAssistantLauncher');
  panel.hidden=!panel.hidden;launcher.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)smeAssistantSetState('attentive');
- if(!panel.hidden){smeAssistantRestoreConversation();if(!smeAssistantMessages.length){const state=smeAssistantStatus(),context=smeAssistantCurrentContext(),firstName=String(smeCurrentUser.name||smeCurrentUser.username||'').split(' ')[0];smeAssistantAppendWelcome(state,context,firstName);smeAssistantSuggestions()}}
+ if(!panel.hidden){smeAssistantRestoreConversation();if(!smeAssistantMessages.length){const state=smeAssistantStatus(),context=smeAssistantCurrentContext(),firstName=String(smeCurrentUser.name||smeCurrentUser.username||'').split(' ')[0];smeAssistantAppendWelcome(state,context,firstName)}smeAssistantSuggestions()}
 }
 function smeAssistantPrepareBudgetDraft(raw){
  const normalized=smeAssistantNormalize(raw);
