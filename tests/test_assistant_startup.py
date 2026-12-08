@@ -46,6 +46,25 @@ class AssistantStartupTests(unittest.TestCase):
         self.assertIn("proceed.onclick=finish", STARTUP)
 
 
+class AssistantBackgroundDownloadFlowTests(unittest.TestCase):
+    def test_assistant_does_not_wait_for_the_entire_model_download_before_replying(self):
+        orchestrator = SOURCE.split("async function smeAssistantOrchestrate", 1)[1].split(
+            "function smeAssistantReply", 1
+        )[0]
+        self.assertIn("const download=await plugin.ensureModel()", orchestrator)
+        self.assertIn("download&&download.installed", orchestrator)
+        self.assertIn("La inteligencia local se está descargando en segundo plano", orchestrator)
+        self.assertIn("return smeAssistantHandleLocalIntent(raw,true)", orchestrator)
+        self.assertIn("await plugin.generate({prompt})", orchestrator)
+
+    def test_resume_checks_download_manager_and_loads_verified_model(self):
+        self.assertIn("document.addEventListener('visibilitychange'", STARTUP)
+        self.assertIn("SmeLocalModel.status()", STARTUP)
+        self.assertIn("if(state&&state.installed)return SmeLocalModel.load()", STARTUP)
+        self.assertIn("DownloadManager.STATUS_SUCCESSFUL", PLUGIN_SOURCE)
+        self.assertIn("manager.remove(downloadId)", PLUGIN_SOURCE)
+
+
 class AssistantMemoryTests(unittest.TestCase):
     def test_history_is_scoped_to_the_authenticated_user(self):
         self.assertIn("function smeAssistantMemoryKey()", SOURCE)
