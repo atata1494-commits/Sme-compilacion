@@ -557,7 +557,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("if(decision.requiresModel&&plugin)", orchestrator)
         self.assertIn("await plugin.status()", orchestrator)
         self.assertIn("await plugin.load()", orchestrator)
-        self.assertIn("await plugin.generate({prompt})", orchestrator)
+        self.assertIn("await plugin.generate({prompt,requestId})", orchestrator)
         self.assertIn("sme-local-qwen3", orchestrator)
         self.assertIn("proveedor nulo conserva el fallback", orchestrator)
         self.assertNotIn("fetch(", orchestrator)
