@@ -205,11 +205,20 @@ form button{margin-top:10px;width:100%}
 .sme-assistant-head-copy{flex:1;min-width:0}.sme-assistant-head-copy strong{display:block;font:600 15px Georgia,serif;color:#e8d3ac}.sme-assistant-head-copy small{display:none}
 .sme-assistant-close{border:0;background:transparent;color:#e8d7b8;font-size:21px;line-height:1;padding:4px 7px;min-width:30px;min-height:30px}
 .sme-assistant-messages{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:13px;display:flex;flex-direction:column;gap:10px}
-.sme-assistant-turn{display:flex;align-items:flex-end;gap:6px;align-self:flex-start;max-width:100%;width:auto}
-.sme-assistant-turn>.sme-assistant-message{max-width:min(94%,calc(100% - 40px))}
-.sme-assistant-companion{width:32px;height:43px;flex:0 0 32px;display:flex;align-items:flex-end;justify-content:center;opacity:.92;pointer-events:none}
-.sme-assistant-companion svg{display:block;width:30px;height:42px;overflow:visible}
-.sme-assistant-turn .sme-assistant-message{align-self:flex-end}
+.sme-assistant-messages{position:relative}
+.sme-assistant-turn{display:contents}
+.sme-assistant-turn>.sme-assistant-message{max-width:calc(100% - 30px);margin-left:29px}
+.sme-assistant-companion{position:absolute;left:3px;bottom:8px;width:25px;height:36px;display:flex;align-items:flex-end;justify-content:center;opacity:.96;pointer-events:none;z-index:3}
+.sme-assistant-companion svg{display:block;width:24px;height:34px;overflow:visible;transform-origin:50% 85%;animation:smeAutomatonIdle 4.8s ease-in-out infinite}
+.sme-assistant-companion .sme-auto-eye{transform-box:fill-box;transform-origin:center;animation:smeAutomatonBlink 5.2s ease-in-out infinite}
+.sme-assistant-companion .sme-auto-antenna{transform-origin:24px 5px;animation:smeAutomatonAntenna 3.6s ease-in-out infinite}
+.sme-assistant-message.assistant.sme-latest-assistant::before,.sme-assistant-thinking::before{content:"";position:absolute;left:-7px;bottom:13px;width:12px;height:12px;background:#303a34;border-left:1px solid #4c5145;border-bottom:1px solid #4c5145;transform:rotate(45deg);border-bottom-left-radius:2px}
+.sme-assistant-message.assistant.sme-latest-assistant,.sme-assistant-thinking{position:relative;margin-left:29px;max-width:calc(100% - 30px)}
+.sme-assistant-thinking::before{background:#303a34;border-color:#625b47}
+@keyframes smeAutomatonIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes smeAutomatonBlink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.12)}}
+@keyframes smeAutomatonAntenna{0%,88%,100%{transform:rotate(0)}92%{transform:rotate(9deg)}96%{transform:rotate(-6deg)}}
+@media(prefers-reduced-motion:reduce){.sme-assistant-companion svg,.sme-assistant-companion .sme-auto-eye,.sme-assistant-companion .sme-auto-antenna{animation:none!important}}
 .sme-assistant-message{max-width:94%;padding:10px 12px;border-radius:12px;background:#303a34;border:1px solid #4c5145;font-size:13px;line-height:1.48;white-space:pre-wrap;overflow-wrap:anywhere}
 .sme-assistant-message.user{align-self:flex-end;background:#244344;border-color:#466766}
 .sme-assistant-message.assistant{align-self:flex-start}
@@ -3223,7 +3232,7 @@ function smeAssistantRestoreConversation(){
    const item=smeAssistantMessageRow(message.who,message.text);
    box.appendChild(item);
   }
-  box.scrollTop=box.scrollHeight;
+  smeAssistantEnsureCompanion(box);box.scrollTop=box.scrollHeight;
  }
  return true;
 }
@@ -3323,7 +3332,7 @@ function smeAssistantShowThinking(message='Estoy revisando tu consulta…'){
   indicator.append(dots,label);box.appendChild(indicator);
  }
  const label=indicator.querySelector('[data-assistant-thinking-label]');if(label)label.textContent=message;
- box.scrollTop=box.scrollHeight;smeAssistantSetState('thinking');
+ smeAssistantEnsureCompanion(box);box.scrollTop=box.scrollHeight;smeAssistantSetState('thinking');
 }
 function smeAssistantHideThinking(){
  document.getElementById('smeAssistantMessages')?.querySelector('[data-assistant-thinking]')?.remove();
@@ -3350,11 +3359,17 @@ function smeAssistantMessageRow(who,text){
  smeAssistantRenderAssistantText(item,text);
  const turn=document.createElement('div');turn.className='sme-assistant-turn';turn.appendChild(item);return turn;
 }
-function smeAssistantAttachCompanion(turn){
- if(!turn||!turn.classList||!turn.classList.contains('sme-assistant-turn'))return;
- const companion=document.createElement('span');companion.className='sme-assistant-companion';companion.setAttribute('aria-hidden','true');
- companion.innerHTML='<svg viewBox="0 0 48 64" aria-hidden="true"><path d="M24 4V1M21 2h6" stroke="#c59a58" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="5" r="2.5" fill="#b98743" stroke="#e1bd79" stroke-width="1"/><rect x="11" y="9" width="26" height="20" rx="7" fill="#173638" stroke="#b58a4e" stroke-width="2"/><path d="M16 20q3-4 6 0M26 20q3-4 6 0" fill="none" stroke="#e1bd79" stroke-width="1.8" stroke-linecap="round"/><path d="M21 24h6" stroke="#c59a58" stroke-width="1.4" stroke-linecap="round"/><rect x="13" y="31" width="22" height="18" rx="5" fill="#24413a" stroke="#b58a4e" stroke-width="2"/><path d="M13 35 7 44M35 35l6 9" stroke="#c59a58" stroke-width="2.5" stroke-linecap="round"/><circle cx="7" cy="45" r="2" fill="#c59a58"/><circle cx="41" cy="45" r="2" fill="#c59a58"/><rect x="20" y="36" width="8" height="6" rx="1.5" fill="#a8793d" stroke="#e0bd79" stroke-width=".8"/><path d="M18 49 16 59h6l2-8 2 8h6l-2-10" fill="#263d36" stroke="#b58a4e" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 60h8M26 60h8" stroke="#c59a58" stroke-width="2" stroke-linecap="round"/></svg>';
- turn.insertBefore(companion,turn.firstChild);
+function smeAssistantEnsureCompanion(box){
+ if(!box)return;
+ let companion=box.querySelector(':scope > .sme-assistant-companion');
+ if(!companion){
+  companion=document.createElement('span');companion.className='sme-assistant-companion';companion.setAttribute('aria-hidden','true');
+  companion.innerHTML='<svg viewBox="0 0 48 64" aria-hidden="true"><g class="sme-auto-antenna"><path d="M24 4V1M21 2h6" stroke="#c59a58" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="5" r="2.5" fill="#b98743" stroke="#e1bd79" stroke-width="1"/></g><rect x="11" y="9" width="26" height="20" rx="7" fill="#173638" stroke="#b58a4e" stroke-width="2"/><g class="sme-auto-eye"><path d="M16 20q3-4 6 0M26 20q3-4 6 0" fill="none" stroke="#e1bd79" stroke-width="1.8" stroke-linecap="round"/></g><path d="M21 24h6" stroke="#c59a58" stroke-width="1.4" stroke-linecap="round"/><rect x="13" y="31" width="22" height="18" rx="5" fill="#24413a" stroke="#b58a4e" stroke-width="2"/><path d="M13 35 7 44M35 35l6 9" stroke="#c59a58" stroke-width="2.5" stroke-linecap="round"/><circle cx="7" cy="45" r="2" fill="#c59a58"/><circle cx="41" cy="45" r="2" fill="#c59a58"/><rect x="20" y="36" width="8" height="6" rx="1.5" fill="#a8793d" stroke="#e0bd79" stroke-width=".8"/><path d="M18 49 16 59h6l2-8 2 8h6l-2-10" fill="#263d36" stroke="#b58a4e" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 60h8M26 60h8" stroke="#c59a58" stroke-width="2" stroke-linecap="round"/></svg>';
+  box.appendChild(companion);
+ }
+ const latest=box.querySelectorAll('.sme-assistant-message.assistant');
+ latest.forEach(node=>node.classList.remove('sme-latest-assistant'));
+ if(latest.length)latest[latest.length-1].classList.add('sme-latest-assistant');
 }
 function smeAssistantAppend(text,who='assistant',actions=[]){
  if(who==='assistant')smeAssistantHideThinking();
@@ -3364,7 +3379,7 @@ function smeAssistantAppend(text,who='assistant',actions=[]){
  if(smeAssistantMessages.length>SME_ASSISTANT_MEMORY_LIMIT)smeAssistantMessages.splice(0,smeAssistantMessages.length-SME_ASSISTANT_MEMORY_LIMIT);
  smeAssistantPersistConversation();
  const box=document.getElementById('smeAssistantMessages');if(!box)return;
- const item=smeAssistantMessageRow(who,messageText);if(who==='assistant'){box.querySelectorAll('.sme-assistant-companion').forEach(node=>node.remove());smeAssistantAttachCompanion(item)}box.appendChild(item);
+ const item=smeAssistantMessageRow(who,messageText);box.appendChild(item);smeAssistantEnsureCompanion(box);
  if(actions.length){const actionRow=document.createElement('div');actionRow.className='sme-assistant-message-actions';actions.forEach(action=>{const b=document.createElement('button');b.type='button';b.textContent=action.label;if(action.copyText)b.dataset.assistantCopy=action.copyText;else if(action.assistantDraft){b.dataset.assistantDraft='true';b._assistantDraft=action.assistantDraft}else if(action.discardAssistantDraft)b.dataset.assistantDiscardDraft='true';else if(action.discardAssistantTaskDraft)b.dataset.assistantDiscardTaskDraft='true';else if(action.key)b.dataset.assistantGo=action.key;actionRow.appendChild(b)});item.appendChild(actionRow)}
  box.scrollTop=box.scrollHeight;
 }
