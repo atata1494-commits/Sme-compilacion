@@ -4795,7 +4795,61 @@ function smeShowContextHelp(){const map={inicio:['Inicio','Acá encontrás un re
 taller:['Taller','Recepción, diagnóstico y coordinación diaria del equipo están agrupados en esta sección. Cada acción sigue respetando los permisos de tu cuenta.'],
 gestion:['Gestión','Presupuestos, caja, cuentas corrientes, agenda y tiempos de mano de obra están agrupados acá; la tarifa la decide el taller y las referencias no cambian precios automáticamente.'],
 mas:['Más','Usuarios y respaldos quedan en una zona separada para que no ocupen espacio en las secciones de uso diario. La restauración completa requiere autorización del administrador principal.'],
-respaldos:['Respaldos y restauración','Usá JSON para una copia transportable que combina registros nuevos. Usá SQLite para una recuperación integral: restaurar esta copia reemplaza la base actual después de una validación y confirmación del administrador principal. Guardá una copia fuera del teléfono.']};const item=map[page]||['Ayuda de SME','Consultá esta ayuda para orientarte. Las acciones disponibles dependen de los permisos de tu cuenta; si necesitás una función que no aparece, consultá al administrador.'];smeShowInfoDialog(item[0],'<p>'+esc(item[1])+'</p>'+(page==='mas'?'<p>Usuarios, permisos y respaldos.</p>':page==='registros'?'<p>Clientes, vehículos y órdenes de trabajo.</p>':page==='taller'?'<p>Recepción, diagnóstico y coordinación.</p>':page==='gestion'?'<p>Presupuestos, tiempos de mano de obra, caja, cuentas y agenda.</p>':page==='respaldos'?'<p>Copias portables, recuperación completa y respaldos locales automáticos.</p>':''))}
+respaldos:['Respaldos y restauración','Usá JSON para una copia transportable que combina registros nuevos. Usá SQLite para una recuperación integral: restaurar esta copia reemplaza la base actual después de una validación y confirmación del administrador principal. Guardá una copia fuera del teléfono.']};const item=map[page]||['Ayuda de SME','Consultá esta ayuda para orientarte. Las acciones disponibles dependen de los permisos de tu cuenta; si necesitás una función que no aparece, consultá al administrador.'];smeShowInfoDialog(item[0],'<p>'+esc(item[1])+'</p>'+(page==='mas'?'<p>Usuarios, permisos y respaldos.</p>':page==='registros'?'<p>Clientes, vehículos y órdenes de trabajo.</p>':page==='taller'?'<p>Recepción, diagnóstico y coordinación.</p>':page==='gestion'?'<p>Presupuestos, tiempos de mano de obra, caja, cuentas y agenda.</p>':page==='respaldos'?'<p>Copias portables, recuperación completa y respaldos locales automáticos.</p>':'' )+'<div class="sme-detailed-tour-help"><button type="button" class="secondary" id="smeReplayDetailedTour">Ver recorrido completo de SME</button></div>')}
+function smeDetailedTourKey(){return 'sme_detailed_tour_v1_'+String(smeCurrentUser?.id||smeCurrentUser?.username||'usuario')}
+function smeReadDetailedTourState(){try{return JSON.parse(localStorage.getItem(smeDetailedTourKey())||'{}')}catch(_){return {}}}
+function smeWriteDetailedTourState(state){try{localStorage.setItem(smeDetailedTourKey(),JSON.stringify(state))}catch(_){}}
+const smeDetailedTourSteps=[
+ ['Un repaso más completo','Bien, ya conocés algo de SME y estás en ambiente. Hagamos un repaso tranquilo para que puedas ubicar cada herramienta, entender para qué sirve y despejar algunas incertidumbres. Este recorrido es independiente de la bienvenida inicial.'],
+ ['Clientes y vehículos','En Registros vas a encontrar clientes, empresas y vehículos. Desde cada ficha podés consultar la información relacionada y seguir el historial, según los permisos de tu usuario. Antes de guardar, verificá identidad, patente y titular.'],
+ ['Recepción y órdenes de trabajo','En Taller se organiza el ingreso de vehículos, las recepciones, los diagnósticos y las órdenes de trabajo. La orden reúne el motivo de ingreso, lo que se revisó, las tareas y su estado. Conviene dejar asentado lo observado y separar lo confirmado de lo pendiente.'],
+ ['Presupuestos y gestión','En Gestión están los presupuestos, los tiempos de mano de obra, caja, cuentas y agenda. Revisá conceptos, importes y totales antes de compartir o registrar. Las referencias ayudan a consultar; no reemplazan el criterio ni las decisiones del taller.'],
+ ['Equipo, tareas y respaldos','Las tareas, avisos, autorizaciones y control horario ayudan a coordinar el trabajo. En Más se administran usuarios, permisos y respaldos. Cada persona debe usar su propia cuenta y las acciones disponibles dependen de sus permisos. Las copias de seguridad deben conservarse también fuera del teléfono.'],
+ ['El asistente de SME','El asistente es un compañero de trabajo dentro de la aplicación. Podés escribirle con tus propias palabras, corregir lo que dijiste y pedirle ayuda para orientarte o trabajar con información de SME. También puede señalar asuntos pendientes y enlazar registros cuando tu usuario tenga permiso. Si algo no queda claro, podés explicárselo de otra manera.']
+];
+let smeDetailedTourIndex=0;
+function smeCloseDetailedTour(completed=false){
+ const state=smeReadDetailedTourState();
+ if(completed){state.completed=true;state.completedAt=new Date().toISOString()}
+ smeWriteDetailedTourState(state);
+ smeCloseInfoDialog();
+}
+function smeShowDetailedTourStep(index){
+ smeDetailedTourIndex=Math.max(0,Math.min(smeDetailedTourSteps.length-1,Number(index)||0));
+ const [heading,copy]=smeDetailedTourSteps[smeDetailedTourIndex];
+ const last=smeDetailedTourIndex===smeDetailedTourSteps.length-1;
+ const body='<p>'+esc(copy)+'</p><p class="muted">Paso '+(smeDetailedTourIndex+1)+' de '+smeDetailedTourSteps.length+'</p>';
+ smeShowInfoDialog(heading,body,last?'Finalizar':'Siguiente','Ahora no, quizás más adelante');
+ const overlay=document.querySelector('.sme-info-overlay');
+ overlay?.querySelector('[data-info-primary]')?.addEventListener('click',()=>{
+  if(last){smeCloseDetailedTour(true);return}
+  smeShowDetailedTourStep(smeDetailedTourIndex+1);
+ });
+ overlay?.querySelector('[data-info-secondary]')?.addEventListener('click',()=>smeCloseDetailedTour(false));
+}
+function smeStartDetailedTour(){smeCloseInfoDialog();smeShowDetailedTourStep(0)}
+function smeOfferFifthEntryTour(){
+ if(!smeAuthenticated||!smeCurrentUser)return;
+ const state=smeReadDetailedTourState();
+ state.loginCount=(Number(state.loginCount)||0)+1;
+ smeWriteDetailedTourState(state);
+ if(state.loginCount<5||state.prompted)return;
+ const show=()=>{
+  if(!smeAuthenticated||!smeCurrentUser)return;
+  if(document.querySelector('.sme-info-overlay')){setTimeout(show,700);return}
+  const latest=smeReadDetailedTourState();
+  if(latest.prompted)return;
+  latest.prompted=true;smeWriteDetailedTourState(latest);
+  smeShowInfoDialog('Ya conocés un poco más de SME','<p>Bien, ya viste algo de la aplicación y estás en ambiente. Ahora podemos hacer un repaso más completo para que conozcas mejor sus herramientas y despejes dudas.</p><p>El recorrido es opcional y podés volver a abrirlo desde Ayuda cuando quieras.</p>','Hacer el recorrido','Ahora no, quizás más adelante');
+  const overlay=document.querySelector('.sme-info-overlay');
+  overlay?.querySelector('[data-info-primary]')?.addEventListener('click',smeStartDetailedTour);
+  overlay?.querySelector('[data-info-secondary]')?.addEventListener('click',smeCloseInfoDialog);
+ };
+ setTimeout(show,900);
+}
+document.addEventListener('click',event=>{
+ if(event.target.closest('#smeReplayDetailedTour')){event.preventDefault();smeStartDetailedTour()}
+});
 function smeWelcomeKey(){return 'sme_welcome_state_v3_'+String(smeCurrentUser?.id||smeCurrentUser?.username||'usuario')}
 function smeReadWelcomeState(){try{return JSON.parse(localStorage.getItem(smeWelcomeKey())||'{}')}catch(_){return {}}}
 function smeWriteWelcomeState(state){try{localStorage.setItem(smeWelcomeKey(),JSON.stringify(state))}catch(_){}}
@@ -4991,7 +5045,7 @@ function smeRenderVisualTourStep(){
  document.addEventListener('keydown',onKey);svg.dataset.keyHandler='smeTourKeyHandler';window.smeTourKeyHandler=onKey;
 }
 function smeShowWelcomeReminder(){smeShowInfoDialog('¿Querés hacer el recorrido?','<p>Podés conocer las funciones más útiles de SME en unos pocos pasos.</p><p><strong>Este es el último recordatorio.</strong> Si lo rechazás, no volveremos a ofrecerte el recorrido.</p>','Ver recorrido','Ahora no');const overlay=document.querySelector('.sme-info-overlay');overlay?.querySelector('[data-info-primary]')?.addEventListener('click',()=>smeShowWelcomeTourStep(0));overlay?.querySelector('[data-info-secondary]')?.addEventListener('click',()=>{smeCloseInfoDialog();smeShowInfoDialog('¿Descartar el recorrido definitivamente?','<p>Esta es la última oportunidad de iniciar el recorrido guiado. Si confirmás, no volverá a aparecer.</p>','Volver al recorrido','No, gracias');const confirm=document.querySelector('.sme-info-overlay');confirm?.querySelector('[data-info-primary]')?.addEventListener('click',()=>smeShowWelcomeTourStep(0));confirm?.querySelector('[data-info-secondary]')?.addEventListener('click',()=>{const state=smeReadWelcomeState();state.reminderDismissed=true;state.completed=true;state.skipped=false;smeWriteWelcomeState(state);smeCloseInfoDialog()})})}
-function smeShowWelcomeIfNeeded(){if(!smeAuthenticated||!smeCurrentUser)return;const state=smeReadWelcomeState();state.loginCount=(Number(state.loginCount)||0)+1;smeWriteWelcomeState(state);if(state.completed)return;if(!state.skipped){smeShowInfoDialog('Bienvenido a SME','<p><strong>Servicios Mecánicos Enzo</strong></p><p>Un espacio para organizar el trabajo, cuidar los detalles y tener cada cosa en su lugar.</p><p>¿Querés hacer un recorrido rápido para conocer las partes más útiles de SME?</p>','Comenzar','Omitir por ahora');const overlay=document.querySelector('.sme-info-overlay');overlay?.querySelector('[data-info-primary]')?.addEventListener('click',()=>smeShowWelcomeTourStep(0));overlay?.querySelector('[data-info-secondary]')?.addEventListener('click',smeSkipWelcome);return}if(state.skipped&&state.loginCount>=((Number(state.skippedAt)||1)+2)&&!state.reminderDismissed){state.reminderShown=true;smeWriteWelcomeState(state);smeShowWelcomeReminder()}}
+function smeShowWelcomeIfNeeded(){if(!smeAuthenticated||!smeCurrentUser)return;smeOfferFifthEntryTour();const state=smeReadWelcomeState();state.loginCount=(Number(state.loginCount)||0)+1;smeWriteWelcomeState(state);if(state.completed)return;if(!state.skipped){smeShowInfoDialog('Bienvenido a SME','<p><strong>Servicios Mecánicos Enzo</strong></p><p>Un espacio para organizar el trabajo, cuidar los detalles y tener cada cosa en su lugar.</p><p>¿Querés hacer un recorrido rápido para conocer las partes más útiles de SME?</p>','Comenzar','Omitir por ahora');const overlay=document.querySelector('.sme-info-overlay');overlay?.querySelector('[data-info-primary]')?.addEventListener('click',()=>smeShowWelcomeTourStep(0));overlay?.querySelector('[data-info-secondary]')?.addEventListener('click',smeSkipWelcome);return}if(state.skipped&&state.loginCount>=((Number(state.skippedAt)||1)+2)&&!state.reminderDismissed){state.reminderShown=true;smeWriteWelcomeState(state);smeShowWelcomeReminder()}}
 document.getElementById('smeHelpButton')?.addEventListener('click',smeShowContextHelp);smeAssistantInit();document.addEventListener('keydown',e=>{if(e.key==='Escape')smeCloseInfoDialog()});
 
 // Mantiene visible el campo al tocarlo, antes de empezar a escribir, incluso al final de formularios.
