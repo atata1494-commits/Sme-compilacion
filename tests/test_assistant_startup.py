@@ -111,7 +111,7 @@ class AssistantPromptContextTests(unittest.TestCase):
         self.assertIn("smeAssistantMessages.slice(0,-1).slice(-8)", request)
         self.assertIn("safeText(message.text,600)", request)
         self.assertIn("userMessage:safeText(raw,1000)", request)
-        self.assertIn("contextTokens:4096", request)
+        self.assertIn("contextTokens:3072", request)
 
 
 class AssistantWelcomeTests(unittest.TestCase):
