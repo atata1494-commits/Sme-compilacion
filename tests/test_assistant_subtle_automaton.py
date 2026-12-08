@@ -6,7 +6,9 @@ SOURCE = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding
 def test_chat_uses_one_fixed_corner_companion_not_one_avatar_per_message():
     assert "function smeAssistantEnsureCompanion(box)" in SOURCE
     assert "box.appendChild(companion)" in SOURCE
-    assert ".sme-assistant-companion{position:sticky" in SOURCE
+    assert ".sme-assistant-companion{position:relative" in SOURCE
+    assert "suggestions.insertBefore(companion,suggestions.firstChild)" in SOURCE
+    assert "box.appendChild(toggle)" in SOURCE
     assert "function smeAssistantAttachCompanion" not in SOURCE
     assert 'id="smeAssistantPanel"' in SOURCE
 
