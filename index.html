@@ -3330,6 +3330,22 @@ function smeAssistantShowThinking(message='Estoy revisando tu consulta…'){
 function smeAssistantHideThinking(){
  document.getElementById('smeAssistantMessages')?.querySelector('[data-assistant-thinking]')?.remove();
 }
+function smeAssistantPendingGenerationKey(){const key=smeAssistantMemoryKey();return key?key+'_pending_generation_v1':''}
+function smeAssistantSavePendingGeneration(requestId){try{const key=smeAssistantPendingGenerationKey();if(key)localStorage.setItem(key,JSON.stringify({requestId:String(requestId),userId:String(smeCurrentUser&&smeCurrentUser.id||''),createdAt:Date.now()}))}catch(error){console.warn('No se pudo guardar la consulta pendiente.',error)}}
+function smeAssistantReadPendingGeneration(){try{const key=smeAssistantPendingGenerationKey();const item=key?JSON.parse(localStorage.getItem(key)||'null'):null;return item&&item.requestId&&String(item.userId)===String(smeCurrentUser&&smeCurrentUser.id||'')?item:null}catch(_){return null}}
+function smeAssistantClearPendingGeneration(requestId){try{const key=smeAssistantPendingGenerationKey(),item=smeAssistantReadPendingGeneration();if(key&&item&&item.requestId===String(requestId))localStorage.removeItem(key)}catch(_){}}
+function smeAssistantCompletePendingGeneration(requestId,answer){const pending=smeAssistantReadPendingGeneration();if(!pending||pending.requestId!==String(requestId))return false;smeAssistantClearPendingGeneration(requestId);if(!String(answer||'').trim())return false;smeAssistantLastDecision={...(smeAssistantLastDecision||{}),provider:'sme-local-qwen3'};smeAssistantAppend(answer);return true}
+async function smeAssistantRecoverPendingGeneration(){
+ const pending=smeAssistantReadPendingGeneration();if(!pending||!Capacitor.isNativePlatform()||!SmeLocalModel.getGenerationResult)return false;
+ try{
+  const result=await SmeLocalModel.getGenerationResult({requestId:pending.requestId});
+  if(result&&result.state==='completed')return smeAssistantCompletePendingGeneration(pending.requestId,result.text||'');
+  if(result&&result.state==='failed'){smeAssistantClearPendingGeneration(pending.requestId);smeAssistantAppend('La consulta quedó interrumpida y no pude completar la respuesta. Podés volver a enviarla; no se perdió el resto de la conversación.');return true}
+  if(result&&result.state==='missing'&&Date.now()-pending.createdAt>120000){smeAssistantClearPendingGeneration(pending.requestId);smeAssistantAppend('Android interrumpió el procesamiento antes de que pudiera guardar el resultado. La consulta sigue visible; podés volver a enviarla.');return true}
+  if(result&&result.state==='running')smeAssistantShowThinking('Sigo elaborando tu respuesta…');
+ }catch(error){console.warn('No se pudo recuperar la respuesta pendiente del asistente.',error)}
+ return false;
+}
 function smeAssistantAppend(text,who='assistant',actions=[]){
  if(who==='assistant')smeAssistantHideThinking();
  smeAssistantSetState(who==='user'?'thinking':'attentive');
@@ -4260,17 +4276,20 @@ async function smeAssistantOrchestrate(raw){
     const request=smeAssistantBuildReasoningRequest(raw,decision);
     const prompt=JSON.stringify(request);
     smeAssistantShowThinking('Estoy elaborando la respuesta…');
-    const generated=await plugin.generate({prompt});
+    const requestId='smegen_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
+    smeAssistantSavePendingGeneration(requestId);
+    const generated=await plugin.generate({prompt,requestId});
     const answer=String(generated&&generated.text||'').replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/<\/?(?:think|analysis)>/gi,'').replace(/^\s*(?:assistant|final)\s*:\s*/i,'').trim();
     if(answer){
-     smeAssistantLastDecision={...smeAssistantLastDecision,provider:'sme-local-qwen3'};
-     smeAssistantAppend(answer);
-     return {ok:true,provider:'sme-local-qwen3'};
+     if(smeAssistantCompletePendingGeneration(requestId,answer))return {ok:true,provider:'sme-local-qwen3'};
+     return {ok:true,provider:'sme-local-qwen3',recovered:true};
     }
     throw new Error('empty_local_response');
    }
    throw new Error('local_model_not_installed');
   }catch(error){
+   const pending=smeAssistantReadPendingGeneration();
+   if(pending){await smeAssistantRecoverPendingGeneration();if(!smeAssistantReadPendingGeneration())return {ok:false,recovered:true}}
    console.warn('SME local assistant unavailable; using deterministic fallback.',error);
    smeAssistantAppend('No pude iniciar la inteligencia local en este momento. Voy a ayudarte con las funciones disponibles de SME.');
    smeAssistantLastDecision={...smeAssistantLastDecision,provider:'sme-rules-fallback'};
@@ -4620,7 +4639,7 @@ function smeAssistantStartVoice(){
  }catch(error){smeAssistantListening=false;smeAssistantVoiceMessage('No pude iniciar el micrófono. Revisá los permisos del dispositivo o usá el dictado del teclado.')}
 }
 function smeAssistantInit(){
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)smeAssistantRefreshIndicator()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){smeAssistantRefreshIndicator();void smeAssistantRecoverPendingGeneration()}});
  document.getElementById('smeAssistantRestore')?.addEventListener('click',()=>smeAssistantSetMinimized(false));
  document.getElementById('smeAssistantMinimize')?.addEventListener('click',()=>smeAssistantSetMinimized(true));
  document.getElementById('smeAssistantMic')?.addEventListener('click',smeAssistantStartVoice);
