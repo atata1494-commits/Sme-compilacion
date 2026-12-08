@@ -3161,7 +3161,6 @@ function smeAssistantStartNewTopic(){
  const box=document.getElementById('smeAssistantMessages');if(box)box.innerHTML='';
  const input=document.getElementById('smeAssistantInput');if(input)input.value='';
  smeAssistantPersistConversation();smeAssistantSuggestions();
- smeAssistantAppend('Tema anterior guardado en el historial. Empezamos uno nuevo. Sigo siendo el mismo asistente y conservo mis conocimientos y reglas de SME. ¿Qué querés resolver ahora?');
 }
 function smeAssistantShowTopicHistory(){
  const box=document.getElementById('smeAssistantMessages');if(!box)return;
