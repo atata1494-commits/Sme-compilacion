@@ -102,7 +102,7 @@ class AssistantPromptContextTests(unittest.TestCase):
         self.assertIn("Respondé siempre en español rioplatense", request)
 
 
-    def test_reasoning_prompt_is_bounded_for_the_2048_token_phone_context(self):
+    def test_reasoning_prompt_is_bounded_for_the_3072_token_phone_context(self):
         request = SOURCE.split("function smeAssistantBuildReasoningRequest", 1)[1].split(
             "async function smeAssistantOrchestrate", 1
         )[0]
