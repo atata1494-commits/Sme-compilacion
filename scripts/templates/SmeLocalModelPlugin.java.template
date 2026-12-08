@@ -202,14 +202,14 @@ public final class SmeLocalModelPlugin extends Plugin {
                 }
                 modelVerified = true;
                 if (!nativeReady) {
-                    if (!nativeLoad(file.getAbsolutePath(), 2048, 3)) {
+                    if (!nativeLoad(file.getAbsolutePath(), 3072, 3)) {
                         throw new IllegalStateException("El motor local no pudo cargar el modelo.");
                     }
                     nativeReady = true;
                 }
                 JSObject result = new JSObject();
                 result.put("ready", true);
-                result.put("contextTokens", 2048);
+                result.put("contextTokens", 3072);
                 result.put("threads", 3);
                 call.resolve(result);
             } catch (Exception error) {
