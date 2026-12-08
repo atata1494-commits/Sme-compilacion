@@ -108,10 +108,10 @@ class AssistantPromptContextTests(unittest.TestCase):
         )[0]
         self.assertIn("smeAssistantRelevantKnowledge(raw).slice(0,3)", request)
         self.assertIn("safeText(item.record.contenido,320)", request)
-        self.assertIn("smeAssistantMessages.slice(0,-1).slice(-4)", request)
-        self.assertIn("safeText(message.text,320)", request)
+        self.assertIn("smeAssistantMessages.slice(0,-1).slice(-8)", request)
+        self.assertIn("safeText(message.text,600)", request)
         self.assertIn("userMessage:safeText(raw,1000)", request)
-        self.assertIn("contextTokens:2048", request)
+        self.assertIn("contextTokens:4096", request)
 
 
 class AssistantWelcomeTests(unittest.TestCase):
