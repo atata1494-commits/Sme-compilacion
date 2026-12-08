@@ -180,8 +180,8 @@ form button{margin-top:10px;width:100%}
 .sme-assistant-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:0 13px 9px;overflow:visible;box-sizing:border-box;min-height:42px}
 .sme-assistant-actions::-webkit-scrollbar{display:none}
 .sme-assistant-actions>button:not(.sme-assistant-more-toggle){flex:0 1 auto;min-width:0;max-width:calc(50% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 7px;font-size:10px;line-height:1.2;min-height:30px;border-radius:16px}
-.sme-assistant-actions .sme-assistant-more-toggle{order:3;margin-left:auto;width:30px;height:30px;min-width:30px;flex:0 0 30px;padding:0;border-radius:50%;font-size:18px;line-height:1;background:#2b3832;color:#e8d7b8;border-color:#756345}
-.sme-assistant-actions>button[data-assistant-prompt]{order:1;flex:0 1 auto}
+.sme-assistant-actions .sme-assistant-more-toggle{order:3;margin-left:0;width:30px;height:30px;min-width:30px;flex:0 0 30px;padding:0;border-radius:50%;font-size:18px;line-height:1;background:#2b3832;color:#e8d7b8;border-color:#756345}
+.sme-assistant-actions>button[data-assistant-prompt]{order:1;flex:0 1 auto;margin-right:0}
 .sme-assistant-more-menu{order:4;flex:0 0 100%;width:100%;max-width:100%;flex-wrap:wrap;overflow-y:auto}
 .sme-assistant-compose button.sme-assistant-mic{display:grid;place-items:center}
 .sme-assistant-compose button.sme-assistant-mic svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -208,11 +208,11 @@ form button{margin-top:10px;width:100%}
 .sme-assistant-messages{position:relative}
 .sme-assistant-turn{display:contents}
 .sme-assistant-turn>.sme-assistant-message{max-width:94%;margin-left:0}
-.sme-assistant-companion{position:relative;align-self:center;flex:0 0 25px;margin:0 3px 0 0;width:25px;height:36px;display:flex;align-items:flex-end;justify-content:center;opacity:.96;pointer-events:none;z-index:3}
+.sme-assistant-companion{position:relative;align-self:center;order:0;flex:0 0 25px;margin:0 auto 0 0;width:25px;height:36px;display:flex;align-items:flex-end;justify-content:center;opacity:.96;pointer-events:none;z-index:3}
 .sme-assistant-companion svg{display:block;width:24px;height:34px;overflow:visible;transform-origin:50% 85%;animation:smeAutomatonIdle 4.8s ease-in-out infinite}
 .sme-assistant-companion .sme-auto-eye{transform-box:fill-box;transform-origin:center;animation:smeAutomatonBlink 5.2s ease-in-out infinite}
 .sme-assistant-companion .sme-auto-antenna{transform-origin:24px 5px;animation:smeAutomatonAntenna 3.6s ease-in-out infinite}
-.sme-assistant-message.assistant.sme-latest-assistant::before,.sme-assistant-thinking::before{content:"";position:absolute;left:-7px;bottom:13px;width:12px;height:12px;background:#303a34;border-left:1px solid #4c5145;border-bottom:1px solid #4c5145;transform:rotate(45deg);border-bottom-left-radius:2px}
+.sme-assistant-message.assistant.sme-latest-assistant::before,.sme-assistant-thinking::before{content:"";position:absolute;left:12px;bottom:-7px;width:12px;height:12px;background:#303a34;border-left:1px solid #4c5145;border-bottom:1px solid #4c5145;transform:rotate(-45deg);border-bottom-left-radius:2px}
 .sme-assistant-message.assistant.sme-latest-assistant,.sme-assistant-thinking{position:relative;margin-left:0;max-width:94%}
 .sme-assistant-thinking::before{background:#303a34;border-color:#625b47}
 @keyframes smeAutomatonIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
