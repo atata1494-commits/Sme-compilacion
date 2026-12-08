@@ -4098,33 +4098,51 @@ function smeAssistantBuildReasoningRequest(raw,decision){
   status:safeText(context.budget.estado,60),
   total:Number.isFinite(Number(context.budget.total))?Number(context.budget.total):null
  }:null;
+ const alertContext=smeAssistantCurrentAlertContext&&smeAssistantCan(smeAssistantCurrentAlertContext.category,'view')?(()=>{
+  const active=smeAssistantCurrentAlertContext;
+  const work=active.category==='trabajos'?(db.trabajos||[]).find(item=>String(item.id)===String(active.recordId)):null;
+  const parts=work?(db.pedidosRepuestos||[]).filter(item=>item&&item.tipo!=='taller'&&String(item.trabajoId||'')===String(work.id)).map(item=>({
+   description:safeText(item.descripcion||item.repuesto||item.detalle||item.nombre,180),
+   status:safeText(item.estado,60),
+   quantity:Number.isFinite(Number(item.cantidad))?Number(item.cantidad):null,
+   supplier:safeText(item.proveedor,100)
+  })).slice(0,8):[];
+  return {
+   title:safeText(active.label,100),
+   category:safeText(active.category,50),
+   rule:safeText(active.rule,80),
+   detail:safeText(active.detail,320),
+   recordId:safeText(active.recordId,60),
+   work:work?{number:safeText(work.numero||work.id,40),status:safeText(work.estado,60),description:safeText(work.trabajo||work.problema,240),vehicleId:safeText(work.vehiculoId,60),clientId:safeText(work.clienteId,60)}:null,
+   relatedPartsOrders:parts
+  };
+ })():null;
  const knowledge=smeAssistantRelevantKnowledge(raw).slice(0,3).map(item=>({
   title:safeText(item.record.titulo,120),
   category:safeText(item.record.categoria,80),
   content:safeText(item.record.contenido,320)
  }));
- const history=smeAssistantMessages.slice(0,-1).slice(-4).map(message=>({
+ const history=smeAssistantMessages.slice(0,-1).slice(-8).map(message=>({
   role:message.who==='user'?'user':'assistant',
-  content:safeText(message.text,320)
+  content:safeText(message.text,600)
  }));
  return {
   version:1,
   mode:'local_only',
   intent:safeText(decision&&decision.intent,60),
   system:'Sos el Asistente SME, compañero operario digital del dueño y equipo del taller. Tu función es AYUDAR AL USUARIO: nunca le preguntes si quiere ayudarte a vos, nunca inviertas los roles ni pidas que te resuelva un problema. Si el usuario pregunta cómo solucionar un asunto, analizá primero los datos disponibles, explicá qué encontraste y proponé vos un plan concreto, paso a paso; hacé solo la pregunta imprescindible si falta un dato. Respondé siempre en español rioplatense, con tono cordial, profesional, natural y directo. No uses inglés. No incluyas etiquetas de razonamiento como <think>, </think>, analysis ni explicaciones internas. No agregues despedidas, saludos cordiales ni frases de cierre automáticas al final de cada respuesta: la conversación sigue abierta salvo que el usuario se despida. Saludá solo al iniciar una conversación nueva y según la hora local; no repitas el saludo en cada turno. Usá solo el contexto y conocimiento aprobado entregados. No inventes funciones, datos ni resultados. No ejecutes acciones ni afirmes haber modificado registros. Para acciones, proponé el siguiente paso y dejá que SME valide permisos y confirmaciones. La fecha y hora local informadas en el contexto son la única referencia para saludos temporales; si no hay hora disponible, usá un saludo neutro o no saludes.',
-  context:{page:safeText(context.page,80),localDateTime:new Date().toLocaleString('es-AR',{dateStyle:'full',timeStyle:'short'}),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'zona local del dispositivo',work,vehicle,budget},
+  context:{page:safeText(context.page,80),localDateTime:new Date().toLocaleString('es-AR',{dateStyle:'full',timeStyle:'short'}),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'zona local del dispositivo',work,vehicle,budget,activeAlert:alertContext},
   approvedKnowledge:knowledge,
   conversation:history,
   userMessage:safeText(raw,1000),
-  limits:{maxOutputTokens:320,contextTokens:2048,toolsMayBeSuggested:true,toolsMayBeExecuted:false}
+  limits:{maxOutputTokens:384,contextTokens:4096,toolsMayBeSuggested:true,toolsMayBeExecuted:false}
  };
 }
 async function smeAssistantOrchestrate(raw){
  const followupQuery=smeAssistantNormalize(raw);
  const explicitTopicChange=/\b(cambiemos de tema|dejemos eso|olvida esa orden|otra cosa|ahora quiero|ahora necesito|presupuesto|cotizacion|cotizar|cliente|vehiculo|recepcion|caja|respaldo|asistencia|fichada|turno|agenda|tarea|clima|tiempo|pronostico|diagnostico|falla mecanica|motor|buscar repuesto|comprar repuesto|organizar el dia|ver todos los pendientes|consultar caja|hacer un respaldo)\b/.test(followupQuery);
  const activeAlertContinuation=!!smeAssistantCurrentAlertContext&&!explicitTopicChange&&!/^(hola|buen dia|buenas|gracias|muchas gracias|chau|hasta luego)$/.test(followupQuery);
- if(activeAlertContinuation)return smeAssistantHandleLocalIntent(raw);
- const decision=smeAssistantClassifyIntent(raw);
+ const decision=activeAlertContinuation?{intent:'active_alert_conversation',confidence:0.95,requiresModel:true,activeAlert:true}:smeAssistantClassifyIntent(raw);
  const plugin=Capacitor.isNativePlatform()?SmeLocalModel:null;
  smeAssistantLastDecision={...decision,at:new Date().toISOString(),provider:SME_ASSISTANT_REASONING_PROVIDER.id};
  if(plugin)smeAssistantLastDecision={...smeAssistantLastDecision,provider:'sme-local-pending'};
