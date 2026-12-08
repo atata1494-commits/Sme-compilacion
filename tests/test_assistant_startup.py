@@ -423,5 +423,25 @@ class AssistantTopicManagementTests(unittest.TestCase):
         self.assertIn("smeAssistantCurrentAlertContext={key:finding.key", restore)
 
 
+
+class AssistantBackgroundResponseRecoveryTests(unittest.TestCase):
+    def test_native_model_persists_generation_state_and_answer_before_resolving_webview(self):
+        self.assertIn('putString("generation_state", "running")', PLUGIN_SOURCE)
+        self.assertIn('putString("generation_text", answer)', PLUGIN_SOURCE)
+        self.assertIn('putString("generation_state", "completed")', PLUGIN_SOURCE)
+        self.assertIn('public void getGenerationResult(PluginCall call)', PLUGIN_SOURCE)
+
+    def test_web_layer_persists_request_and_recovers_it_when_app_returns(self):
+        self.assertIn("smeAssistantSavePendingGeneration(requestId)", SOURCE)
+        self.assertIn("smeAssistantRecoverPendingGeneration()", SOURCE)
+        self.assertIn("SmeLocalModel.getGenerationResult", SOURCE)
+        self.assertIn("smeAssistantCompletePendingGeneration", SOURCE)
+        self.assertIn("if(!document.hidden){smeAssistantRefreshIndicator();void smeAssistantRecoverPendingGeneration()}", SOURCE)
+
+    def test_recovered_response_is_deduplicated_and_scoped_to_current_user(self):
+        self.assertIn("smeAssistantPendingGenerationKey()", SOURCE)
+        self.assertIn("String(item.userId)===String(smeCurrentUser&&smeCurrentUser.id||'')", SOURCE)
+        self.assertIn("if(!pending||pending.requestId!==String(requestId))return false", SOURCE)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
