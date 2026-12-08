@@ -42,5 +42,12 @@ class LocalModelBackgroundDownloadTests(unittest.TestCase):
         self.assertIn("getFilesDir()", TEMPLATE)
 
 
+class LocalModelConversationCapacityTests(unittest.TestCase):
+    def test_native_context_window_matches_assistant_conversation_budget(self):
+        self.assertIn("nativeLoad(file.getAbsolutePath(), 3072, 3)", TEMPLATE)
+        self.assertIn('result.put("contextTokens", 3072)', TEMPLATE)
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
