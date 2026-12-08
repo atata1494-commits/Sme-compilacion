@@ -62,8 +62,9 @@ class AssistantToolRegistryTests(unittest.TestCase):
 
     def test_opened_alert_keeps_record_context_for_natural_followups(self):
         self.assertIn("alertCategory:target.category,alertRecordId:String(record.id)", SOURCE)
-        self.assertIn("y como sigo|como sigo|y ahora|y ese|y esa|y eso", SOURCE)
-        self.assertIn("como lo solucion|como lo resolvemos", SOURCE)
+        self.assertIn("activeAlertContinuation", SOURCE)
+        self.assertIn("explicitTopicChange", SOURCE)
+        self.assertIn("const asksAlertHelp=!!smeAssistantCurrentAlertContext", SOURCE)
         self.assertIn("if(asksAlertHelp&&smeAssistantCurrentAlertContext)", SOURCE)
         self.assertIn("Siguiente paso sugerido:", SOURCE)
 
