@@ -3361,7 +3361,8 @@ function smeAssistantMessageRow(who,text){
 }
 function smeAssistantEnsureCompanion(box){
  if(!box)return;
- let companion=box.querySelector(':scope > .sme-assistant-companion');
+ const suggestions=document.getElementById('smeAssistantSuggestions');if(!suggestions)return;
+ let companion=suggestions.querySelector(':scope > .sme-assistant-companion');
  if(!companion){
   companion=document.createElement('span');companion.className='sme-assistant-companion';companion.setAttribute('aria-hidden','true');
   companion.innerHTML='<svg viewBox="0 0 48 64" aria-hidden="true"><g class="sme-auto-antenna"><path d="M24 4V1M21 2h6" stroke="#c59a58" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="5" r="2.5" fill="#b98743" stroke="#e1bd79" stroke-width="1"/></g><rect x="11" y="9" width="26" height="20" rx="7" fill="#173638" stroke="#b58a4e" stroke-width="2"/><g class="sme-auto-eye"><path d="M16 20q3-4 6 0M26 20q3-4 6 0" fill="none" stroke="#e1bd79" stroke-width="1.8" stroke-linecap="round"/></g><path d="M21 24h6" stroke="#c59a58" stroke-width="1.4" stroke-linecap="round"/><rect x="13" y="31" width="22" height="18" rx="5" fill="#24413a" stroke="#b58a4e" stroke-width="2"/><path d="M13 35 7 44M35 35l6 9" stroke="#c59a58" stroke-width="2.5" stroke-linecap="round"/><circle cx="7" cy="45" r="2" fill="#c59a58"/><circle cx="41" cy="45" r="2" fill="#c59a58"/><rect x="20" y="36" width="8" height="6" rx="1.5" fill="#a8793d" stroke="#e0bd79" stroke-width=".8"/><path d="M18 49 16 59h6l2-8 2 8h6l-2-10" fill="#263d36" stroke="#b58a4e" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 60h8M26 60h8" stroke="#c59a58" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -3370,7 +3371,6 @@ function smeAssistantEnsureCompanion(box){
  const latest=box.querySelectorAll('.sme-assistant-message.assistant');
  latest.forEach(node=>node.classList.remove('sme-latest-assistant'));
  if(latest.length)latest[latest.length-1].classList.add('sme-latest-assistant');
- if(companion.parentElement!==suggestions)suggestions.insertBefore(companion,suggestions.firstChild);
 }
 function smeAssistantAppend(text,who='assistant',actions=[]){
  if(who==='assistant')smeAssistantHideThinking();
