@@ -177,12 +177,12 @@ form button{margin-top:10px;width:100%}
 
 /* Refinamiento visual del asistente SME: iconos contenidos y controles compactos. */
 #smeAssistantLauncher .sme-automaton-icon{display:block;width:27px;height:27px;max-width:27px;max-height:27px}
-.sme-assistant-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;padding:0 13px 9px;overflow:visible;box-sizing:border-box}
+.sme-assistant-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:0 13px 9px;overflow:visible;box-sizing:border-box;min-height:42px}
 .sme-assistant-actions::-webkit-scrollbar{display:none}
 .sme-assistant-actions>button:not(.sme-assistant-more-toggle){flex:0 1 auto;min-width:0;max-width:calc(50% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 7px;font-size:10px;line-height:1.2;min-height:30px;border-radius:16px}
-.sme-assistant-actions .sme-assistant-more-toggle{order:0;width:30px;height:30px;min-width:30px;flex:0 0 30px;padding:0;border-radius:50%;font-size:18px;line-height:1;background:#2b3832;color:#e8d7b8;border-color:#756345}
-.sme-assistant-actions>button[data-assistant-prompt]{order:1}
-.sme-assistant-more-menu{flex:0 0 100%;width:100%;max-width:100%;flex-wrap:wrap;overflow-y:auto}
+.sme-assistant-actions .sme-assistant-more-toggle{order:3;margin-left:auto;width:30px;height:30px;min-width:30px;flex:0 0 30px;padding:0;border-radius:50%;font-size:18px;line-height:1;background:#2b3832;color:#e8d7b8;border-color:#756345}
+.sme-assistant-actions>button[data-assistant-prompt]{order:1;flex:0 1 auto}
+.sme-assistant-more-menu{order:4;flex:0 0 100%;width:100%;max-width:100%;flex-wrap:wrap;overflow-y:auto}
 .sme-assistant-compose button.sme-assistant-mic{display:grid;place-items:center}
 .sme-assistant-compose button.sme-assistant-mic svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sme-assistant-compose button.sme-assistant-mic[aria-pressed="true"] svg{stroke:#fff}
@@ -207,13 +207,13 @@ form button{margin-top:10px;width:100%}
 .sme-assistant-messages{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:13px;display:flex;flex-direction:column;gap:10px}
 .sme-assistant-messages{position:relative}
 .sme-assistant-turn{display:contents}
-.sme-assistant-turn>.sme-assistant-message{max-width:calc(100% - 30px);margin-left:29px}
-.sme-assistant-companion{position:sticky;left:3px;bottom:8px;align-self:flex-start;margin-top:-36px;width:25px;height:36px;display:flex;align-items:flex-end;justify-content:center;opacity:.96;pointer-events:none;z-index:3}
+.sme-assistant-turn>.sme-assistant-message{max-width:94%;margin-left:0}
+.sme-assistant-companion{position:relative;align-self:center;flex:0 0 25px;margin:0 3px 0 0;width:25px;height:36px;display:flex;align-items:flex-end;justify-content:center;opacity:.96;pointer-events:none;z-index:3}
 .sme-assistant-companion svg{display:block;width:24px;height:34px;overflow:visible;transform-origin:50% 85%;animation:smeAutomatonIdle 4.8s ease-in-out infinite}
 .sme-assistant-companion .sme-auto-eye{transform-box:fill-box;transform-origin:center;animation:smeAutomatonBlink 5.2s ease-in-out infinite}
 .sme-assistant-companion .sme-auto-antenna{transform-origin:24px 5px;animation:smeAutomatonAntenna 3.6s ease-in-out infinite}
 .sme-assistant-message.assistant.sme-latest-assistant::before,.sme-assistant-thinking::before{content:"";position:absolute;left:-7px;bottom:13px;width:12px;height:12px;background:#303a34;border-left:1px solid #4c5145;border-bottom:1px solid #4c5145;transform:rotate(45deg);border-bottom-left-radius:2px}
-.sme-assistant-message.assistant.sme-latest-assistant,.sme-assistant-thinking{position:relative;margin-left:29px;max-width:calc(100% - 30px)}
+.sme-assistant-message.assistant.sme-latest-assistant,.sme-assistant-thinking{position:relative;margin-left:0;max-width:94%}
 .sme-assistant-thinking::before{background:#303a34;border-color:#625b47}
 @keyframes smeAutomatonIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
 @keyframes smeAutomatonBlink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.12)}}
@@ -3365,12 +3365,12 @@ function smeAssistantEnsureCompanion(box){
  if(!companion){
   companion=document.createElement('span');companion.className='sme-assistant-companion';companion.setAttribute('aria-hidden','true');
   companion.innerHTML='<svg viewBox="0 0 48 64" aria-hidden="true"><g class="sme-auto-antenna"><path d="M24 4V1M21 2h6" stroke="#c59a58" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="5" r="2.5" fill="#b98743" stroke="#e1bd79" stroke-width="1"/></g><rect x="11" y="9" width="26" height="20" rx="7" fill="#173638" stroke="#b58a4e" stroke-width="2"/><g class="sme-auto-eye"><path d="M16 20q3-4 6 0M26 20q3-4 6 0" fill="none" stroke="#e1bd79" stroke-width="1.8" stroke-linecap="round"/></g><path d="M21 24h6" stroke="#c59a58" stroke-width="1.4" stroke-linecap="round"/><rect x="13" y="31" width="22" height="18" rx="5" fill="#24413a" stroke="#b58a4e" stroke-width="2"/><path d="M13 35 7 44M35 35l6 9" stroke="#c59a58" stroke-width="2.5" stroke-linecap="round"/><circle cx="7" cy="45" r="2" fill="#c59a58"/><circle cx="41" cy="45" r="2" fill="#c59a58"/><rect x="20" y="36" width="8" height="6" rx="1.5" fill="#a8793d" stroke="#e0bd79" stroke-width=".8"/><path d="M18 49 16 59h6l2-8 2 8h6l-2-10" fill="#263d36" stroke="#b58a4e" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 60h8M26 60h8" stroke="#c59a58" stroke-width="2" stroke-linecap="round"/></svg>';
-  box.appendChild(companion);
+  suggestions.insertBefore(companion,suggestions.firstChild);
  }
  const latest=box.querySelectorAll('.sme-assistant-message.assistant');
  latest.forEach(node=>node.classList.remove('sme-latest-assistant'));
  if(latest.length)latest[latest.length-1].classList.add('sme-latest-assistant');
- box.appendChild(companion);
+ if(companion.parentElement!==suggestions)suggestions.insertBefore(companion,suggestions.firstChild);
 }
 function smeAssistantAppend(text,who='assistant',actions=[]){
  if(who==='assistant')smeAssistantHideThinking();
@@ -3403,8 +3403,11 @@ function smeAssistantSuggestions(){
   ['Ver actividad diaria','Mostrame la actividad diaria'],
   ['Detectar trabajos demorados','¿Hay órdenes demoradas o esperando repuestos?']
  ];
- const toggle=document.createElement('button');toggle.type='button';toggle.className='sme-assistant-more-toggle';toggle.textContent='+';toggle.setAttribute('aria-label','Mostrar más sugerencias');toggle.setAttribute('aria-expanded','false');toggle.dataset.assistantMoreToggle='true';box.appendChild(toggle);
+ const companion=document.createElement('span');companion.className='sme-assistant-companion';companion.setAttribute('aria-hidden','true');
+ companion.innerHTML='<svg viewBox="0 0 48 64" aria-hidden="true"><g class="sme-auto-antenna"><path d="M24 4V1M21 2h6" stroke="#c59a58" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="5" r="2.5" fill="#b98743" stroke="#e1bd79" stroke-width="1"/></g><rect x="11" y="9" width="26" height="20" rx="7" fill="#173638" stroke="#b58a4e" stroke-width="2"/><g class="sme-auto-eye"><path d="M16 20q3-4 6 0M26 20q3-4 6 0" fill="none" stroke="#e1bd79" stroke-width="1.8" stroke-linecap="round"/></g><path d="M21 24h6" stroke="#c59a58" stroke-width="1.4" stroke-linecap="round"/><rect x="13" y="31" width="22" height="18" rx="5" fill="#24413a" stroke="#b58a4e" stroke-width="2"/><path d="M13 35 7 44M35 35l6 9" stroke="#c59a58" stroke-width="2.5" stroke-linecap="round"/><circle cx="7" cy="45" r="2" fill="#c59a58"/><circle cx="41" cy="45" r="2" fill="#c59a58"/><rect x="20" y="36" width="8" height="6" rx="1.5" fill="#a8793d" stroke="#e0bd79" stroke-width=".8"/><path d="M18 49 16 59h6l2-8 2 8h6l-2-10" fill="#263d36" stroke="#b58a4e" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 60h8M26 60h8" stroke="#c59a58" stroke-width="2" stroke-linecap="round"/></svg>';
+ box.appendChild(companion);
  primary.forEach(item=>box.appendChild(makePrompt(item)));
+ const toggle=document.createElement('button');toggle.type='button';toggle.className='sme-assistant-more-toggle';toggle.textContent='+';toggle.setAttribute('aria-label','Mostrar más sugerencias');toggle.setAttribute('aria-expanded','false');toggle.dataset.assistantMoreToggle='true';box.appendChild(toggle);
  const menu=document.createElement('div');menu.className='sme-assistant-more-menu';menu.hidden=true;menu.id='smeAssistantMoreMenu';
  extra.forEach(item=>menu.appendChild(makePrompt(item)));
  box.appendChild(menu);
