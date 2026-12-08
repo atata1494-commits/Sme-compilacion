@@ -180,11 +180,22 @@ class AssistantPromptContextTests(unittest.TestCase):
 
 
 class AssistantWelcomeTests(unittest.TestCase):
-    def test_nineteen_hour_greeting_is_afternoon_not_morning(self):
+    def test_welcome_uses_argentina_timezone_and_night_greeting_before_five(self):
         welcome = SOURCE.split("function smeAssistantAppendWelcome", 1)[1].split(
             "function ", 1
         )[0]
-        self.assertIn("hour<12?'¡Buen día':hour<20?'¡Buenas tardes':'¡Buenas noches'", welcome)
+        self.assertIn("timeZone:'America/Argentina/Buenos_Aires'", welcome)
+        self.assertIn("hour>=5&&hour<12?'¡Buen día':hour>=12&&hour<20?'¡Buenas tardes':'¡Buenas noches'", welcome)
+        self.assertNotIn("new Date().getHours()", welcome)
+
+    def test_restored_assistant_messages_rebuild_direct_alert_links(self):
+        restore = SOURCE.split("function smeAssistantRestoreConversation", 1)[1].split(
+            "function ", 1
+        )[0]
+        self.assertIn("smeAssistantAppendAlertText(item,message.text)", restore)
+        self.assertIn("if(!linked)item.textContent=message.text", restore)
+        self.assertIn("className='sme-assistant-inline-ref'", SOURCE)
+        self.assertIn("dataset.assistantAlertKey=target.key", SOURCE)
 
 
 class AssistantAlertFollowupTests(unittest.TestCase):
