@@ -52,6 +52,33 @@ class AssistantStartupTests(unittest.TestCase):
         self.assertIn("proceed.onclick=finish", STARTUP)
 
 
+class AssistantThinkingIndicatorTests(unittest.TestCase):
+    def test_thinking_indicator_is_accessible_animated_and_not_saved_as_chat_message(self):
+        self.assertIn(".sme-assistant-thinking{", SOURCE)
+        self.assertIn(".sme-assistant-thinking-dots", SOURCE)
+        self.assertIn("@keyframes smeThinkingPulse", SOURCE)
+        self.assertIn("aria-live','polite'", SOURCE)
+        show = SOURCE.split("function smeAssistantShowThinking", 1)[1].split(
+            "function smeAssistantHideThinking", 1
+        )[0]
+        self.assertIn("data-assistant-thinking", show)
+        self.assertIn("Estoy revisando tu consulta", show)
+        append = SOURCE.split("function smeAssistantAppend(", 1)[1].split(
+            "function smeAssistantSuggestions", 1
+        )[0]
+        self.assertIn("if(who==='assistant')smeAssistantHideThinking()", append)
+
+    def test_indicator_remains_visible_through_local_model_load_and_generation(self):
+        orchestrator = SOURCE.split("async function smeAssistantOrchestrate", 1)[1].split(
+            "function smeAssistantReply", 1
+        )[0]
+        self.assertIn("smeAssistantShowThinking('Estoy revisando tu consulta…')", orchestrator)
+        self.assertIn("smeAssistantShowThinking('Estoy preparando la respuesta…')", orchestrator)
+        self.assertIn("smeAssistantShowThinking('Estoy pensando cómo ayudarte…')", orchestrator)
+        self.assertIn("smeAssistantShowThinking('Estoy elaborando la respuesta…')", orchestrator)
+        self.assertIn("await plugin.generate({prompt})", orchestrator)
+
+
 class AssistantBackgroundDownloadFlowTests(unittest.TestCase):
     def test_assistant_does_not_wait_for_the_entire_model_download_before_replying(self):
         orchestrator = SOURCE.split("async function smeAssistantOrchestrate", 1)[1].split(
