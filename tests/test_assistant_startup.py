@@ -224,6 +224,25 @@ class AssistantWelcomeTests(unittest.TestCase):
         self.assertIn("[data-assistant-record-id],[data-record-id]", opening)
 
 
+    def test_alertable_record_cards_expose_a_shared_direct_navigation_identifier(self):
+        list_page = SOURCE.split("function listPage", 1)[1].split(
+            "function recepcionPage", 1
+        )[0]
+        reception = SOURCE.split("function recepcionPage", 1)[1].split(
+            "function diagnosticoPage", 1
+        )[0]
+        diagnosis = SOURCE.split("function diagnosticoPage", 1)[1].split(
+            "function ", 1
+        )[0]
+        parts = SOURCE.split("function smeRepuestosQuickPage", 1)[1].split(
+            "function smeRepuestosHubPage", 1
+        )[0]
+        self.assertIn("data-assistant-record-id", list_page)
+        self.assertIn("data-assistant-record-id", reception)
+        self.assertIn("data-assistant-record-id", diagnosis)
+        self.assertIn("data-assistant-record-id", parts)
+
+
 class AssistantAlertFollowupTests(unittest.TestCase):
     def test_natural_followups_keep_the_active_alert_context(self):
         orchestrator = SOURCE.split("async function smeAssistantOrchestrate", 1)[1].split(
