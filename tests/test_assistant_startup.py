@@ -52,6 +52,28 @@ class AssistantStartupTests(unittest.TestCase):
         self.assertIn("proceed.onclick=finish", STARTUP)
 
 
+class AssistantSuggestionsTests(unittest.TestCase):
+    def test_suggestions_are_rendered_even_when_an_existing_conversation_is_restored(self):
+        opening = SOURCE.split("function smeAssistantOpen()", 1)[1].split(
+            "function smeAssistantPrepareBudgetDraft", 1
+        )[0]
+        self.assertIn(
+            "smeAssistantAppendWelcome(state,context,firstName)}smeAssistantSuggestions()",
+            opening,
+        )
+
+    def test_primary_and_expanded_suggestions_remain_available(self):
+        suggestions = SOURCE.split("function smeAssistantSuggestions()", 1)[1].split(
+            "function smeAssistantFormatAlertSummary", 1
+        )[0]
+        self.assertIn("Organizar día", suggestions)
+        self.assertIn("Ver pendientes", suggestions)
+        self.assertIn("Preparar un presupuesto", suggestions)
+        self.assertIn("Buscar un cliente", suggestions)
+        self.assertIn("Mostrar más sugerencias", suggestions)
+        self.assertIn("smeAssistantMoreMenu", suggestions)
+
+
 class AssistantThinkingIndicatorTests(unittest.TestCase):
     def test_thinking_indicator_is_accessible_animated_and_not_saved_as_chat_message(self):
         self.assertIn(".sme-assistant-thinking{", SOURCE)
