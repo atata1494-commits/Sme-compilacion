@@ -3176,6 +3176,12 @@ function smeAssistantRestoreTopic(id){
  const topics=smeAssistantReadTopics(),index=topics.findIndex(item=>item&&item.id===id);if(index<0)return false;
  const topic=topics[index];smeAssistantMessages=Array.isArray(topic.messages)?topic.messages.slice(-SME_ASSISTANT_MEMORY_LIMIT):[];
  smeAssistantContextMemory=topic.contextMemory||null;smeAssistantCurrentAlertContext=null;
+ if(smeAssistantContextMemory&&smeAssistantContextMemory.alertKey&&smeAssistantContextMemory.alertCategory&&smeAssistantContextMemory.alertRecordId){
+  const finding=smeAssistantReadObservations().find(item=>item&&item.key===smeAssistantContextMemory.alertKey&&String(item.recordId)===String(smeAssistantContextMemory.alertRecordId)&&item.category===smeAssistantContextMemory.alertCategory&&item.status!=='resolved');
+  const collection=finding?smeAssistantAlertCollection(finding.category):null;
+  const record=collection?(db[collection]||[]).find(item=>String(item.id)===String(finding.recordId)):null;
+  if(finding&&record&&smeAssistantCan(finding.category,'view'))smeAssistantCurrentAlertContext={key:finding.key,category:finding.category,recordId:String(record.id),label:String(record.numero||record.patente||record.titulo||record.nombre||record.razonSocial||record.id),rule:finding.rule,detail:finding.detail};
+ }
  const box=document.getElementById('smeAssistantMessages');if(box){box.innerHTML='';smeAssistantMessages.forEach(message=>{const item=document.createElement('div');item.className='sme-assistant-message '+message.who;if(message.who==='assistant')smeAssistantRenderAssistantText(item,message.text);else item.textContent=message.text;box.appendChild(item)});box.scrollTop=box.scrollHeight}
  topics.splice(index,1);topics.unshift(topic);smeAssistantWriteTopics(topics);smeAssistantPersistConversation();smeAssistantSuggestions();return true;
 }
