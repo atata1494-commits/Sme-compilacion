@@ -168,21 +168,14 @@ form button{margin-top:10px;width:100%}
 #smeAssistantLauncher svg{width:21px;height:21px;stroke:#e2bd79;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #smeAssistantLauncher .sme-automaton-icon{width:31px;height:31px;stroke:none;fill:none}
 #smeAssistantLauncher[data-assistant-state="thinking"] .sme-automaton-icon{animation:smeAutomatonThink 1.15s ease-in-out infinite}
-#smeAssistantPanel[data-assistant-state="thinking"] .sme-assistant-mark .sme-automaton-icon{animation:smeAutomatonThink 1.8s ease-in-out infinite}
 #smeAssistantLauncher[data-assistant-state="listening"] .sme-automaton-icon{animation:smeAutomatonListen .8s ease-in-out infinite}
-#smeAssistantPanel[data-assistant-state="listening"] .sme-assistant-mark .sme-automaton-icon{animation:smeAutomatonListen 1.35s ease-in-out infinite}
 #smeAssistantLauncher[data-assistant-state="alert"]{border-color:#c47c48;box-shadow:0 0 0 2px #c47c4844,0 3px 12px #0007}
 #smeAssistantLauncher[data-assistant-state="alert"] .sme-automaton-icon{filter:sepia(.35) saturate(1.35)}
-#smeAssistantPanel[data-assistant-state="thinking"] .sme-assistant-mark{box-shadow:0 0 0 2px #c59a5844}
-#smeAssistantPanel[data-assistant-state="listening"] .sme-assistant-mark{box-shadow:0 0 0 3px #c59a5866}
 @keyframes smeAutomatonThink{0%,100%{transform:rotate(0) translateY(0)}35%{transform:rotate(-5deg) translateY(-1px)}70%{transform:rotate(4deg) translateY(0)}}
 @keyframes smeAutomatonListen{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
-@media(prefers-reduced-motion:reduce){#smeAssistantLauncher .sme-automaton-icon,#smeAssistantPanel .sme-assistant-mark .sme-automaton-icon{animation:none!important}}
-#smeAssistantPanel .sme-assistant-mark .sme-automaton-icon{width:34px;height:34px;stroke:none;fill:none}
+@media(prefers-reduced-motion:reduce){#smeAssistantLauncher .sme-automaton-icon{animation:none!important}}
 
 /* Refinamiento visual del asistente SME: iconos contenidos y controles compactos. */
-#smeAssistantPanel .sme-assistant-mark{width:32px;height:32px;flex:0 0 32px;overflow:hidden}
-#smeAssistantPanel .sme-assistant-mark .sme-automaton-icon{display:block;width:25px;height:25px;max-width:25px;max-height:25px;overflow:hidden}
 #smeAssistantLauncher .sme-automaton-icon{display:block;width:27px;height:27px;max-width:27px;max-height:27px}
 .sme-assistant-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;padding:0 13px 9px;overflow:visible;box-sizing:border-box}
 .sme-assistant-actions::-webkit-scrollbar{display:none}
@@ -212,6 +205,11 @@ form button{margin-top:10px;width:100%}
 .sme-assistant-head-copy{flex:1;min-width:0}.sme-assistant-head-copy strong{display:block;font:600 15px Georgia,serif;color:#e8d3ac}.sme-assistant-head-copy small{display:none}
 .sme-assistant-close{border:0;background:transparent;color:#e8d7b8;font-size:21px;line-height:1;padding:4px 7px;min-width:30px;min-height:30px}
 .sme-assistant-messages{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:13px;display:flex;flex-direction:column;gap:10px}
+.sme-assistant-turn{display:flex;align-items:flex-end;gap:6px;align-self:flex-start;max-width:100%;width:auto}
+.sme-assistant-turn>.sme-assistant-message{max-width:min(94%,calc(100% - 40px))}
+.sme-assistant-companion{width:32px;height:43px;flex:0 0 32px;display:flex;align-items:flex-end;justify-content:center;opacity:.92;pointer-events:none}
+.sme-assistant-companion svg{display:block;width:30px;height:42px;overflow:visible}
+.sme-assistant-turn .sme-assistant-message{align-self:flex-end}
 .sme-assistant-message{max-width:94%;padding:10px 12px;border-radius:12px;background:#303a34;border:1px solid #4c5145;font-size:13px;line-height:1.48;white-space:pre-wrap;overflow-wrap:anywhere}
 .sme-assistant-message.user{align-self:flex-end;background:#244344;border-color:#466766}
 .sme-assistant-message.assistant{align-self:flex-start}
@@ -313,8 +311,6 @@ body.sme-keyboard-open #smeAssistantPanel .sme-assistant-messages{min-height:0;o
 /* Ajuste interno del asistente: la ventana conserva exactamente su geometría. */
 #smeAssistantPanel .sme-assistant-head{padding:5px 9px;min-height:42px;gap:7px}
 #smeAssistantPanel .sme-assistant-close{min-width:28px;min-height:28px;padding:3px 6px}
-#smeAssistantPanel .sme-assistant-mark{width:27px;height:27px;flex:0 0 27px}
-#smeAssistantPanel .sme-assistant-mark .sme-automaton-icon{width:22px;height:22px;max-width:22px;max-height:22px}
 #smeAssistantPanel .sme-assistant-messages{gap:8px;padding:11px}
 #smeAssistantPanel .sme-assistant-message{padding:9px 11px;line-height:1.43}
 #smeAssistantPanel .sme-assistant-message-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(198,161,106,.18)}
@@ -375,7 +371,7 @@ body.sme-keyboard-open #smeAssistantPanel .sme-assistant-messages{min-height:0;o
 </nav>
 <button type="button" id="smeAssistantLauncher" aria-label="Abrir Asistente SME" aria-controls="smeAssistantPanel" aria-expanded="false" title="Asistente SME"><svg class="sme-automaton-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M17 20 20 12Q32 5 44 12l3 8" fill="#183b3a" stroke="#c59a58" stroke-width="2.4" stroke-linejoin="round"/><rect x="25" y="5" width="14" height="9" rx="4" fill="#b98743" stroke="#e1bd79" stroke-width="1.5"/><circle cx="32" cy="9" r="3" fill="#ffe0a0"/><path d="M12 25Q12 17 21 17H43Q52 17 52 25V43Q52 49 45 50H19Q12 49 12 43Z" fill="#173638" stroke="#b58a4e" stroke-width="2.5"/><circle cx="23" cy="33" r="9" fill="#c18e45" stroke="#e4c27f" stroke-width="2"/><circle cx="41" cy="33" r="9" fill="#c18e45" stroke="#e4c27f" stroke-width="2"/><circle cx="23" cy="33" r="5.7" fill="#302a20"/><circle cx="41" cy="33" r="5.7" fill="#302a20"/><circle cx="24.5" cy="31" r="2" fill="#ffe4ad"/><circle cx="42.5" cy="31" r="2" fill="#ffe4ad"/><path d="M7 28h5M52 28h5M7 39h5M52 39h5" stroke="#c59a58" stroke-width="3" stroke-linecap="round"/><path d="M20 50 17 56H47L44 50" fill="#263d36" stroke="#b58a4e" stroke-width="2"/><rect x="24" y="52" width="16" height="7" rx="2" fill="#a8793d" stroke="#e0bd79" stroke-width="1.2"/><path d="M27 55h10" stroke="#3b2d1c" stroke-width="1.4"/></svg><span id="smeAssistantBadge" class="sme-assistant-badge" hidden aria-hidden="true"></span></button>
 <section id="smeAssistantPanel" hidden aria-label="Asistente operativo SME">
- <div class="sme-assistant-head"><button type="button" id="smeAssistantMinimize" class="sme-assistant-close" aria-label="Minimizar asistente" title="Minimizar">−</button><span class="sme-assistant-mark" aria-label="Autómata acompañante SME"><svg class="sme-automaton-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M31 5V2M28 2h6" stroke="#c59a58" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="5" r="3" fill="#b98743" stroke="#e1bd79" stroke-width="1"/><rect x="18" y="9" width="28" height="21" rx="8" fill="#173638" stroke="#b58a4e" stroke-width="2.2"/><path d="M23 20q3-4 6 0M35 20q3-4 6 0" fill="none" stroke="#e1bd79" stroke-width="2" stroke-linecap="round"/><path d="M29 25h6" stroke="#c59a58" stroke-width="1.6" stroke-linecap="round"/><path d="M32 30v4" stroke="#c59a58" stroke-width="2"/><rect x="20" y="34" width="24" height="17" rx="5" fill="#24413a" stroke="#b58a4e" stroke-width="2"/><path d="M20 38 13 44M44 38l7 6" stroke="#c59a58" stroke-width="3" stroke-linecap="round"/><circle cx="13" cy="45" r="2.5" fill="#c59a58"/><circle cx="51" cy="45" r="2.5" fill="#c59a58"/><rect x="27" y="38" width="10" height="7" rx="2" fill="#a8793d" stroke="#e0bd79" stroke-width="1"/><path d="M25 51v7M39 51v7M22 59h7M36 59h7" stroke="#c59a58" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="sme-assistant-head-copy"><strong>Asistente SME</strong><small>Ayuda operativa local. No soy IA ni invento datos: trabajo con la información disponible y señalo lo que falta.</small></span><div class="sme-assistant-topic-tools"><button type="button" id="smeAssistantNewTopic" title="Cerrar este tema y empezar otro">Nuevo tema</button><button type="button" id="smeAssistantTopicHistory" title="Ver conversaciones anteriores">Historial</button></div><button type="button" class="sme-assistant-close" id="smeAssistantClose" aria-label="Cerrar">×</button></div>
+ <div class="sme-assistant-head"><button type="button" id="smeAssistantMinimize" class="sme-assistant-close" aria-label="Minimizar asistente" title="Minimizar">−</button><span class="sme-assistant-head-copy"><strong>Asistente SME</strong><small>Ayuda operativa local. No soy IA ni invento datos: trabajo con la información disponible y señalo lo que falta.</small></span><div class="sme-assistant-topic-tools"><button type="button" id="smeAssistantNewTopic" title="Cerrar este tema y empezar otro">Nuevo tema</button><button type="button" id="smeAssistantTopicHistory" title="Ver conversaciones anteriores">Historial</button></div><button type="button" class="sme-assistant-close" id="smeAssistantClose" aria-label="Cerrar">×</button></div>
  <div class="sme-assistant-messages" id="smeAssistantMessages" aria-live="polite"></div>
  <div class="sme-assistant-actions" id="smeAssistantSuggestions"></div>
  <form class="sme-assistant-compose" id="smeAssistantForm"><button type="button" id="smeAssistantMic" class="sme-assistant-mic" aria-label="Hablarle al asistente" title="Dictar consulta"><svg viewBox="0 0 32 32" role="img" aria-hidden="true"><rect x="11" y="4" width="10" height="17" rx="5"/><path d="M7 15v2a9 9 0 0 0 18 0v-2M16 26v3M11 29h10M13 9h6M13 13h6M13 17h6"/></svg></button><input id="smeAssistantInput" type="text" autocomplete="off" placeholder="Escribí o hablá con el asistente…" aria-label="Escribí tu consulta"><button type="submit" class="sme-assistant-send" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></form><div id="smeAssistantVoiceStatus" class="sme-assistant-voice-status" role="status" aria-live="polite" hidden><span id="smeAssistantVoiceStatusText"></span><button type="button" id="smeAssistantVoiceHelpToggle" class="sme-assistant-voice-help-toggle" aria-expanded="false" hidden>¿Cómo solucionarlo?</button><div id="smeAssistantVoiceHelp" class="sme-assistant-voice-help" hidden></div></div>
@@ -3187,7 +3183,7 @@ function smeAssistantRestoreTopic(id){
   const record=collection?(db[collection]||[]).find(item=>String(item.id)===String(finding.recordId)):null;
   if(finding&&record&&smeAssistantCan(finding.category,'view'))smeAssistantCurrentAlertContext={key:finding.key,category:finding.category,recordId:String(record.id),label:String(record.numero||record.patente||record.titulo||record.nombre||record.razonSocial||record.id),rule:finding.rule,detail:finding.detail};
  }
- const box=document.getElementById('smeAssistantMessages');if(box){box.innerHTML='';smeAssistantMessages.forEach(message=>{const item=smeAssistantMessageRow(message.who,message.text);box.appendChild(item)});box.scrollTop=box.scrollHeight}
+ const box=document.getElementById('smeAssistantMessages');if(box){box.innerHTML='';smeAssistantMessages.forEach(message=>{const item=smeAssistantMessageRow(message.who,message.text);box.appendChild(item)});const turns=box.querySelectorAll('.sme-assistant-turn');if(turns.length)smeAssistantAttachCompanion(turns[turns.length-1]);box.scrollTop=box.scrollHeight}
  topics.splice(index,1);topics.unshift(topic);smeAssistantWriteTopics(topics);smeAssistantPersistConversation();smeAssistantSuggestions();return true;
 }
 function smeAssistantRestoreConversation(){
@@ -3351,7 +3347,14 @@ async function smeAssistantRecoverPendingGeneration(){
 function smeAssistantMessageRow(who,text){
  const item=document.createElement('div');item.className='sme-assistant-message '+who;
  if(who!=='assistant'){item.textContent=text;return item}
- smeAssistantRenderAssistantText(item,text);return item;
+ smeAssistantRenderAssistantText(item,text);
+ const turn=document.createElement('div');turn.className='sme-assistant-turn';turn.appendChild(item);return turn;
+}
+function smeAssistantAttachCompanion(turn){
+ if(!turn||!turn.classList||!turn.classList.contains('sme-assistant-turn'))return;
+ const companion=document.createElement('span');companion.className='sme-assistant-companion';companion.setAttribute('aria-hidden','true');
+ companion.innerHTML='<svg viewBox="0 0 48 64" aria-hidden="true"><path d="M24 4V1M21 2h6" stroke="#c59a58" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="5" r="2.5" fill="#b98743" stroke="#e1bd79" stroke-width="1"/><rect x="11" y="9" width="26" height="20" rx="7" fill="#173638" stroke="#b58a4e" stroke-width="2"/><path d="M16 20q3-4 6 0M26 20q3-4 6 0" fill="none" stroke="#e1bd79" stroke-width="1.8" stroke-linecap="round"/><path d="M21 24h6" stroke="#c59a58" stroke-width="1.4" stroke-linecap="round"/><rect x="13" y="31" width="22" height="18" rx="5" fill="#24413a" stroke="#b58a4e" stroke-width="2"/><path d="M13 35 7 44M35 35l6 9" stroke="#c59a58" stroke-width="2.5" stroke-linecap="round"/><circle cx="7" cy="45" r="2" fill="#c59a58"/><circle cx="41" cy="45" r="2" fill="#c59a58"/><rect x="20" y="36" width="8" height="6" rx="1.5" fill="#a8793d" stroke="#e0bd79" stroke-width=".8"/><path d="M18 49 16 59h6l2-8 2 8h6l-2-10" fill="#263d36" stroke="#b58a4e" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 60h8M26 60h8" stroke="#c59a58" stroke-width="2" stroke-linecap="round"/></svg>';
+ turn.insertBefore(companion,turn.firstChild);
 }
 function smeAssistantAppend(text,who='assistant',actions=[]){
  if(who==='assistant')smeAssistantHideThinking();
@@ -3361,7 +3364,7 @@ function smeAssistantAppend(text,who='assistant',actions=[]){
  if(smeAssistantMessages.length>SME_ASSISTANT_MEMORY_LIMIT)smeAssistantMessages.splice(0,smeAssistantMessages.length-SME_ASSISTANT_MEMORY_LIMIT);
  smeAssistantPersistConversation();
  const box=document.getElementById('smeAssistantMessages');if(!box)return;
- const item=smeAssistantMessageRow(who,messageText);box.appendChild(item);
+ const item=smeAssistantMessageRow(who,messageText);if(who==='assistant'){box.querySelectorAll('.sme-assistant-companion').forEach(node=>node.remove());smeAssistantAttachCompanion(item)}box.appendChild(item);
  if(actions.length){const actionRow=document.createElement('div');actionRow.className='sme-assistant-message-actions';actions.forEach(action=>{const b=document.createElement('button');b.type='button';b.textContent=action.label;if(action.copyText)b.dataset.assistantCopy=action.copyText;else if(action.assistantDraft){b.dataset.assistantDraft='true';b._assistantDraft=action.assistantDraft}else if(action.discardAssistantDraft)b.dataset.assistantDiscardDraft='true';else if(action.discardAssistantTaskDraft)b.dataset.assistantDiscardTaskDraft='true';else if(action.key)b.dataset.assistantGo=action.key;actionRow.appendChild(b)});item.appendChild(actionRow)}
  box.scrollTop=box.scrollHeight;
 }
