@@ -3179,7 +3179,10 @@ function smeAssistantRestoreConversation(){
   for(const message of smeAssistantMessages){
    const item=document.createElement('div');
    item.className='sme-assistant-message '+message.who;
-   item.textContent=message.text;
+   if(message.who==='assistant'){
+    const linked=smeAssistantAppendAlertText(item,message.text);
+    if(!linked)item.textContent=message.text;
+   }else item.textContent=message.text;
    box.appendChild(item);
   }
   box.scrollTop=box.scrollHeight;
@@ -3355,8 +3358,8 @@ function smeAssistantAppendAlertText(node,text){
  node.appendChild(document.createTextNode(raw.slice(index+label.length)));return target;
 }
 function smeAssistantAppendWelcome(state,context,firstName){
- const hour=new Date().getHours();
- const timeGreeting=hour<12?'¡Buen día':hour<20?'¡Buenas tardes':'¡Buenas noches';
+ const hour=Number(new Intl.DateTimeFormat('es-AR',{hour:'2-digit',hour12:false,timeZone:'America/Argentina/Buenos_Aires'}).format(new Date()));
+ const timeGreeting=hour>=5&&hour<12?'¡Buen día':hour>=12&&hour<20?'¡Buenas tardes':'¡Buenas noches';
  const greeting=timeGreeting+', '+firstName+'! Soy el Asistente SME. Estoy listo para ayudarte a organizar el trabajo, revisar pendientes y evaluar el próximo paso.';
  const panorama='Estás en '+context.page+'. '+(state.lines.length?'Panorama: '+state.lines.join(' · ')+'.':'Todavía no hay actividad visible para tu usuario.');
  const closing='Tengo iniciativa, pero no hago cambios delicados a escondidas: te propongo, preparo y vos confirmás.';
