@@ -1,4 +1,5 @@
 name: Android APK validation
+# Keep the isolated background-download branch under full regression and ARM64 APK validation.
 
 on:
   push:
