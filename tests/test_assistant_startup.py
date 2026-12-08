@@ -395,7 +395,9 @@ class AssistantTopicManagementTests(unittest.TestCase):
         )[0]
         self.assertIn("topic.messages", restore)
         self.assertIn("topic.contextMemory", restore)
-        self.assertIn("smeAssistantRenderAssistantText", restore)
+        self.assertIn("smeAssistantMessageRow(message.who,message.text)", restore)
+        self.assertNotIn("item.innerHTML", restore)
+        self.assertIn("smeAssistantRenderAssistantText(item,text)", SOURCE)
         self.assertIn("smeAssistantPersistConversation()", restore)
 
     def test_topics_are_saved_per_user_and_bounded(self):
