@@ -248,26 +248,54 @@ public final class SmeLocalModelPlugin extends Plugin {
     @PluginMethod
     public void generate(PluginCall call) {
         String userText = call.getString("prompt", "");
-        if (userText == null || userText.trim().isEmpty()) {
-            call.reject("El mensaje está vacío.");
+        String requestId = call.getString("requestId", "");
+        if (userText == null || userText.trim().isEmpty() || requestId == null || requestId.trim().isEmpty()) {
+            call.reject("La consulta o su identificador están vacíos.");
             return;
         }
-        if (userText.length() > 12000) {
-            call.reject("El mensaje supera el límite permitido.");
+        if (userText.length() > 12000 || requestId.length() > 100) {
+            call.reject("La consulta supera el límite permitido.");
             return;
         }
         worker.execute(() -> {
+            SharedPreferences preferences = getContext().getSharedPreferences("sme_local_model", Context.MODE_PRIVATE);
+            preferences.edit().putString("generation_id", requestId).putString("generation_state", "running")
+                    .remove("generation_text").remove("generation_error").commit();
             try {
                 if (!nativeReady) throw new IllegalStateException("El motor local todavía no está cargado.");
                 String prompt = buildChatPrompt(userText);
-                String answer = nativeGenerate(prompt, 256);
-                answer = sanitizeAssistantAnswer(answer);
+                String answer = sanitizeAssistantAnswer(nativeGenerate(prompt, 256));
+                if (answer.isEmpty()) throw new IllegalStateException("El modelo no generó una respuesta.");
+                preferences.edit().putString("generation_text", answer).putString("generation_state", "completed").commit();
                 JSObject result = new JSObject();
+                result.put("requestId", requestId);
                 result.put("text", answer);
                 call.resolve(result);
             } catch (Exception error) {
+                preferences.edit().putString("generation_error", error.getMessage() == null ? "Error de generación" : error.getMessage())
+                        .putString("generation_state", "failed").commit();
                 call.reject("Falló la generación local: " + error.getMessage(), error);
             }
+        });
+    }
+
+    @PluginMethod
+    public void getGenerationResult(PluginCall call) {
+        String requestId = call.getString("requestId", "");
+        worker.execute(() -> {
+            SharedPreferences preferences = getContext().getSharedPreferences("sme_local_model", Context.MODE_PRIVATE);
+            String savedId = preferences.getString("generation_id", "");
+            JSObject result = new JSObject();
+            result.put("requestId", requestId);
+            if (requestId == null || !requestId.equals(savedId)) {
+                result.put("state", "missing");
+            } else {
+                String state = preferences.getString("generation_state", "running");
+                result.put("state", state);
+                if ("completed".equals(state)) result.put("text", preferences.getString("generation_text", ""));
+                if ("failed".equals(state)) result.put("error", preferences.getString("generation_error", "No se pudo completar la respuesta."));
+            }
+            call.resolve(result);
         });
     }
 
