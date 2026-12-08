@@ -57,18 +57,109 @@ public final class SmeLocalModelPlugin extends Plugin {
         return new File(directory, MODEL_NAME);
     }
 
+    private JSObject inspectDownloadState() throws Exception {
+        File destination = modelFile();
+        boolean valid = destination.isFile() && destination.length() == MODEL_BYTES
+                && (modelVerified || MODEL_SHA256.equals(sha256(destination)));
+        if (valid) {
+            modelVerified = true;
+            JSObject ready = new JSObject();
+            ready.put("installed", true);
+            ready.put("downloading", false);
+            ready.put("sizeBytes", destination.length());
+            ready.put("model", MODEL_NAME);
+            return ready;
+        }
+
+        Context context = getContext();
+        SharedPreferences preferences = context.getSharedPreferences("sme_local_model", Context.MODE_PRIVATE);
+        long downloadId = preferences.getLong("download_id", -1L);
+        JSObject state = new JSObject();
+        state.put("installed", false);
+        state.put("downloading", false);
+        state.put("sizeBytes", 0);
+        state.put("model", MODEL_NAME);
+        if (downloadId < 0) return state;
+
+        DownloadManager manager = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
+        if (manager == null) throw new IllegalStateException("El servicio de descargas de Android no está disponible.");
+        Cursor cursor = manager.query(new DownloadManager.Query().setFilterById(downloadId));
+        if (cursor == null || !cursor.moveToFirst()) {
+            if (cursor != null) cursor.close();
+            preferences.edit().remove("download_id").apply();
+            return state;
+        }
+
+        int downloadStatus = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+        long received = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+        long total = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+        int reason = downloadStatus == DownloadManager.STATUS_FAILED
+                ? cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON)) : 0;
+        cursor.close();
+
+        state.put("receivedBytes", received);
+        state.put("totalBytes", total > 0 ? total : MODEL_BYTES);
+        if (downloadStatus == DownloadManager.STATUS_FAILED) {
+            manager.remove(downloadId);
+            preferences.edit().remove("download_id").apply();
+            state.put("downloadFailed", true);
+            state.put("failureReason", reason);
+            return state;
+        }
+
+        if (downloadStatus != DownloadManager.STATUS_SUCCESSFUL) {
+            state.put("downloading", true);
+            return state;
+        }
+
+        File externalDirectory = context.getExternalFilesDir("sme-models");
+        File downloadedFile = externalDirectory == null ? null : new File(externalDirectory, MODEL_NAME + ".download");
+        if (downloadedFile == null || !downloadedFile.isFile() || downloadedFile.length() != MODEL_BYTES) {
+            manager.remove(downloadId);
+            preferences.edit().remove("download_id").apply();
+            if (downloadedFile != null) downloadedFile.delete();
+            throw new IllegalStateException("La descarga terminó, pero el archivo no tiene el tamaño esperado.");
+        }
+
+        File temporary = new File(destination.getParentFile(), MODEL_NAME + ".part");
+        try (InputStream input = new FileInputStream(downloadedFile);
+             FileOutputStream output = new FileOutputStream(temporary)) {
+            byte[] buffer = new byte[1024 * 1024];
+            int count;
+            while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+            output.getFD().sync();
+        }
+        if (!MODEL_SHA256.equals(sha256(temporary))) {
+            temporary.delete();
+            downloadedFile.delete();
+            manager.remove(downloadId);
+            preferences.edit().remove("download_id").apply();
+            throw new IllegalStateException("La verificación SHA-256 del modelo no coincide. La descarga se descartó.");
+        }
+        if (destination.exists() && !destination.delete()) {
+            throw new IllegalStateException("No se pudo reemplazar el modelo anterior.");
+        }
+        if (!temporary.renameTo(destination)) {
+            throw new IllegalStateException("No se pudo guardar el modelo verificado.");
+        }
+        downloadedFile.delete();
+        manager.remove(downloadId);
+        preferences.edit().remove("download_id").apply();
+        modelVerified = true;
+
+        state.put("installed", true);
+        state.put("downloading", false);
+        state.put("downloaded", true);
+        state.put("sizeBytes", destination.length());
+        state.put("modelPath", destination.getAbsolutePath());
+        return state;
+    }
+
     @PluginMethod
     public void status(PluginCall call) {
         worker.execute(() -> {
             try {
-                File file = modelFile();
-                boolean valid = file.isFile() && file.length() == MODEL_BYTES && (modelVerified || MODEL_SHA256.equals(sha256(file)));
-                modelVerified = valid;
-                JSObject result = new JSObject();
-                result.put("installed", valid);
-                result.put("sizeBytes", valid ? file.length() : 0);
-                result.put("model", MODEL_NAME);
-                call.resolve(result);
+                call.resolve(inspectDownloadState());
             } catch (Exception error) {
                 call.reject("No se pudo verificar el modelo local.", error);
             }
@@ -79,114 +170,48 @@ public final class SmeLocalModelPlugin extends Plugin {
     public void ensureModel(PluginCall call) {
         worker.execute(() -> {
             try {
-                File destination = modelFile();
-                if (destination.isFile() && destination.length() == MODEL_BYTES
-                        && (modelVerified || MODEL_SHA256.equals(sha256(destination)))) {
-                    modelVerified = true;
-                    JSObject result = new JSObject();
-                    result.put("installed", true);
-                    result.put("downloaded", false);
-                    result.put("modelPath", destination.getAbsolutePath());
-                    call.resolve(result);
+                JSObject state = inspectDownloadState();
+                if (state.optBoolean("installed", false) || state.optBoolean("downloading", false)) {
+                    call.resolve(state);
                     return;
                 }
 
                 Context context = getContext();
                 DownloadManager manager = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
                 if (manager == null) throw new IllegalStateException("El servicio de descargas de Android no está disponible.");
-                SharedPreferences preferences = context.getSharedPreferences("sme_local_model", Context.MODE_PRIVATE);
-                long downloadId = preferences.getLong("download_id", -1L);
-                Cursor cursor = null;
-                boolean existing = false;
-                if (downloadId >= 0) {
-                    cursor = manager.query(new DownloadManager.Query().setFilterById(downloadId));
-                    existing = cursor != null && cursor.moveToFirst()
-                            && cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) != DownloadManager.STATUS_FAILED;
-                    if (cursor != null) { cursor.close(); cursor = null; }
-                    if (!existing) {
-                        preferences.edit().remove("download_id").apply();
-                        downloadId = -1L;
-                    }
-                }
-
-                if (downloadId < 0) {
-                    File externalDirectory = context.getExternalFilesDir("sme-models");
-                    if (externalDirectory == null) throw new IllegalStateException("Android no pudo preparar el espacio privado de descarga.");
-                    if (!externalDirectory.exists() && !externalDirectory.mkdirs()) throw new IllegalStateException("No se pudo crear el espacio de descarga.");
-                    File oldDownload = new File(externalDirectory, MODEL_NAME + ".download");
-                    if (oldDownload.exists()) oldDownload.delete();
-                    DownloadManager.Request request = new DownloadManager.Request(Uri.parse(MODEL_URL));
-                    request.setTitle("Preparando la inteligencia local de SME");
-                    request.setDescription("Descarga única del modelo del asistente. Puede continuar en segundo plano.");
-                    request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
-                    request.setAllowedOverMetered(true);
-                    request.setAllowedOverRoaming(false);
-                    request.setDestinationInExternalFilesDir(context, "sme-models", MODEL_NAME + ".download");
-                    downloadId = manager.enqueue(request);
-                    preferences.edit().putLong("download_id", downloadId).apply();
-                }
-
                 File externalDirectory = context.getExternalFilesDir("sme-models");
-                File downloadedFile = externalDirectory == null ? null : new File(externalDirectory, MODEL_NAME + ".download");
-                boolean completed = false;
-                while (!completed) {
-                    cursor = manager.query(new DownloadManager.Query().setFilterById(downloadId));
-                    if (cursor == null || !cursor.moveToFirst()) {
-                        if (cursor != null) cursor.close();
-                        throw new IllegalStateException("No se pudo consultar el progreso de la descarga de Android.");
-                    }
-                    int status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
-                    long received = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
-                    long total = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
-                    cursor.close();
-                    cursor = null;
-                    notifyListeners("downloadProgress", progressPayload(received, total > 0 ? total : MODEL_BYTES));
-                    if (status == DownloadManager.STATUS_SUCCESSFUL) {
-                        completed = true;
-                    } else if (status == DownloadManager.STATUS_FAILED) {
-                        int reason = -1;
-                        Cursor failure = manager.query(new DownloadManager.Query().setFilterById(downloadId));
-                        if (failure != null && failure.moveToFirst()) reason = failure.getInt(failure.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON));
-                        if (failure != null) failure.close();
-                        preferences.edit().remove("download_id").apply();
-                        throw new IllegalStateException("Android no pudo completar la descarga (código " + reason + "). Podés reintentar sin perder los datos de SME.");
-                    } else {
-                        try { Thread.sleep(900); } catch (InterruptedException interrupted) {
-                            Thread.currentThread().interrupt();
-                            throw new IllegalStateException("La espera de descarga fue interrumpida.", interrupted);
-                        }
-                    }
+                if (externalDirectory == null) throw new IllegalStateException("Android no pudo preparar el espacio privado de descarga.");
+                if (!externalDirectory.exists() && !externalDirectory.mkdirs()) {
+                    throw new IllegalStateException("No se pudo crear el espacio de descarga.");
                 }
 
-                if (downloadedFile == null || !downloadedFile.isFile() || downloadedFile.length() != MODEL_BYTES) {
-                    throw new IllegalStateException("La descarga terminó, pero el archivo no tiene el tamaño esperado.");
+                File oldDownload = new File(externalDirectory, MODEL_NAME + ".download");
+                if (oldDownload.exists() && !oldDownload.delete()) {
+                    throw new IllegalStateException("No se pudo limpiar una descarga incompleta.");
                 }
-                File temporary = new File(destination.getParentFile(), MODEL_NAME + ".part");
-                try (InputStream input = new FileInputStream(downloadedFile);
-                     FileOutputStream output = new FileOutputStream(temporary)) {
-                    byte[] buffer = new byte[1024 * 1024];
-                    int count;
-                    while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
-                    output.getFD().sync();
-                }
-                if (!MODEL_SHA256.equals(sha256(temporary))) {
-                    temporary.delete();
-                    preferences.edit().remove("download_id").apply();
-                    throw new IllegalStateException("La verificación SHA-256 del modelo no coincide. La descarga se descartó.");
-                }
-                if (destination.exists() && !destination.delete()) throw new IllegalStateException("No se pudo reemplazar el modelo anterior.");
-                if (!temporary.renameTo(destination)) throw new IllegalStateException("No se pudo guardar el modelo verificado.");
-                downloadedFile.delete();
-                manager.remove(downloadId);
-                preferences.edit().remove("download_id").apply();
-                modelVerified = true;
-                JSObject result = new JSObject();
-                result.put("installed", true);
-                result.put("downloaded", true);
-                result.put("modelPath", destination.getAbsolutePath());
-                call.resolve(result);
+
+                DownloadManager.Request request = new DownloadManager.Request(Uri.parse(MODEL_URL));
+                request.setTitle("Preparando la inteligencia local de SME");
+                request.setDescription("La descarga continúa en segundo plano. Podés seguir usando SME.");
+                request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
+                request.setAllowedOverMetered(true);
+                request.setAllowedOverRoaming(false);
+                request.setDestinationInExternalFilesDir(context, "sme-models", MODEL_NAME + ".download");
+                long downloadId = manager.enqueue(request);
+                context.getSharedPreferences("sme_local_model", Context.MODE_PRIVATE)
+                        .edit().putLong("download_id", downloadId).apply();
+
+                JSObject started = new JSObject();
+                started.put("installed", false);
+                started.put("downloading", true);
+                started.put("started", true);
+                started.put("downloadId", downloadId);
+                started.put("receivedBytes", 0);
+                started.put("totalBytes", MODEL_BYTES);
+                started.put("model", MODEL_NAME);
+                call.resolve(started);
             } catch (Exception error) {
-                call.reject("No se pudo preparar el modelo local: " + error.getMessage(), error);
+                call.reject("No se pudo iniciar la descarga del modelo local: " + error.getMessage(), error);
             }
         });
     }
