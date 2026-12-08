@@ -10,6 +10,11 @@ STARTUP = SOURCE.split("async function smePrepareLocalAssistantAtStartup()", 1)[
 
 
 class AssistantStartupTests(unittest.TestCase):
+    def test_first_install_screen_uses_the_workshop_logo_not_text_emblem(self):
+        self.assertIn('<img class="sme-startup-logo" src="./logo.svg" alt="Servicios Mecánicos Enzo">', SOURCE)
+        self.assertNotIn('class="sme-startup-emblem"', SOURCE)
+        self.assertIn(".sme-startup-logo{", SOURCE)
+
     def test_existing_verified_model_skips_setup_screen(self):
         self.assertIn('id="smeStartupScreen" hidden', SOURCE)
         status_check = STARTUP.index("const current=await SmeLocalModel.status()")
