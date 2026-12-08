@@ -16,7 +16,7 @@ def test_assistant_message_bubbles_are_subtle_and_low_motion():
 
 
 def test_assistant_message_rendering_is_shared_by_new_and_restored_messages():
-    assert "const row=smeAssistantMessageRow(who,messageText)" in SOURCE
+    assert "const item=smeAssistantMessageRow(who,messageText)" in SOURCE
     assert "smeAssistantMessageRow(message.who,message.text)" in SOURCE
 
 
