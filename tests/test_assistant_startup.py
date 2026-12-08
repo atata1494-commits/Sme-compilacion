@@ -131,7 +131,7 @@ class AssistantAlertFollowupTests(unittest.TestCase):
             "function ", 1
         )[0]
         self.assertIn("activeAlertContinuation", orchestrator)
-        self.assertIn("if(activeAlertContinuation)return smeAssistantHandleLocalIntent(raw)", orchestrator)
+        self.assertIn("activeAlertContinuation?{intent:'active_alert_conversation',confidence:0.95,requiresModel:true,activeAlert:true}", orchestrator)
         self.assertIn("const asksAlertHelp=!!smeAssistantCurrentAlertContext", local_intent)
         self.assertIn("smeAssistantCurrentAlertContext", local_intent)
 
@@ -195,6 +195,26 @@ class AssistantSemanticContinuityTests(unittest.TestCase):
         self.assertIn("(db.trabajos||[])", local_intent)
         self.assertIn("(db.pedidosRepuestos||[])", local_intent)
         self.assertIn("No modifiqué ningún registro", local_intent)
+
+
+class AssistantModelContextTests(unittest.TestCase):
+    def test_active_alert_and_linked_parts_orders_are_included_in_model_context(self):
+        request = SOURCE.split("function smeAssistantBuildReasoningRequest", 1)[1].split(
+            "async function smeAssistantOrchestrate", 1
+        )[0]
+        self.assertIn("activeAlert:alertContext", request)
+        self.assertIn("relatedPartsOrders:parts", request)
+        self.assertIn("smeAssistantCurrentAlertContext", request)
+        self.assertIn("slice(-8)", request)
+        self.assertIn("safeText(message.text,600)", request)
+
+    def test_active_alert_conversation_is_sent_to_the_local_model(self):
+        orchestrator = SOURCE.split("async function smeAssistantOrchestrate", 1)[1].split(
+            "function smeAssistantReply", 1
+        )[0]
+        self.assertIn("requiresModel:true,activeAlert:true", orchestrator)
+        self.assertIn("plugin.generate({prompt})", orchestrator)
+        self.assertIn("smeAssistantHandleLocalIntent(raw,true)", orchestrator)
 
 
 if __name__ == "__main__":
