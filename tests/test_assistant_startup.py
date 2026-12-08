@@ -387,6 +387,7 @@ class AssistantTopicManagementTests(unittest.TestCase):
         self.assertIn("smeAssistantContextMemory=null", archive)
         self.assertIn("smeAssistantPersistConversation()", archive)
         self.assertIn("smeAssistantArchiveCurrentTopic()", archive)
+        self.assertNotIn("Tema anterior guardado", archive)
 
     def test_topic_history_restores_previous_messages_and_context(self):
         restore = SOURCE.split("function smeAssistantRestoreTopic(id)", 1)[1].split(
