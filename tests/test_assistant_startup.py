@@ -3,6 +3,7 @@ from pathlib import Path
 import unittest
 
 SOURCE = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
+PLUGIN_SOURCE = (Path(__file__).resolve().parents[1] / "scripts/templates/SmeLocalModelPlugin.java.template").read_text(encoding="utf-8")
 STARTUP = SOURCE.split("async function smePrepareLocalAssistantAtStartup()", 1)[1].split(
     "void smePrepareLocalAssistantAtStartup();", 1
 )[0]
@@ -21,11 +22,23 @@ class AssistantStartupTests(unittest.TestCase):
         self.assertIn("void SmeLocalModel.load().catch", branch)
         self.assertNotIn("await SmeLocalModel.load()", branch)
 
-    def test_first_install_downloads_verifies_and_loads_before_entering_app(self):
+    def test_first_install_starts_download_without_blocking_entry_to_sme(self):
         self.assertIn("await SmeLocalModel.ensureModel()", STARTUP)
+        self.assertIn("Podés entrar a SME sin esperar", STARTUP)
+        self.assertIn("proceed.onclick=finish", STARTUP)
+        self.assertIn("setInterval(()=>{void updateDownloadStatus()},1500)", STARTUP)
         self.assertIn("await SmeLocalModel.load()", STARTUP)
-        self.assertIn("No pudimos preparar la inteligencia local", STARTUP)
-        self.assertIn("smePrepareLocalAssistantAtStartup()", STARTUP)
+        self.assertIn("sme_local_assistant_setup_seen_v1", STARTUP)
+
+    def test_android_download_manager_continues_without_waiting_in_plugin_call(self):
+        self.assertIn("DownloadManager manager", PLUGIN_SOURCE)
+        self.assertIn("manager.enqueue(request)", PLUGIN_SOURCE)
+        self.assertIn("call.resolve(started)", PLUGIN_SOURCE)
+        self.assertIn("private JSObject inspectDownloadState()", PLUGIN_SOURCE)
+        self.assertIn("DownloadManager.STATUS_SUCCESSFUL", PLUGIN_SOURCE)
+        self.assertIn("MODEL_SHA256.equals(sha256(temporary))", PLUGIN_SOURCE)
+        self.assertNotIn("while (!completed)", PLUGIN_SOURCE)
+        self.assertNotIn("Thread.sleep(900)", PLUGIN_SOURCE)
 
     def test_model_is_checked_before_any_download_and_retry_is_available(self):
         self.assertLess(STARTUP.index("SmeLocalModel.status()"), STARTUP.index("SmeLocalModel.ensureModel()"))
