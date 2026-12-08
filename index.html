@@ -3400,9 +3400,14 @@ function smeAssistantOpenAlertTarget(target){
  const uid=String(smeCurrentUser&&smeCurrentUser.id||'');
  if(uid){
   const related={workId:null,vehicleId:null,clientId:null,budgetId:null};
-  if(target.category==='trabajos'){related.workId=String(record.id);related.vehicleId=record.vehiculoId?String(record.vehiculoId):null;related.clientId=record.clienteId?String(record.clienteId):null}
-  if(target.category==='presupuestos'){related.budgetId=String(record.id);related.workId=record.trabajoId?String(record.trabajoId):null;related.vehicleId=record.vehiculoId?String(record.vehiculoId):null;related.clientId=record.clienteId?String(record.clienteId):null}
-  if(target.category==='recepciones'){related.vehicleId=record.vehiculoId?String(record.vehiculoId):null;related.clientId=record.clienteId?String(record.clienteId):null}
+  if(target.category==='trabajos')related.workId=String(record.id);
+  if(target.category==='presupuestos')related.budgetId=String(record.id);
+  if(target.category==='vehiculos')related.vehicleId=String(record.id);
+  if(target.category==='clientes')related.clientId=String(record.id);
+  related.workId=related.workId||(record.trabajoId?String(record.trabajoId):null);
+  related.vehicleId=related.vehicleId||(record.vehiculoId?String(record.vehiculoId):null);
+  related.clientId=related.clientId||(record.clienteId?String(record.clienteId):null);
+  related.budgetId=related.budgetId||(record.presupuestoId?String(record.presupuestoId):null);
   smeAssistantContextMemory={userId:uid,at:Date.now(),...related,alertKey:target.key,alertCategory:target.category,alertRecordId:String(record.id)};
   smeAssistantPersistConversation();
  }
@@ -3410,8 +3415,9 @@ function smeAssistantOpenAlertTarget(target){
  if(target.category==='trabajos'){
   const search=document.getElementById('searchRecords');if(search){search.value=String(record.numero||record.id);search.dispatchEvent(new Event('input',{bubbles:true}))}
   const list=document.getElementById('recordsList');if(list)list.scrollIntoView({behavior:'smooth',block:'start'});
- }else if(target.category==='tareas'||target.category==='avisos'){
-  const recordNode=document.querySelector('[data-assistant-record-id="'+CSS.escape(String(record.id))+'"]');
+ }else{
+  const recordId=String(record.id);
+  const recordNode=Array.from(document.querySelectorAll('[data-assistant-record-id],[data-record-id]')).find(node=>String(node.dataset.assistantRecordId||node.dataset.recordId||'')===recordId);
   if(recordNode){recordNode.scrollIntoView({behavior:'smooth',block:'center'});recordNode.classList.add('sme-assistant-target-highlight');setTimeout(()=>recordNode.classList.remove('sme-assistant-target-highlight'),1800)}
  }
  return true;
