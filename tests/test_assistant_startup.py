@@ -232,7 +232,7 @@ class AssistantWelcomeTests(unittest.TestCase):
             "function diagnosticoPage", 1
         )[0]
         diagnosis = SOURCE.split("function diagnosticoPage", 1)[1].split(
-            "function ", 1
+            "function recordTitle", 1
         )[0]
         parts = SOURCE.split("function smeRepuestosQuickPage", 1)[1].split(
             "function smeRepuestosHubPage", 1
