@@ -4154,8 +4154,13 @@ async function smeAssistantOrchestrate(raw){
   try{
    let status=await plugin.status();
    if(!status||!status.installed){
-    smeAssistantAppend('Estoy preparando la inteligencia local de SME. La descarga del modelo se realiza una sola vez y queda guardada en este teléfono.');
-    status=await plugin.ensureModel();
+    const download=await plugin.ensureModel();
+    if(download&&download.installed)status=download;
+    else{
+     smeAssistantAppend('La inteligencia local se está descargando en segundo plano. Podés seguir usando SME; cuando termine y se verifique, el asistente la utilizará automáticamente.');
+     smeAssistantLastDecision={...smeAssistantLastDecision,provider:'sme-rules-fallback'};
+     return smeAssistantHandleLocalIntent(raw,true);
+    }
    }
    if(status&&status.installed){
     await plugin.load();
@@ -5056,52 +5061,96 @@ async function smePrepareLocalAssistantAtStartup(){
  const actions=document.getElementById('smeStartupActions');
  const retry=document.getElementById('smeStartupRetry');
  const proceed=document.getElementById('smeStartupContinue');
+ const setupKey='sme_local_assistant_setup_seen_v1';
+ let finished=false;
+ let progressTimer=null;
+ let progressBusy=false;
  const setProgress=(value,label)=>{
   const n=Math.max(0,Math.min(100,Number(value)||0));
   if(bar)bar.style.width=n+'%';
   if(percent)percent.textContent=Math.round(n)+'%';
   if(label&&statusText)statusText.textContent=label;
  };
- const finish=()=>{if(screen)screen.hidden=true;requireLocalAdmin()};
+ const finish=()=>{
+  if(finished)return;
+  finished=true;
+  if(progressTimer)clearInterval(progressTimer);
+  try{localStorage.setItem(setupKey,'1')}catch(_){}
+  if(screen)screen.hidden=true;
+  requireLocalAdmin();
+ };
  if(!Capacitor.isNativePlatform()){finish();return}
- let progressListener=null;
+ const updateDownloadStatus=async()=>{
+  if(progressBusy)return;
+  progressBusy=true;
+  try{
+   const state=await SmeLocalModel.status();
+   if(state&&state.installed){
+    setProgress(100,'Modelo descargado y verificado. Cargando el asistente…');
+    await SmeLocalModel.load();
+    setProgress(100,'La inteligencia local está preparada.');
+    if(progressTimer){clearInterval(progressTimer);progressTimer=null}
+    return;
+   }
+   const received=Number(state&&state.receivedBytes)||0;
+   const total=Number(state&&state.totalBytes)||484220288;
+   const value=total>0?received/total*100:0;
+   setProgress(value,'Descargando inteligencia local: '+(received/1048576).toFixed(0)+' de '+(total/1048576).toFixed(0)+' MiB. Podés seguir usando SME.');
+  }catch(error){
+   console.warn('No se pudo consultar el estado de descarga del modelo:',error);
+   if(statusText)statusText.textContent='La descarga continúa administrada por Android. Podés entrar a SME y volver a consultar más tarde.';
+  }finally{progressBusy=false}
+ };
  try{
-  // En aperturas posteriores, el modelo ya verificado permanece en archivos privados.
-  // Ocultamos la pantalla de primera preparación y recargamos el motor en segundo plano.
   const current=await SmeLocalModel.status();
   if(current&&current.installed){
    finish();
    void SmeLocalModel.load().catch(error=>console.warn('No se pudo precargar el asistente local; se reintentará al conversar.',error));
    return;
   }
-  // La pantalla solo aparece cuando es necesario descargar o reparar el modelo.
-  if(screen)screen.hidden=false;
-  if(statusText)statusText.textContent='Preparando por primera vez la inteligencia local…';
-  progressListener=await SmeLocalModel.addListener('downloadProgress',event=>{
-   const total=Number(event&&event.totalBytes)||484220288;
-   const received=Number(event&&event.receivedBytes)||0;
-   setProgress(total>0?received/total*100:0,'Descargando inteligencia local: '+(received/1048576).toFixed(0)+' de '+(total/1048576).toFixed(0)+' MiB');
-  });
-  setProgress(0,'Preparando el espacio seguro para la inteligencia local…');
-  await SmeLocalModel.ensureModel();
-  setProgress(100,'Modelo local verificado. Cargando el asistente…');
-  await SmeLocalModel.load();
-  if(statusText)statusText.textContent='¡Todo listo! SME está preparado.';
-  await new Promise(resolve=>setTimeout(resolve,450));
+  const firstSetup=(()=>{try{return localStorage.getItem(setupKey)!=='1'}catch(_){return true}})();
+  if(firstSetup){
+   if(screen)screen.hidden=false;
+   if(actions)actions.hidden=false;
+   if(statusText)statusText.textContent='Estamos preparando la inteligencia local. La descarga continuará en segundo plano y podés entrar a SME sin esperar.';
+   if(proceed)proceed.onclick=finish;
+   if(retry)retry.onclick=async()=>{
+    if(statusText)statusText.textContent='Comprobando la descarga y reintentando si hace falta…';
+    try{await SmeLocalModel.ensureModel();await updateDownloadStatus()}catch(error){
+     if(statusText)statusText.textContent='No se pudo iniciar la descarga. Revisá la conexión y volvé a intentar.';
+    }
+   };
+  }
+  const download=await SmeLocalModel.ensureModel();
+  if(download&&download.installed){
+   await SmeLocalModel.load();
+   setProgress(100,'La inteligencia local está preparada.');
+  }else{
+   if(firstSetup){
+    const received=Number(download&&download.receivedBytes)||0;
+    const total=Number(download&&download.totalBytes)||484220288;
+    setProgress(total>0?received/total*100:0,'Descargando inteligencia local. Podés continuar usando SME mientras Android completa la descarga.');
+    progressTimer=setInterval(()=>{void updateDownloadStatus()},1500);
+   }else{
+    finish();
+   }
+  }
  }catch(error){
-  console.warn('Preparación inicial de la inteligencia local no completada:',error);
-  if(screen)screen.hidden=false;
-  if(statusText)statusText.textContent='No pudimos preparar la inteligencia local. Revisá tu conexión y podés reintentar. También podés entrar a SME y usar las funciones disponibles sin el modelo.';
-  if(percent)percent.textContent='Preparación pendiente';
+  console.warn('Preparación de la inteligencia local pendiente:',error);
+  if(statusText)statusText.textContent='No se pudo iniciar la descarga. SME puede abrirse igualmente y la preparación se podrá reintentar más tarde.';
   if(actions)actions.hidden=false;
-  if(retry)retry.onclick=()=>{if(actions)actions.hidden=true;void smePrepareLocalAssistantAtStartup()};
   if(proceed)proceed.onclick=finish;
-  return;
- }finally{
-  if(progressListener&&typeof progressListener.remove==='function')progressListener.remove();
+  if(retry)retry.onclick=()=>{void smePrepareLocalAssistantAtStartup()};
+  if(!finished&&(()=>{try{return localStorage.getItem(setupKey)==='1'}catch(_){return false}})())finish();
  }
- finish();
 }
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'&&Capacitor.isNativePlatform()){
+  void SmeLocalModel.status().then(state=>{
+   if(state&&state.installed)return SmeLocalModel.load();
+  }).catch(error=>console.warn('No se pudo reactivar el asistente local:',error));
+ }
+});
 void smePrepareLocalAssistantAtStartup();
 
 </script>
