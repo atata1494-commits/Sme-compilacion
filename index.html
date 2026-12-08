@@ -212,6 +212,14 @@ form button{margin-top:10px;width:100%}
 .sme-assistant-message{max-width:94%;padding:10px 12px;border-radius:12px;background:#303a34;border:1px solid #4c5145;font-size:13px;line-height:1.48;white-space:pre-wrap;overflow-wrap:anywhere}
 .sme-assistant-message.user{align-self:flex-end;background:#244344;border-color:#466766}
 .sme-assistant-message.assistant{align-self:flex-start}
+.sme-assistant-thinking{align-self:flex-start;display:flex;align-items:center;gap:10px;max-width:94%;padding:11px 14px;border:1px solid #625b47;border-radius:12px;background:linear-gradient(135deg,#303a34,#26332e);color:#e5d8bd;font-size:12px;line-height:1.35;animation:smeThinkingFade .22s ease-out}
+.sme-assistant-thinking-dots{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
+.sme-assistant-thinking-dots i{display:block;width:6px;height:6px;border-radius:50%;background:#d5ae70;opacity:.45;animation:smeThinkingPulse 1.15s ease-in-out infinite}
+.sme-assistant-thinking-dots i:nth-child(2){animation-delay:.16s}
+.sme-assistant-thinking-dots i:nth-child(3){animation-delay:.32s}
+@keyframes smeThinkingPulse{0%,60%,100%{transform:translateY(0);opacity:.38}30%{transform:translateY(-4px);opacity:1}}
+@keyframes smeThinkingFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.sme-assistant-thinking,.sme-assistant-thinking-dots i{animation:none}}
 .sme-assistant-inline-ref{display:inline!important;width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#d5ac54!important;font:inherit!important;font-weight:750!important;line-height:inherit!important;text-decoration:underline;text-decoration-color:rgba(213,172,84,.55);text-underline-offset:2px;vertical-align:baseline;cursor:pointer;box-shadow:none!important}
 .sme-assistant-alert-menu{position:relative;display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 1px;padding:7px;border:1px solid #766345;border-radius:10px;background:#182521;box-shadow:0 5px 16px #0007}
 .sme-assistant-alert-menu button{width:auto!important;min-width:0!important;min-height:27px!important;margin:0!important;padding:4px 8px!important;border:1px solid #62583f!important;border-radius:14px!important;background:#26332e!important;color:#e0cfad!important;font-size:11px!important;line-height:1.2!important}
@@ -3263,7 +3271,24 @@ function smeAssistantSetState(state='attentive'){
  if(launcher){launcher.dataset.assistantState=next;launcher.setAttribute('aria-label',next==='listening'?'Asistente SME escuchando':next==='thinking'?'Asistente SME procesando':next==='alert'?'Asistente SME: atención requerida':'Abrir Asistente SME');}
  if(panel)panel.dataset.assistantState=next;
 }
+function smeAssistantShowThinking(message='Estoy revisando tu consulta…'){
+ const box=document.getElementById('smeAssistantMessages');if(!box)return;
+ let indicator=box.querySelector('[data-assistant-thinking]');
+ if(!indicator){
+  indicator=document.createElement('div');indicator.className='sme-assistant-thinking';indicator.dataset.assistantThinking='true';indicator.setAttribute('role','status');indicator.setAttribute('aria-live','polite');
+  const dots=document.createElement('span');dots.className='sme-assistant-thinking-dots';dots.setAttribute('aria-hidden','true');
+  for(let i=0;i<3;i++)dots.appendChild(document.createElement('i'));
+  const label=document.createElement('span');label.dataset.assistantThinkingLabel='true';
+  indicator.append(dots,label);box.appendChild(indicator);
+ }
+ const label=indicator.querySelector('[data-assistant-thinking-label]');if(label)label.textContent=message;
+ box.scrollTop=box.scrollHeight;smeAssistantSetState('thinking');
+}
+function smeAssistantHideThinking(){
+ document.getElementById('smeAssistantMessages')?.querySelector('[data-assistant-thinking]')?.remove();
+}
 function smeAssistantAppend(text,who='assistant',actions=[]){
+ if(who==='assistant')smeAssistantHideThinking();
  smeAssistantSetState(who==='user'?'thinking':'attentive');
  const messageText=String(text||'').replace(/\\n/g,'\n');
  smeAssistantMessages.push({who,text:messageText,at:new Date().toISOString()});
@@ -4151,6 +4176,7 @@ async function smeAssistantOrchestrate(raw){
  // El modelo solo interviene en preguntas abiertas y nunca ejecuta herramientas ni escribe SQLite.
  if(decision.requiresModel&&plugin){
   smeAssistantAppend(raw,'user');
+  smeAssistantShowThinking('Estoy revisando tu consulta…');
   try{
    let status=await plugin.status();
    if(!status||!status.installed){
@@ -4163,9 +4189,12 @@ async function smeAssistantOrchestrate(raw){
     }
    }
    if(status&&status.installed){
+    smeAssistantShowThinking('Estoy preparando la respuesta…');
     await plugin.load();
+    smeAssistantShowThinking('Estoy pensando cómo ayudarte…');
     const request=smeAssistantBuildReasoningRequest(raw,decision);
     const prompt=JSON.stringify(request);
+    smeAssistantShowThinking('Estoy elaborando la respuesta…');
     const generated=await plugin.generate({prompt});
     const answer=String(generated&&generated.text||'').replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/<\/?(?:think|analysis)>/gi,'').replace(/^\s*(?:assistant|final)\s*:\s*/i,'').trim();
     if(answer){
