@@ -153,9 +153,9 @@ class AssistantAlertContextContinuityTests(unittest.TestCase):
         local_intent = SOURCE.split("function smeAssistantHandleLocalIntent", 1)[1].split(
             "function ", 1
         )[0]
-        for phrase in ("vamos a verlo", "vamos a ver", "veamos", "lo vemos"):
-            self.assertIn(phrase, orchestrator)
-            self.assertIn(phrase, local_intent)
+        self.assertIn("activeAlertContinuation", orchestrator)
+        self.assertIn("!!smeAssistantCurrentAlertContext", orchestrator)
+        self.assertIn("const asksAlertHelp=!!smeAssistantCurrentAlertContext", local_intent)
 
     def test_alert_context_is_persisted_and_reconstructed_after_app_restart(self):
         welcome = SOURCE.split("function smeAssistantAppendWelcome", 1)[1].split(
