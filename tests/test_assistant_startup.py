@@ -24,7 +24,7 @@ class AssistantStartupTests(unittest.TestCase):
 
     def test_first_install_starts_download_without_blocking_entry_to_sme(self):
         self.assertIn("await SmeLocalModel.ensureModel()", STARTUP)
-        self.assertIn("Podés entrar a SME sin esperar", STARTUP)
+        self.assertIn("podés entrar a SME sin esperar", STARTUP)
         self.assertIn("proceed.onclick=finish", STARTUP)
         self.assertIn("setInterval(()=>{void updateDownloadStatus()},1500)", STARTUP)
         self.assertIn("await SmeLocalModel.load()", STARTUP)
