@@ -3173,8 +3173,8 @@ function smeAssistantShowTopicHistory(){
  const close=document.createElement('button');close.type='button';close.textContent='Cerrar historial';close.dataset.assistantCloseTopicHistory='true';panel.appendChild(close);box.appendChild(panel);box.scrollTop=box.scrollHeight;
 }
 function smeAssistantRestoreTopic(id){
- const topics=smeAssistantReadTopics(),index=topics.findIndex(item=>item&&item.id===id);if(index<0)return false;
  if(smeAssistantMessages.some(item=>item.who==='user'))smeAssistantArchiveCurrentTopic();
+ const topics=smeAssistantReadTopics(),index=topics.findIndex(item=>item&&item.id===id);if(index<0)return false;
  const topic=topics[index];smeAssistantMessages=Array.isArray(topic.messages)?topic.messages.slice(-SME_ASSISTANT_MEMORY_LIMIT):[];
  smeAssistantContextMemory=topic.contextMemory||null;smeAssistantCurrentAlertContext=null;
  const box=document.getElementById('smeAssistantMessages');if(box){box.innerHTML='';smeAssistantMessages.forEach(message=>{const item=document.createElement('div');item.className='sme-assistant-message '+message.who;if(message.who==='assistant')smeAssistantRenderAssistantText(item,message.text);else item.textContent=message.text;box.appendChild(item)});box.scrollTop=box.scrollHeight}
