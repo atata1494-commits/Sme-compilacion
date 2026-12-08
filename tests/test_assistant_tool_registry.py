@@ -574,7 +574,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
     def test_reasoning_request_is_local_minimal_permission_scoped_and_bounded(self):
         builder = SOURCE.split("function smeAssistantBuildReasoningRequest", 1)[1].split("function smeAssistantOrchestrate", 1)[0]
         for field in ("mode:'local_only'", "approvedKnowledge:knowledge", "conversation:history",
-                      "userMessage:safeText(raw,1000)", "contextTokens:2048",
+                      "userMessage:safeText(raw,1000)", "contextTokens:3072",
                       "toolsMayBeExecuted:false", "smeAssistantCan('trabajos','view')",
                       "smeAssistantCan('vehiculos','view')", "smeAssistantCan('presupuestos','view')"):
             self.assertIn(field, builder)
