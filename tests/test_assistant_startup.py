@@ -98,7 +98,7 @@ class AssistantThinkingIndicatorTests(unittest.TestCase):
         self.assertIn("smeAssistantShowThinking('Estoy preparando la respuesta…')", orchestrator)
         self.assertIn("smeAssistantShowThinking('Estoy pensando cómo ayudarte…')", orchestrator)
         self.assertIn("smeAssistantShowThinking('Estoy elaborando la respuesta…')", orchestrator)
-        self.assertIn("await plugin.generate({prompt})", orchestrator)
+        self.assertIn("await plugin.generate({prompt,requestId})", orchestrator)
 
 
 class AssistantBackgroundDownloadFlowTests(unittest.TestCase):
@@ -110,7 +110,7 @@ class AssistantBackgroundDownloadFlowTests(unittest.TestCase):
         self.assertIn("download&&download.installed", orchestrator)
         self.assertIn("La inteligencia local se está descargando en segundo plano", orchestrator)
         self.assertIn("return smeAssistantHandleLocalIntent(raw,true)", orchestrator)
-        self.assertIn("await plugin.generate({prompt})", orchestrator)
+        self.assertIn("await plugin.generate({prompt,requestId})", orchestrator)
 
     def test_resume_checks_download_manager_and_loads_verified_model(self):
         self.assertIn("document.addEventListener('visibilitychange'", STARTUP)
@@ -356,7 +356,7 @@ class AssistantModelContextTests(unittest.TestCase):
             "function smeAssistantReply", 1
         )[0]
         self.assertIn("requiresModel:true,activeAlert:true", orchestrator)
-        self.assertIn("plugin.generate({prompt})", orchestrator)
+        self.assertIn("plugin.generate({prompt,requestId})", orchestrator)
         self.assertIn("smeAssistantHandleLocalIntent(raw,true)", orchestrator)
 
 
