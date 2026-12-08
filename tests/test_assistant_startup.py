@@ -404,7 +404,7 @@ class AssistantTopicManagementTests(unittest.TestCase):
         )[0]
         self.assertIn("smeAssistantMemoryKey()", archive)
         self.assertIn("SME_ASSISTANT_ARCHIVE_LIMIT=30", SOURCE)
-        self.assertIn("topics.slice(0,SME_ASSISTANT_ARCHIVE_LIMIT)", archive)
+        self.assertIn("items.slice(0,SME_ASSISTANT_ARCHIVE_LIMIT)", archive)
 
     def test_switching_topic_archives_current_before_loading_selected_topic(self):
         restore = SOURCE.split("function smeAssistantRestoreTopic(id)", 1)[1].split(
