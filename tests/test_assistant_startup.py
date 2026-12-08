@@ -371,5 +371,46 @@ class AssistantNaturalLanguagePolicyTests(unittest.TestCase):
 
 
 
+class AssistantTopicManagementTests(unittest.TestCase):
+    def test_assistant_header_offers_new_topic_and_history_without_replacing_assistant(self):
+        self.assertIn('id="smeAssistantNewTopic"', SOURCE)
+        self.assertIn('id="smeAssistantTopicHistory"', SOURCE)
+        self.assertIn('id="smeAssistantPanel"', SOURCE)
+        self.assertIn('id="smeAssistantLauncher"', SOURCE)
+
+    def test_new_topic_archives_messages_and_clears_only_visible_conversation(self):
+        archive = SOURCE.split("function smeAssistantArchiveCurrentTopic()", 1)[1].split(
+            "function smeAssistantRestoreConversation()", 1
+        )[0]
+        self.assertIn("smeAssistantMessages.slice()", archive)
+        self.assertIn("smeAssistantStartNewTopic", archive)
+        self.assertIn("smeAssistantContextMemory=null", archive)
+        self.assertIn("smeAssistantPersistConversation()", archive)
+        self.assertIn("smeAssistantArchiveCurrentTopic()", archive)
+
+    def test_topic_history_restores_previous_messages_and_context(self):
+        restore = SOURCE.split("function smeAssistantRestoreTopic(id)", 1)[1].split(
+            "function smeAssistantRestoreConversation()", 1
+        )[0]
+        self.assertIn("topic.messages", restore)
+        self.assertIn("topic.contextMemory", restore)
+        self.assertIn("smeAssistantRenderAssistantText", restore)
+        self.assertIn("smeAssistantPersistConversation()", restore)
+
+    def test_topics_are_saved_per_user_and_bounded(self):
+        archive = SOURCE.split("function smeAssistantArchiveKey()", 1)[1].split(
+            "function smeAssistantRestoreConversation()", 1
+        )[0]
+        self.assertIn("smeAssistantMemoryKey()", archive)
+        self.assertIn("SME_ASSISTANT_ARCHIVE_LIMIT=30", SOURCE)
+        self.assertIn("topics.slice(0,SME_ASSISTANT_ARCHIVE_LIMIT)", archive)
+
+    def test_switching_topic_archives_current_before_loading_selected_topic(self):
+        restore = SOURCE.split("function smeAssistantRestoreTopic(id)", 1)[1].split(
+            "function smeAssistantRestoreConversation()", 1
+        )[0]
+        self.assertLess(restore.index("smeAssistantArchiveCurrentTopic()"), restore.index("smeAssistantReadTopics()"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
