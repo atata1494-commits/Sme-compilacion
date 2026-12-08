@@ -413,5 +413,15 @@ class AssistantTopicManagementTests(unittest.TestCase):
         self.assertLess(restore.index("smeAssistantArchiveCurrentTopic()"), restore.index("smeAssistantReadTopics()"))
 
 
+    def test_restoring_archived_topic_rebuilds_active_alert_context_with_permissions(self):
+        restore = SOURCE.split("function smeAssistantRestoreTopic(id)", 1)[1].split(
+            "function smeAssistantRestoreConversation()", 1
+        )[0]
+        self.assertIn("smeAssistantReadObservations()", restore)
+        self.assertIn("smeAssistantAlertCollection(finding.category)", restore)
+        self.assertIn("smeAssistantCan(finding.category,'view')", restore)
+        self.assertIn("smeAssistantCurrentAlertContext={key:finding.key", restore)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
