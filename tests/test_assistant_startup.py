@@ -14,6 +14,7 @@ class AssistantStartupTests(unittest.TestCase):
         self.assertIn('<img class="sme-startup-logo" src="./logo.svg" alt="Servicios Mecánicos Enzo">', SOURCE)
         self.assertNotIn('class="sme-startup-emblem"', SOURCE)
         self.assertIn(".sme-startup-logo{", SOURCE)
+        self.assertTrue((Path(__file__).resolve().parents[1] / "logo.svg").is_file())
 
     def test_existing_verified_model_skips_setup_screen(self):
         self.assertIn('id="smeStartupScreen" hidden', SOURCE)
