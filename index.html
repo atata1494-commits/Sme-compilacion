@@ -3171,7 +3171,7 @@ function smeAssistantRestoreConversation(){
   console.warn('La memoria local del asistente no se pudo leer; se inicia una conversación nueva.',error);
   smeAssistantMessages.length=0;
  }
- if(smeAssistantContextMemory&&smeAssistantContextMemory.alertKey&&smeAssistantContextMemory.alertCategory&&smeAssistantContextMemory.alertRecordId){const finding=smeAssistantReadObservations().find(item=>item&&item.key===smeAssistantContextMemory.alertKey&&String(item.recordId)===String(smeAssistantContextMemory.alertRecordId)&&item.category===smeAssistantContextMemory.alertCategory&&item.status!=='resolved');if(finding&&smeAssistantCan(finding.category,'view')){const collections={trabajos:'trabajos',presupuestos:'presupuestos',recepciones:'recepciones',pedidosRepuestos:'pedidosRepuestos',tareas:'tareas',avisos:'avisos'};const record=(db[collections[finding.category]]||[]).find(item=>String(item.id)===String(finding.recordId));if(record)smeAssistantCurrentAlertContext={key:finding.key,category:finding.category,recordId:String(record.id),label:String(record.numero||record.patente||record.titulo||record.nombre||record.id),rule:finding.rule,detail:finding.detail};}}
+ if(smeAssistantContextMemory&&smeAssistantContextMemory.alertKey&&smeAssistantContextMemory.alertCategory&&smeAssistantContextMemory.alertRecordId){const finding=smeAssistantReadObservations().find(item=>item&&item.key===smeAssistantContextMemory.alertKey&&String(item.recordId)===String(smeAssistantContextMemory.alertRecordId)&&item.category===smeAssistantContextMemory.alertCategory&&item.status!=='resolved');const collection=finding?smeAssistantAlertCollection(finding.category):null;const record=collection?(db[collection]||[]).find(item=>String(item.id)===String(finding.recordId)):null;if(finding&&record&&smeAssistantCan(finding.category,'view'))smeAssistantCurrentAlertContext={key:finding.key,category:finding.category,recordId:String(record.id),label:String(record.numero||record.patente||record.titulo||record.nombre||record.razonSocial||record.id),rule:finding.rule,detail:finding.detail};}
  smeAssistantLoadedUserKey=key;
  const box=document.getElementById('smeAssistantMessages');
  if(box){
@@ -3179,10 +3179,8 @@ function smeAssistantRestoreConversation(){
   for(const message of smeAssistantMessages){
    const item=document.createElement('div');
    item.className='sme-assistant-message '+message.who;
-   if(message.who==='assistant'){
-    const linked=smeAssistantAppendAlertText(item,message.text);
-    if(!linked)item.textContent=message.text;
-   }else item.textContent=message.text;
+   if(message.who==='assistant')smeAssistantRenderAssistantText(item,message.text);
+   else item.textContent=message.text;
    box.appendChild(item);
   }
   box.scrollTop=box.scrollHeight;
@@ -3298,7 +3296,7 @@ function smeAssistantAppend(text,who='assistant',actions=[]){
  if(smeAssistantMessages.length>SME_ASSISTANT_MEMORY_LIMIT)smeAssistantMessages.splice(0,smeAssistantMessages.length-SME_ASSISTANT_MEMORY_LIMIT);
  smeAssistantPersistConversation();
  const box=document.getElementById('smeAssistantMessages');if(!box)return;
- const item=document.createElement('div');item.className='sme-assistant-message '+who;item.textContent=messageText;box.appendChild(item);
+ const item=document.createElement('div');item.className='sme-assistant-message '+who;if(who==='assistant')smeAssistantRenderAssistantText(item,messageText);else item.textContent=messageText;box.appendChild(item);
  if(actions.length){const actionRow=document.createElement('div');actionRow.className='sme-assistant-message-actions';actions.forEach(action=>{const b=document.createElement('button');b.type='button';b.textContent=action.label;if(action.copyText)b.dataset.assistantCopy=action.copyText;else if(action.assistantDraft){b.dataset.assistantDraft='true';b._assistantDraft=action.assistantDraft}else if(action.discardAssistantDraft)b.dataset.assistantDiscardDraft='true';else if(action.discardAssistantTaskDraft)b.dataset.assistantDiscardTaskDraft='true';else if(action.key)b.dataset.assistantGo=action.key;actionRow.appendChild(b)});item.appendChild(actionRow)}
  box.scrollTop=box.scrollHeight;
 }
@@ -3336,26 +3334,43 @@ function smeAssistantFormatAlertSummary(alerts){
 }
 // Alertas contextuales: navegación al registro y acciones por pulsación prolongada, sin tarjetas permanentes.
 let smeAssistantCurrentAlertContext=null;
+function smeAssistantAlertCollection(category){
+ const aliases={trabajos:'trabajos',presupuestos:'presupuestos',recepciones:'recepciones',pedidosRepuestos:'pedidosRepuestos',tareas:'tareas',avisos:'avisos',agenda:'eventos',diagnosticos:'diagnosticos',clientes:'clientes',vehiculos:'vehiculos',caja:'caja',cuentas:'cuentas',asistencias:'asistencias',actividad:'actividad'};
+ const module=SME_ASSISTANT_MODULES.find(item=>item.key===category),collection=aliases[category]||category;
+ return module&&Array.isArray(db[collection])?collection:null;
+}
 function smeAssistantFindAlertTarget(text){
- const raw=String(text||'');
- const observations=smeAssistantReadObservations().filter(item=>item&&item.status!=='resolved'&&item.recordId&&item.category);
- const observation=observations.filter(item=>smeAssistantCan(item.category,'view')&&String(item.title||'').trim()).sort((a,b)=>String(b.title).length-String(a.title).length).find(item=>raw.includes(String(item.title).trim()));
+ const raw=String(text||''),observations=smeAssistantReadObservations().filter(item=>item&&item.status!=='resolved'&&item.recordId&&item.category);
+ const observation=observations.filter(item=>smeAssistantCan(item.category,'view')&&smeAssistantAlertCollection(item.category)&&String(item.title||'').trim()).sort((a,b)=>String(b.title).length-String(a.title).length).find(item=>raw.includes(String(item.title).trim()));
  if(!observation)return null;
- const collections={trabajos:'trabajos',presupuestos:'presupuestos',recepciones:'recepciones',pedidosRepuestos:'pedidosRepuestos',tareas:'tareas',avisos:'avisos'};
- const collection=collections[observation.category];if(!collection)return null;
- const record=(db[collection]||[]).find(item=>String(item.id)===String(observation.recordId));if(!record)return null;
- const label=String(record.numero||record.patente||record.titulo||record.nombre||record.id);
+ const collection=smeAssistantAlertCollection(observation.category),record=(db[collection]||[]).find(item=>String(item.id)===String(observation.recordId));if(!record)return null;
+ const label=String(record.numero||record.patente||record.titulo||record.nombre||record.razonSocial||record.id);
  return {key:observation.key,category:observation.category,recordId:String(record.id),label,rule:observation.rule,detail:observation.detail};
 }
 function smeAssistantAppendAlertText(node,text){
- const raw=String(text||''),target=smeAssistantFindAlertTarget(raw);
- if(!target){node.appendChild(document.createTextNode(raw));return null}
- const observation=smeAssistantReadObservations().find(item=>item.key===target.key);
- const label=String(observation&&observation.title||'').trim(),index=raw.indexOf(label);
- if(!label||index<0){node.appendChild(document.createTextNode(raw));return null}
- node.appendChild(document.createTextNode(raw.slice(0,index)));
- const link=document.createElement('button');link.type='button';link.className='sme-assistant-inline-ref';link.textContent=label;link.dataset.assistantAlertKey=target.key;link.dataset.assistantAlertCategory=target.category;link.dataset.assistantAlertRecordId=target.recordId;link.dataset.assistantAlertLabel=target.label;node.appendChild(link);
- node.appendChild(document.createTextNode(raw.slice(index+label.length)));return target;
+ const raw=String(text||''),observations=smeAssistantReadObservations().filter(item=>item&&item.status!=='resolved'&&item.recordId&&item.category&&smeAssistantCan(item.category,'view')&&smeAssistantAlertCollection(item.category)&&String(item.title||'').trim()).sort((a,b)=>String(b.title).length-String(a.title).length);
+ let cursor=0,firstTarget=null;
+ while(cursor<raw.length){
+  let next=null,nextIndex=raw.length;
+  for(const observation of observations){
+   const title=String(observation.title||'').trim();if(!title)continue;
+   const index=raw.indexOf(title,cursor);
+   if(index>=0&&index<nextIndex){const collection=smeAssistantAlertCollection(observation.category),record=(db[collection]||[]).find(item=>String(item.id)===String(observation.recordId));if(record){next={observation,title,record};nextIndex=index}}
+  }
+  if(!next)break;
+  node.appendChild(document.createTextNode(raw.slice(cursor,nextIndex)));
+  const target={key:next.observation.key,category:next.observation.category,recordId:String(next.record.id),label:String(next.record.numero||next.record.patente||next.record.titulo||next.record.nombre||next.record.razonSocial||next.record.id),rule:next.observation.rule,detail:next.observation.detail};
+  const link=document.createElement('button');link.type='button';link.className='sme-assistant-inline-ref';link.textContent=next.title;link.dataset.assistantAlertKey=target.key;link.dataset.assistantAlertCategory=target.category;link.dataset.assistantAlertRecordId=target.recordId;link.dataset.assistantAlertLabel=target.label;node.appendChild(link);
+  if(!firstTarget)firstTarget=target;
+  cursor=nextIndex+next.title.length;
+ }
+ node.appendChild(document.createTextNode(raw.slice(cursor)));
+ return firstTarget;
+}
+function smeAssistantRenderAssistantText(node,text){
+ const raw=String(text||''),target=smeAssistantAppendAlertText(node,raw);
+ if(!target)node.textContent=raw;
+ return target;
 }
 function smeAssistantAppendWelcome(state,context,firstName){
  const hour=Number(new Intl.DateTimeFormat('es-AR',{hour:'2-digit',hour12:false,timeZone:'America/Argentina/Buenos_Aires'}).format(new Date()));
@@ -3378,8 +3393,7 @@ function smeAssistantAppendWelcome(state,context,firstName){
 }
 function smeAssistantOpenAlertTarget(target){
  if(!target||!smeAssistantCan(target.category,'view'))return false;
- const collections={trabajos:'trabajos',presupuestos:'presupuestos',recepciones:'recepciones',pedidosRepuestos:'pedidosRepuestos',tareas:'tareas',avisos:'avisos'};
- const collection=collections[target.category];if(!collection)return false;
+ const collection=smeAssistantAlertCollection(target.category);if(!collection)return false;
  const record=(db[collection]||[]).find(item=>String(item.id)===String(target.recordId));if(!record)return false;
  const observation=smeAssistantReadObservations().find(item=>item.key===target.key);
  if(observation)smeAssistantCurrentAlertContext={key:observation.key,category:observation.category,recordId:String(observation.recordId),label:target.label,rule:observation.rule,detail:observation.detail};
