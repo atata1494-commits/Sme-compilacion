@@ -221,7 +221,7 @@ class AssistantWelcomeTests(unittest.TestCase):
         self.assertIn("smeAssistantAlertCollection(target.category)", opening)
         self.assertIn("related.vehicleId=related.vehicleId", opening)
         self.assertIn("related.clientId=related.clientId", opening)
-        self.assertIn("data-assistant-record-id,[data-record-id]", opening)
+        self.assertIn("[data-assistant-record-id],[data-record-id]", opening)
 
 
 class AssistantAlertFollowupTests(unittest.TestCase):
