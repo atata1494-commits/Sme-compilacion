@@ -4135,7 +4135,7 @@ function smeAssistantBuildReasoningRequest(raw,decision){
   approvedKnowledge:knowledge,
   conversation:history,
   userMessage:safeText(raw,1000),
-  limits:{maxOutputTokens:384,contextTokens:4096,toolsMayBeSuggested:true,toolsMayBeExecuted:false}
+  limits:{maxOutputTokens:384,contextTokens:3072,toolsMayBeSuggested:true,toolsMayBeExecuted:false}
  };
 }
 async function smeAssistantOrchestrate(raw){
