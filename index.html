@@ -4121,7 +4121,7 @@ function smeAssistantBuildReasoningRequest(raw,decision){
 }
 async function smeAssistantOrchestrate(raw){
  const followupQuery=smeAssistantNormalize(raw);
- const explicitTopicChange=/\b(cambiemos de tema|dejemos eso|olvida esa orden|otra cosa|ahora quiero|ahora necesito|nuevo presupuesto|preparar un presupuesto|buscar un cliente|buscar otro vehiculo|registrar una recepcion|organizar el dia|ver todos los pendientes|consultar caja|hacer un respaldo)\b/.test(followupQuery);
+ const explicitTopicChange=/\b(cambiemos de tema|dejemos eso|olvida esa orden|otra cosa|ahora quiero|ahora necesito|presupuesto|cotizacion|cotizar|cliente|vehiculo|recepcion|caja|respaldo|asistencia|fichada|turno|agenda|tarea|clima|tiempo|pronostico|diagnostico|falla mecanica|motor|buscar repuesto|comprar repuesto|organizar el dia|ver todos los pendientes|consultar caja|hacer un respaldo)\b/.test(followupQuery);
  const activeAlertContinuation=!!smeAssistantCurrentAlertContext&&!explicitTopicChange&&!/^(hola|buen dia|buenas|gracias|muchas gracias|chau|hasta luego)$/.test(followupQuery);
  if(activeAlertContinuation)return smeAssistantHandleLocalIntent(raw);
  const decision=smeAssistantClassifyIntent(raw);
