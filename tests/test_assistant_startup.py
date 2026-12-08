@@ -142,7 +142,7 @@ class AssistantMemoryTests(unittest.TestCase):
             "function smeAssistantResetConversation()", 1
         )[0]
         self.assertIn("localStorage.getItem(key)", restore)
-        self.assertIn("item.textContent=message.text", restore)
+        self.assertIn("smeAssistantMessageRow(message.who,message.text)", restore)
         self.assertNotIn("item.innerHTML", restore)
         self.assertIn("smeAssistantRestoreConversation()", SOURCE.split(
             "function smeAssistantOpen()", 1
@@ -214,7 +214,7 @@ class AssistantWelcomeTests(unittest.TestCase):
         restore = SOURCE.split("function smeAssistantRestoreConversation", 1)[1].split(
             "function smeAssistantResetConversation", 1
         )[0]
-        self.assertIn("smeAssistantRenderAssistantText(item,message.text)", restore)
+        self.assertIn("smeAssistantMessageRow(message.who,message.text)", restore)
         self.assertIn("className='sme-assistant-inline-ref'", SOURCE)
         self.assertIn("dataset.assistantAlertKey=target.key", SOURCE)
 
@@ -225,7 +225,7 @@ class AssistantWelcomeTests(unittest.TestCase):
         helper = SOURCE.split("function smeAssistantAlertCollection", 1)[1].split(
             "function smeAssistantAppendWelcome", 1
         )[0]
-        self.assertIn("smeAssistantRenderAssistantText(item,messageText)", append)
+        self.assertIn("smeAssistantMessageRow(who,messageText)", append)
         self.assertIn("smeAssistantReadObservations()", helper)
         self.assertIn("smeAssistantAlertCollection(item.category)", helper)
         self.assertIn("while(cursor<raw.length)", helper)
