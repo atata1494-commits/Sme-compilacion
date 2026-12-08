@@ -208,7 +208,7 @@ form button{margin-top:10px;width:100%}
 .sme-assistant-messages{position:relative}
 .sme-assistant-turn{display:contents}
 .sme-assistant-turn>.sme-assistant-message{max-width:calc(100% - 30px);margin-left:29px}
-.sme-assistant-companion{position:absolute;left:3px;bottom:8px;width:25px;height:36px;display:flex;align-items:flex-end;justify-content:center;opacity:.96;pointer-events:none;z-index:3}
+.sme-assistant-companion{position:sticky;left:3px;bottom:8px;align-self:flex-start;margin-top:-36px;width:25px;height:36px;display:flex;align-items:flex-end;justify-content:center;opacity:.96;pointer-events:none;z-index:3}
 .sme-assistant-companion svg{display:block;width:24px;height:34px;overflow:visible;transform-origin:50% 85%;animation:smeAutomatonIdle 4.8s ease-in-out infinite}
 .sme-assistant-companion .sme-auto-eye{transform-box:fill-box;transform-origin:center;animation:smeAutomatonBlink 5.2s ease-in-out infinite}
 .sme-assistant-companion .sme-auto-antenna{transform-origin:24px 5px;animation:smeAutomatonAntenna 3.6s ease-in-out infinite}
@@ -3370,6 +3370,7 @@ function smeAssistantEnsureCompanion(box){
  const latest=box.querySelectorAll('.sme-assistant-message.assistant');
  latest.forEach(node=>node.classList.remove('sme-latest-assistant'));
  if(latest.length)latest[latest.length-1].classList.add('sme-latest-assistant');
+ box.appendChild(companion);
 }
 function smeAssistantAppend(text,who='assistant',actions=[]){
  if(who==='assistant')smeAssistantHideThinking();
