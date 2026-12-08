@@ -130,11 +130,9 @@ class AssistantAlertFollowupTests(unittest.TestCase):
         local_intent = SOURCE.split("function smeAssistantHandleLocalIntent", 1)[1].split(
             "function ", 1
         )[0]
-        self.assertIn("alertFollowup", orchestrator)
-        self.assertIn("if(alertFollowup&&smeAssistantCurrentAlertContext)return smeAssistantHandleLocalIntent(raw)", orchestrator)
-        self.assertIn("como podemos solucionarlo", orchestrator)
-        self.assertIn("podemos resolverlo", orchestrator)
-        self.assertIn("solucionarlo", local_intent)
+        self.assertIn("activeAlertContinuation", orchestrator)
+        self.assertIn("if(activeAlertContinuation)return smeAssistantHandleLocalIntent(raw)", orchestrator)
+        self.assertIn("const asksAlertHelp=!!smeAssistantCurrentAlertContext", local_intent)
         self.assertIn("smeAssistantCurrentAlertContext", local_intent)
 
     def test_missing_parts_order_advice_checks_current_link_before_recommending(self):
@@ -170,6 +168,33 @@ class AssistantAlertContextContinuityTests(unittest.TestCase):
         self.assertIn("smeAssistantPersistConversation()", welcome)
         self.assertIn("smeAssistantCurrentAlertContext={key:finding.key", restore)
         self.assertIn("smeAssistantCan(finding.category,'view')", restore)
+
+
+class AssistantSemanticContinuityTests(unittest.TestCase):
+    def test_active_alert_continuity_does_not_depend_on_a_fixed_phrase_list(self):
+        orchestrator = SOURCE.split("async function smeAssistantOrchestrate", 1)[1].split(
+            "function smeAssistantReply", 1
+        )[0]
+        self.assertIn("!!smeAssistantCurrentAlertContext", orchestrator)
+        self.assertIn("activeAlertContinuation", orchestrator)
+        self.assertIn("explicitTopicChange", orchestrator)
+        self.assertNotIn("alertFollowup=", orchestrator)
+
+    def test_user_can_explicitly_switch_to_another_workshop_topic(self):
+        orchestrator = SOURCE.split("async function smeAssistantOrchestrate", 1)[1].split(
+            "function smeAssistantReply", 1
+        )[0]
+        for topic in ("presupuesto", "cliente", "vehiculo", "recepcion", "caja", "clima", "diagnostico"):
+            self.assertIn(topic, orchestrator)
+
+    def test_active_alert_response_reads_the_live_work_order_and_parts_request(self):
+        local_intent = SOURCE.split("function smeAssistantHandleLocalIntent", 1)[1].split(
+            "function ", 1
+        )[0]
+        self.assertIn("smeAssistantCurrentAlertContext", local_intent)
+        self.assertIn("(db.trabajos||[])", local_intent)
+        self.assertIn("(db.pedidosRepuestos||[])", local_intent)
+        self.assertIn("No modifiqué ningún registro", local_intent)
 
 
 if __name__ == "__main__":
