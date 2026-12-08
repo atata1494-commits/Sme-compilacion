@@ -97,8 +97,10 @@ public final class SmeLocalModelPlugin extends Plugin {
                 ? cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON)) : 0;
         cursor.close();
 
+        long progressTotal = total > 0 ? total : MODEL_BYTES;
         state.put("receivedBytes", received);
-        state.put("totalBytes", total > 0 ? total : MODEL_BYTES);
+        state.put("totalBytes", progressTotal);
+        notifyListeners("downloadProgress", progressPayload(received, progressTotal));
         if (downloadStatus == DownloadManager.STATUS_FAILED) {
             manager.remove(downloadId);
             preferences.edit().remove("download_id").apply();
@@ -192,7 +194,7 @@ public final class SmeLocalModelPlugin extends Plugin {
 
                 DownloadManager.Request request = new DownloadManager.Request(Uri.parse(MODEL_URL));
                 request.setTitle("Preparando la inteligencia local de SME");
-                request.setDescription("La descarga continúa en segundo plano. Podés seguir usando SME.");
+                request.setDescription("Puede continuar en segundo plano; podés seguir usando SME.");
                 request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
                 request.setAllowedOverMetered(true);
                 request.setAllowedOverRoaming(false);
