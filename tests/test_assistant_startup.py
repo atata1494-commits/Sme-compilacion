@@ -147,5 +147,30 @@ class AssistantAlertFollowupTests(unittest.TestCase):
         self.assertIn("No modifiqué ningún registro", local_intent)
 
 
+class AssistantAlertContextContinuityTests(unittest.TestCase):
+    def test_natural_acceptance_keeps_the_current_alert_as_the_topic(self):
+        orchestrator = SOURCE.split("async function smeAssistantOrchestrate", 1)[1].split(
+            "function smeAssistantReply", 1
+        )[0]
+        local_intent = SOURCE.split("function smeAssistantHandleLocalIntent", 1)[1].split(
+            "function ", 1
+        )[0]
+        for phrase in ("vamos a verlo", "vamos a ver", "veamos", "lo vemos"):
+            self.assertIn(phrase, orchestrator)
+            self.assertIn(phrase, local_intent)
+
+    def test_alert_context_is_persisted_and_reconstructed_after_app_restart(self):
+        welcome = SOURCE.split("function smeAssistantAppendWelcome", 1)[1].split(
+            "function smeAssistantOpenAlertTarget", 1
+        )[0]
+        restore = SOURCE.split("function smeAssistantRestoreConversation", 1)[1].split(
+            "function smeAssistantResetConversation", 1
+        )[0]
+        self.assertIn("alertKey:smeAssistantCurrentAlertContext.key", welcome)
+        self.assertIn("smeAssistantPersistConversation()", welcome)
+        self.assertIn("smeAssistantCurrentAlertContext={key:finding.key", restore)
+        self.assertIn("smeAssistantCan(finding.category,'view')", restore)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
