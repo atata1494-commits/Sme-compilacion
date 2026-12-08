@@ -580,7 +580,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
             self.assertIn(field, builder)
         for forbidden in ("dni", "telefono", "domicilio", "password", "token"):
             self.assertNotIn("context."+forbidden, builder.lower())
-        self.assertIn("slice(-4)", builder)
+        self.assertIn("slice(-8)", builder)
         self.assertIn("content:safeText(item.record.contenido,320)", builder)
         self.assertIn(".slice(0,max)", builder)
         self.assertIn("replace(/", builder)
