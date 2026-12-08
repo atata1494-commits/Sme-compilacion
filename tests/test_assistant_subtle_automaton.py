@@ -6,7 +6,8 @@ SOURCE = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding
 def test_chat_uses_one_fixed_corner_companion_not_one_avatar_per_message():
     assert "function smeAssistantEnsureCompanion(box)" in SOURCE
     assert "box.appendChild(companion)" in SOURCE
-    assert ".sme-assistant-companion{position:relative" in SOURCE
+    assert ".sme-assistant-companion{position:relative;align-self:center;order:0" in SOURCE
+    assert "margin:0 auto 0 0;width:25px;height:36px" in SOURCE
     assert "suggestions.insertBefore(companion,suggestions.firstChild)" in SOURCE
     assert "box.appendChild(toggle)" in SOURCE
     assert "function smeAssistantAttachCompanion" not in SOURCE
@@ -15,6 +16,8 @@ def test_chat_uses_one_fixed_corner_companion_not_one_avatar_per_message():
 
 def test_latest_assistant_reply_and_thinking_indicator_have_companion_tail():
     assert ".sme-assistant-message.assistant.sme-latest-assistant::before,.sme-assistant-thinking::before" in SOURCE
+    assert "left:12px;bottom:-7px" in SOURCE
+    assert "transform:rotate(-45deg)" in SOURCE
     assert "smeAssistantEnsureCompanion(box)" in SOURCE
     assert "smeAssistantShowThinking" in SOURCE
 
