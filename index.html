@@ -5074,7 +5074,6 @@ async function smePrepareLocalAssistantAtStartup(){
  const finish=()=>{
   if(finished)return;
   finished=true;
-  if(progressTimer)clearInterval(progressTimer);
   try{localStorage.setItem(setupKey,'1')}catch(_){}
   if(screen)screen.hidden=true;
   requireLocalAdmin();
@@ -5090,6 +5089,7 @@ async function smePrepareLocalAssistantAtStartup(){
     await SmeLocalModel.load();
     setProgress(100,'La inteligencia local está preparada.');
     if(progressTimer){clearInterval(progressTimer);progressTimer=null}
+    finish();
     return;
    }
    const received=Number(state&&state.receivedBytes)||0;
@@ -5125,15 +5125,13 @@ async function smePrepareLocalAssistantAtStartup(){
   if(download&&download.installed){
    await SmeLocalModel.load();
    setProgress(100,'La inteligencia local está preparada.');
+   finish();
   }else{
-   if(firstSetup){
-    const received=Number(download&&download.receivedBytes)||0;
-    const total=Number(download&&download.totalBytes)||484220288;
-    setProgress(total>0?received/total*100:0,'Descargando inteligencia local. Podés continuar usando SME mientras Android completa la descarga.');
-    progressTimer=setInterval(()=>{void updateDownloadStatus()},1500);
-   }else{
-    finish();
-   }
+   const received=Number(download&&download.receivedBytes)||0;
+   const total=Number(download&&download.totalBytes)||484220288;
+   setProgress(total>0?received/total*100:0,'Descargando inteligencia local. Podés continuar usando SME mientras Android completa la descarga.');
+   progressTimer=setInterval(()=>{void updateDownloadStatus()},1500);
+   if(!firstSetup)finish();
   }
  }catch(error){
   console.warn('Preparación de la inteligencia local pendiente:',error);
