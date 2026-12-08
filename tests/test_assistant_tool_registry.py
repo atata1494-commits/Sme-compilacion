@@ -20,6 +20,21 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("module:'any_operational'", SOURCE)
         self.assertIn("no_operational_module_permitted", SOURCE)
 
+
+    def test_primary_suggestion_is_classified_as_local_workshop_status_before_model(self):
+        classifier = SOURCE.split("function smeAssistantClassifyIntent(raw)", 1)[1].split(
+            "const SME_ASSISTANT_REASONING_PROVIDER", 1
+        )[0]
+        phrase_rule = classifier.index("que necesita atencion ahora")
+        generic_open_question = classifier.index("intent:'open_question'")
+        self.assertLess(phrase_rule, generic_open_question)
+        self.assertIn("intent:'workshop_status',confidence:0.98,requiresModel:false", classifier)
+        handler = SOURCE.split("function smeAssistantHandleLocalIntent(raw,alreadyAppended=false)", 1)[1].split(
+            "function smeShowContextHelp", 1
+        )[0]
+        self.assertIn("has('que necesita atencion ahora','que necesita atencion','ver pendientes'", handler)
+        self.assertIn("smeAssistantStatus().observations", handler)
+
     def test_budget_draft_uses_registry_and_remains_unsaved(self):
         self.assertIn("smeAssistantInvokeTool('prepare_budget_draft',{raw})", SOURCE)
         self.assertIn("Todavía no guardé nada.", SOURCE)
