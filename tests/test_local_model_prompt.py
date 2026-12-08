@@ -22,5 +22,25 @@ class LocalModelPromptTests(unittest.TestCase):
         self.assertIn('replaceAll("(?is)<think>.*?</think>", "")', sanitizer)
 
 
+class LocalModelBackgroundDownloadTests(unittest.TestCase):
+    def test_model_download_uses_android_download_manager_and_persistent_id(self):
+        self.assertIn("DownloadManager manager", TEMPLATE)
+        self.assertIn('getSharedPreferences("sme_local_model"', TEMPLATE)
+        self.assertIn('putLong("download_id", downloadId)', TEMPLATE)
+        self.assertIn("setDestinationInExternalFilesDir", TEMPLATE)
+        self.assertIn("Puede continuar en segundo plano", TEMPLATE)
+
+    def test_existing_download_is_reused_and_progress_is_reported(self):
+        self.assertIn('getLong("download_id", -1L)', TEMPLATE)
+        self.assertIn("manager.query(new DownloadManager.Query().setFilterById(downloadId))", TEMPLATE)
+        self.assertIn('notifyListeners("downloadProgress"', TEMPLATE)
+        self.assertIn("manager.remove(downloadId)", TEMPLATE)
+
+    def test_model_is_verified_before_installing_into_private_storage(self):
+        self.assertIn("MODEL_SHA256.equals(sha256(temporary))", TEMPLATE)
+        self.assertIn("temporary.renameTo(destination)", TEMPLATE)
+        self.assertIn("getFilesDir()", TEMPLATE)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
