@@ -27,3 +27,17 @@ def test_assistant_panel_dimensions_and_controls_are_not_redefined_by_companion(
     assert 'id="smeAssistantMic"' in SOURCE
     assert 'id="smeAssistantNewTopic"' in SOURCE
     assert 'id="smeAssistantTopicHistory"' in SOURCE
+
+
+
+def test_launcher_automaton_rests_with_closed_eyes_and_standby_label():
+    launcher = SOURCE.split('id="smeAssistantLauncher"', 1)[1].split("</button>", 1)[0]
+    assert "M16 34q7-6 14 0M34 34q7-6 14 0" in launcher
+    assert "STAND BY" in launcher
+
+
+def test_automaton_state_animation_runs_only_inside_open_assistant_panel():
+    assert '#smeAssistantPanel[data-assistant-state="thinking"] .sme-assistant-mark .sme-automaton-icon' in SOURCE
+    assert '#smeAssistantPanel[data-assistant-state="listening"] .sme-assistant-mark .sme-automaton-icon' in SOURCE
+    assert '#smeAssistantLauncher[data-assistant-state="thinking"] .sme-automaton-icon' not in SOURCE
+    assert '#smeAssistantLauncher[data-assistant-state="listening"] .sme-automaton-icon' not in SOURCE
