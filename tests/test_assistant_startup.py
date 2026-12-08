@@ -217,5 +217,16 @@ class AssistantModelContextTests(unittest.TestCase):
         self.assertIn("smeAssistantHandleLocalIntent(raw,true)", orchestrator)
 
 
+class AssistantNaturalLanguagePolicyTests(unittest.TestCase):
+    def test_system_prompt_requires_paraphrase_synonym_and_correction_understanding(self):
+        request = SOURCE.split("function smeAssistantBuildReasoningRequest", 1)[1].split(
+            "async function smeAssistantOrchestrate", 1
+        )[0]
+        for phrase in ("sinónimos", "modismos argentinos", "errores de tipeo", "frases incompletas",
+                       "respuestas breves", "aceptá la corrección", "una sola pregunta breve"):
+            self.assertIn(phrase, request)
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
