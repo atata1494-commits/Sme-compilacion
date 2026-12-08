@@ -3,16 +3,31 @@ from pathlib import Path
 SOURCE = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
 
 
-def test_chat_uses_one_fixed_automaton_companion_not_one_avatar_per_message():
-    assert 'class="sme-assistant-mark"' in SOURCE
-    assert "className='sme-assistant-face'" not in SOURCE
-    assert "sme-assistant-line" not in SOURCE
+def test_chat_uses_one_fixed_corner_companion_not_one_avatar_per_message():
+    assert "function smeAssistantEnsureCompanion(box)" in SOURCE
+    assert "box.appendChild(companion)" in SOURCE
+    assert ".sme-assistant-companion{position:sticky" in SOURCE
+    assert "function smeAssistantAttachCompanion" not in SOURCE
     assert 'id="smeAssistantPanel"' in SOURCE
 
 
-def test_assistant_message_bubbles_are_subtle_and_low_motion():
-    assert ".sme-assistant-message.assistant{animation:smeBubbleArrive .18s ease-out both}" in SOURCE
-    assert "@media(prefers-reduced-motion:reduce){.sme-assistant-message.assistant{animation:none}}" in SOURCE
+def test_latest_assistant_reply_and_thinking_indicator_have_companion_tail():
+    assert ".sme-assistant-message.assistant.sme-latest-assistant::before,.sme-assistant-thinking::before" in SOURCE
+    assert "smeAssistantEnsureCompanion(box)" in SOURCE
+    assert "smeAssistantShowThinking" in SOURCE
+
+
+def test_companion_is_restored_when_conversation_is_reopened():
+    restore = SOURCE.split("function smeAssistantRestoreConversation", 1)[1].split("function smeAssistantResetConversation", 1)[0]
+    assert "smeAssistantEnsureCompanion(box)" in restore
+
+
+def test_companion_has_small_subtle_animation_and_reduced_motion_support():
+    assert "width:25px;height:36px" in SOURCE
+    assert "@keyframes smeAutomatonIdle" in SOURCE
+    assert "@keyframes smeAutomatonBlink" in SOURCE
+    assert "@keyframes smeAutomatonAntenna" in SOURCE
+    assert "@media(prefers-reduced-motion:reduce){.sme-assistant-companion svg,.sme-assistant-companion .sme-auto-eye,.sme-assistant-companion .sme-auto-antenna{animation:none!important}}" in SOURCE
 
 
 def test_assistant_message_rendering_is_shared_by_new_and_restored_messages():
@@ -28,16 +43,8 @@ def test_assistant_panel_dimensions_and_controls_are_not_redefined_by_companion(
     assert 'id="smeAssistantTopicHistory"' in SOURCE
 
 
-
-
 def test_floating_launcher_keeps_its_original_appearance_unchanged():
     launcher = SOURCE.split('id="smeAssistantLauncher"', 1)[1].split("</button>", 1)[0]
     assert 'r="5.7" fill="#302a20"' in launcher
     assert "STAND BY" not in launcher
     assert 'width="16" height="7"' in launcher
-
-
-def test_chat_automaton_has_subtle_activity_animation_and_reduced_motion_support():
-    assert '#smeAssistantPanel[data-assistant-state="thinking"] .sme-assistant-mark .sme-automaton-icon' in SOURCE
-    assert '#smeAssistantPanel[data-assistant-state="listening"] .sme-assistant-mark .sme-automaton-icon' in SOURCE
-    assert '@media(prefers-reduced-motion:reduce){#smeAssistantLauncher .sme-automaton-icon,#smeAssistantPanel .sme-assistant-mark .sme-automaton-icon{animation:none!important}}' in SOURCE
