@@ -190,12 +190,38 @@ class AssistantWelcomeTests(unittest.TestCase):
 
     def test_restored_assistant_messages_rebuild_direct_alert_links(self):
         restore = SOURCE.split("function smeAssistantRestoreConversation", 1)[1].split(
-            "function ", 1
+            "function smeAssistantResetConversation", 1
         )[0]
-        self.assertIn("smeAssistantAppendAlertText(item,message.text)", restore)
-        self.assertIn("if(!linked)item.textContent=message.text", restore)
+        self.assertIn("smeAssistantRenderAssistantText(item,message.text)", restore)
         self.assertIn("className='sme-assistant-inline-ref'", SOURCE)
         self.assertIn("dataset.assistantAlertKey=target.key", SOURCE)
+
+    def test_all_assistant_replies_linkify_any_active_notification_not_only_welcome(self):
+        append = SOURCE.split("function smeAssistantAppend(", 1)[1].split(
+            "function smeAssistantSuggestions", 1
+        )[0]
+        helper = SOURCE.split("function smeAssistantAlertCollection", 1)[1].split(
+            "function smeAssistantAppendWelcome", 1
+        )[0]
+        self.assertIn("smeAssistantRenderAssistantText(item,messageText)", append)
+        self.assertIn("smeAssistantReadObservations()", helper)
+        self.assertIn("smeAssistantAlertCollection(item.category)", helper)
+        self.assertIn("while(cursor<raw.length)", helper)
+        self.assertIn("smeAssistantCan(item.category,'view')", helper)
+
+    def test_alert_navigation_uses_module_collection_and_preserves_related_context(self):
+        collection = SOURCE.split("function smeAssistantAlertCollection", 1)[1].split(
+            "function smeAssistantFindAlertTarget", 1
+        )[0]
+        opening = SOURCE.split("function smeAssistantOpenAlertTarget", 1)[1].split(
+            "function smeAssistantShowAlertMenu", 1
+        )[0]
+        self.assertIn("SME_ASSISTANT_MODULES.find", collection)
+        self.assertIn("Array.isArray(db[collection])", collection)
+        self.assertIn("smeAssistantAlertCollection(target.category)", opening)
+        self.assertIn("related.vehicleId=related.vehicleId", opening)
+        self.assertIn("related.clientId=related.clientId", opening)
+        self.assertIn("data-assistant-record-id,[data-record-id]", opening)
 
 
 class AssistantAlertFollowupTests(unittest.TestCase):
