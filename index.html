@@ -320,7 +320,7 @@ body.sme-keyboard-open #smeAssistantPanel .sme-assistant-messages{min-height:0;o
 #smeStartupScreen{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at top,#293a36 0,#152522 58%,#171b18 100%);color:#eee4d1}
 #smeStartupScreen[hidden]{display:none!important}
 .sme-startup-card{width:min(100%,440px);padding:30px 24px;border:1px solid #a98a58;border-radius:22px;background:linear-gradient(155deg,rgba(35,55,49,.98),rgba(24,34,30,.99));box-shadow:0 18px 55px #0009;text-align:center}
-.sme-startup-emblem{width:74px;height:74px;margin:0 auto 18px;border:1px solid #a98a58;border-radius:50%;display:grid;place-items:center;color:#e1bf82;font: bold 32px Georgia,serif}
+.sme-startup-logo{display:block;width:min(100%,300px);height:auto;max-height:120px;object-fit:contain;margin:0 auto 18px;filter:drop-shadow(0 3px 5px #0007)}
 .sme-startup-card h1{font: bold 27px Georgia,serif;color:#e5c58f;margin:0 0 9px}
 .sme-startup-card p{color:#d7cbb5;line-height:1.5;margin:0 0 20px}
 .sme-startup-progress{height:12px;border:1px solid #7e715a;border-radius:99px;background:#18211e;overflow:hidden;margin:14px 0 9px}
@@ -337,7 +337,7 @@ body.sme-keyboard-open #smeAssistantPanel .sme-assistant-messages{min-height:0;o
 
 <section id="smeStartupScreen" hidden role="status" aria-live="polite" aria-label="Preparación inicial de SME">
  <div class="sme-startup-card">
-  <div class="sme-startup-emblem" aria-hidden="true">SME</div>
+  <img class="sme-startup-logo" src="./logo.svg" alt="Servicios Mecánicos Enzo">
   <h1>Estamos preparando tu SME</h1>
   <p>Estamos dejando lista la inteligencia local de tu asistente. Esto se realiza una sola vez en este teléfono.</p>
   <div class="sme-startup-progress" aria-hidden="true"><div id="smeStartupProgressBar"></div></div>
