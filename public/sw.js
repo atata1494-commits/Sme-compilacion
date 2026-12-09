@@ -1,5 +1,5 @@
-const CACHE='sme-taller-v30';
-const FILES=['./','./index.html','./manifest.json','./icon.svg','./logo.svg','./logo-watermark.svg'];
+const CACHE='sme-taller-v31';
+const FILES=['./','./index.html','./manifest.json','./icon.svg','./logo.svg','./logo-watermark.svg','./sme-assistant-automaton.svg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
