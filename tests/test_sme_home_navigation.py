@@ -548,7 +548,7 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn('values="0 0;0 13;0 13;0 0"', reading_svg)
         self.assertIn('id="writing-half-open-eye"', sleep_svg)
         self.assertIn('id="standby-chest-plate"', sleep_svg)
-        self.assertIn('values="1;1;.42;.42;1"', sleep_svg)
+        self.assertIn('values="1;1;.12;.12;1"', sleep_svg)
 
 
 if __name__ == "__main__":
