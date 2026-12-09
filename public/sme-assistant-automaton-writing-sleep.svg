@@ -36,14 +36,15 @@
  <path d="M240 32V11" stroke="#765b3d" stroke-width="7"/><rect x="229" y="-4" width="22" height="20" rx="8" fill="#80613f" stroke="#654626" stroke-width="3"/><circle cx="240" cy="2" r="6" fill="#f0c46e"/>
 </g>
 <g id="standby-chest-plate">
- <animate attributeName="opacity" values="1;1;.42;.42;1" keyTimes="0;.25;.48;.78;1" dur="2.4s" repeatCount="1" fill="freeze"/>
- <!-- Placa rectangular grande apoyada directamente sobre el pecho, sin cuerda -->
+ <!-- Placa estable; solo se atenúa la leyenda de Stand By al despertar. -->
  <rect x="150" y="258" width="180" height="118" rx="6"
        fill="#0d1412" stroke="#485b54" stroke-width="2.5"/>
  <rect x="160" y="268" width="160" height="98" rx="3"
        fill="none" stroke="#485b54" stroke-width="1.5" opacity=".8"/>
  <text x="240" y="326" text-anchor="middle" font-family="Georgia,serif"
-       font-size="26" font-weight="bold" letter-spacing="1.1" fill="#87443f">STAND BY</text>
+       font-size="26" font-weight="bold" letter-spacing="1.1" fill="#87443f">STAND BY
+  <animate attributeName="opacity" values="1;1;.12;.12;1" keyTimes="0;.25;.48;.78;1" dur="2.4s" repeatCount="1" fill="freeze"/>
+ </text>
 </g>
 <text x="240" y="548" fill="#b69a68" font-family="Arial" font-size="10" text-anchor="middle">ESTADO DE REPOSO · STAND BY</text>
 </svg>
