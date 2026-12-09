@@ -81,7 +81,7 @@
     <rect x="77" y="330" width="28" height="16" rx="6" fill="#d0a66a"/>
     <circle cx="91" cy="338" r="5" fill="#172c29" stroke="#d0a66a" stroke-width="2"/>
   </g>
-    <animateTransform attributeName="transform" additive="sum" type="rotate" values="0 151 260;48 151 260;48 151 260;48 151 260;48 151 260;0 151 260" keyTimes="0;0.2;0.4;0.6;0.8;1" dur="3.8s" repeatCount="1" fill="freeze"/>
+    <animateTransform attributeName="transform" additive="sum" type="rotate" values="0 151 260;68 151 260;68 151 260;68 151 260;68 151 260;68 151 260;0 151 260" keyTimes="0;0.16;0.32;0.48;0.64;0.80;1" dur="5s" repeatCount="1" fill="freeze"/>
   </g>
   <g id="brazo_derecho" transform="translate(0,-14) rotate(34 329 260)">
   <path d="M329 260 L368 284 L389 323" fill="none" stroke="#9b7042" stroke-width="18"/>
@@ -92,7 +92,7 @@
     <rect x="375" y="330" width="28" height="16" rx="6" fill="#d0a66a"/>
     <circle cx="389" cy="338" r="5" fill="#172c29" stroke="#d0a66a" stroke-width="2"/>
   </g>
-    <animateTransform attributeName="transform" additive="sum" type="rotate" values="0 329 260;-48 329 260;-78 329 260;-28 329 260;-48 329 260;0 329 260" keyTimes="0;0.2;0.4;0.6;0.8;1" dur="3.8s" repeatCount="1" fill="freeze"/>
+    <animateTransform attributeName="transform" additive="sum" type="rotate" values="0 329 260;-68 329 260;-104 329 260;-58 329 260;-104 329 260;-68 329 260;0 329 260" keyTimes="0;0.16;0.32;0.48;0.64;0.80;1" dur="5s" repeatCount="1" fill="freeze"/>
   </g>
   <!-- Hombros integrados: tapas anchas del mismo metal que el cuerpo, sin unión circular expuesta -->
   <path d="M143 238 Q143 230 153 230 H169 Q178 230 178 240 V259 Q178 267 169 267 H153 Q143 267 143 259Z"
@@ -113,8 +113,8 @@
 
 <!-- Head -->
 <g id="head">
-  <animateTransform attributeName="transform" additive="sum" type="translate" values="0 0;0 0;0 -7;0 0;0 0;0 0" keyTimes="0;0.2;0.4;0.6;0.8;1" dur="3.8s" repeatCount="1" fill="freeze"/>
-  <animateTransform attributeName="transform" additive="sum" type="rotate" values="0 240 155;0 240 155;-5 240 155;0 240 155;0 240 155;0 240 155" keyTimes="0;0.2;0.4;0.6;0.8;1" dur="3.8s" repeatCount="1" fill="freeze"/>
+  <animateTransform attributeName="transform" additive="sum" type="translate" values="0 0;0 0;0 -7;0 0;0 -7;0 0;0 0" keyTimes="0;0.16;0.32;0.48;0.64;0.80;1" dur="5s" repeatCount="1" fill="freeze"/>
+  <animateTransform attributeName="transform" additive="sum" type="rotate" values="0 240 155;0 240 155;-5 240 155;0 240 155;-5 240 155;0 240 155;0 240 155" keyTimes="0;0.16;0.32;0.48;0.64;0.80;1" dur="5s" repeatCount="1" fill="freeze"/>
   <g id="side_modules">
     <circle cx="76" cy="101" r="20" fill="#203a34" stroke="#a97843" stroke-width="7"/>
     <circle cx="76" cy="101" r="8" fill="#d3aa69"/>
