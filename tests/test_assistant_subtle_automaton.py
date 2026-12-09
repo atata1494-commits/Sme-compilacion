@@ -69,3 +69,9 @@ def test_companion_uses_event_driven_poses_and_no_permanent_idle_loop():
     assert "smeAssistantCompanionSet('response',420)" in SOURCE
     assert "60000" in SOURCE
     assert "90000" in SOURCE
+
+
+def test_base_automaton_svg_has_no_permanent_eye_or_lamp_animation():
+    svg = (Path(__file__).resolve().parents[1] / "public" / "sme-assistant-automaton.svg").read_text(encoding="utf-8")
+    assert "smeEyeBlink" not in svg
+    assert "smeLampPulse" not in svg
