@@ -524,5 +524,17 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("cashregister:'<rect", self.html)
 
 
+    def test_assistant_greeting_survives_suggestions_render_and_has_distinct_animations(self):
+        self.assertIn("smeAssistantSuggestions();", self.html)
+        self.assertIn("smeAssistantEnsureCompanion(document.getElementById('smeAssistantMessages'));", self.html)
+        self.assertIn("response:'./sme-assistant-automaton-response.svg'", self.html)
+        self.assertIn(".sme-assistant-companion{position:relative;align-self:center;order:0;flex:0 0 64px", self.html)
+        self.assertIn("if(who==='assistant'){smeAssistantCompanionSet('response',1850);setTimeout(smeAssistantCompanionPlanRest,1900)}", self.html)
+        response_svg = (ROOT / "public" / "sme-assistant-automaton-response.svg").read_text(encoding="utf-8")
+        self.assertEqual(response_svg.count("<animateTransform"), 2)
+        self.assertIn('id="brazo_izquierdo"', response_svg)
+        self.assertIn('id="brazo_derecho"', response_svg)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
