@@ -209,7 +209,7 @@ form button{margin-top:10px;width:100%}
 .sme-assistant-turn{display:contents}
 .sme-assistant-turn>.sme-assistant-message{max-width:94%;margin-left:0}
 .sme-assistant-companion{position:relative;align-self:center;order:0;flex:0 0 64px;margin:0 auto 0 0;width:64px;height:74px;display:flex;align-items:flex-end;justify-content:center;opacity:.98;pointer-events:none;z-index:3}
-.sme-assistant-companion img{display:block;width:64px;height:74px;object-fit:contain;overflow:visible;transform-origin:50% 85%;transition:opacity .16s ease,transform .2s ease;animation:smeCompanionSwap .16s ease both}.sme-assistant-companion.is-greeting img{animation:smeAutomatonGreeting 5s ease-in-out both}.sme-assistant-companion.is-response img{animation:smeCompanionSwap .16s ease both}.sme-assistant-companion.is-writing img{animation:smeAutomatonWriting 1.8s ease-in-out infinite}.sme-assistant-companion.is-thinking img{animation:smeAutomatonThinking 1.35s ease-in-out infinite}@keyframes smeCompanionSwap{from{opacity:.55;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}@keyframes smeAutomatonGreeting{0%,100%{transform:translateY(0) rotate(0)}22%{transform:translateY(-4px) rotate(-3deg)}48%{transform:translateY(-2px) rotate(2deg)}72%{transform:translateY(-3px) rotate(-2deg)}}@keyframes smeAutomatonWriting{0%,100%{transform:translateY(0) rotate(0) scale(1)}22%{transform:translateY(-2px) rotate(-1deg) scale(1.02)}52%{transform:translateY(-3px) rotate(1.2deg) scale(1.035)}78%{transform:translateY(-1px) rotate(0) scale(1.015)}}@keyframes smeAutomatonThinking{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-2px) rotate(-2deg)}70%{transform:translateY(0) rotate(1deg)}}
+.sme-assistant-companion img{display:block;width:64px;height:74px;object-fit:contain;overflow:visible;transform-origin:50% 85%;transition:opacity .16s ease,transform .2s ease;animation:smeCompanionSwap .16s ease both}.sme-assistant-companion.is-greeting img{animation:smeAutomatonGreeting 5s ease-in-out both}.sme-assistant-companion.is-response img{animation:smeCompanionSwap .16s ease both}.sme-assistant-companion.is-writing-reading img,.sme-assistant-companion.is-writing-sleep img{animation:none}.sme-assistant-companion.is-thinking img{animation:smeAutomatonThinking 1.35s ease-in-out infinite}@keyframes smeCompanionSwap{from{opacity:.55;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}@keyframes smeAutomatonGreeting{0%,100%{transform:translateY(0) rotate(0)}22%{transform:translateY(-4px) rotate(-3deg)}48%{transform:translateY(-2px) rotate(2deg)}72%{transform:translateY(-3px) rotate(-2deg)}}@keyframes smeAutomatonWriting{0%,100%{transform:translateY(0) rotate(0) scale(1)}22%{transform:translateY(-2px) rotate(-1deg) scale(1.02)}52%{transform:translateY(-3px) rotate(1.2deg) scale(1.035)}78%{transform:translateY(-1px) rotate(0) scale(1.015)}}@keyframes smeAutomatonThinking{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-2px) rotate(-2deg)}70%{transform:translateY(0) rotate(1deg)}}
 .sme-assistant-message.assistant.sme-latest-assistant::before,.sme-assistant-thinking::before{content:"";position:absolute;left:12px;bottom:-7px;width:12px;height:12px;background:#303a34;border-left:1px solid #4c5145;border-bottom:1px solid #4c5145;transform:rotate(-45deg);border-bottom-left-radius:2px}
 .sme-assistant-message.assistant.sme-latest-assistant,.sme-assistant-thinking{position:relative;margin-left:0;max-width:94%}
 .sme-assistant-thinking::before{background:#303a34;border-color:#625b47}
@@ -3379,10 +3379,16 @@ function smeAssistantCompanionWriting(){
  if(idleMode==='attentive'){smeAssistantCompanionPlanRest();return}
  const companion=document.querySelector('#smeAssistantSuggestions .sme-assistant-companion');if(!companion)return;
  if(smeAssistantCompanionTimer){clearTimeout(smeAssistantCompanionTimer);smeAssistantCompanionTimer=null}
- // Conserva la ilustración de reposo (periódico o Stand By) y solo anima un despertar leve.
  const img=companion.querySelector('img');if(!img)return;
- companion.classList.remove('is-greeting','is-response','is-thinking');companion.classList.add('is-writing');companion.dataset.mode='writing';
- smeAssistantCompanionTimer=setTimeout(()=>{smeAssistantCompanionTimer=null;companion.classList.remove('is-writing');smeAssistantCompanionPlanRest()},1800);
+ companion.classList.remove('is-greeting','is-response','is-thinking','is-writing-reading','is-writing-sleep','is-writing');
+ if(idleMode==='reading'){
+  // Baja apenas el periódico y levanta la mirada para prestar atención.
+  companion.dataset.mode='writing-reading';companion.classList.add('is-writing-reading');img.src='./sme-assistant-automaton-writing-reading.svg';
+ }else{
+  // Entreabre mínimamente el ojo izquierdo; el cartel de Stand By se atenúa.
+  companion.dataset.mode='writing-sleep';companion.classList.add('is-writing-sleep');img.src='./sme-assistant-automaton-writing-sleep.svg';
+ }
+ smeAssistantCompanionTimer=setTimeout(()=>{smeAssistantCompanionTimer=null;companion.classList.remove('is-writing-reading','is-writing-sleep');smeAssistantCompanionPlanRest()},2400);
 }
 function smeAssistantIdleMode(){
  const elapsed=Math.max(0,Date.now()-smeAssistantLastActivityAt());
