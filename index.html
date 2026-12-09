@@ -209,7 +209,7 @@ form button{margin-top:10px;width:100%}
 .sme-assistant-turn{display:contents}
 .sme-assistant-turn>.sme-assistant-message{max-width:94%;margin-left:0}
 .sme-assistant-companion{position:relative;align-self:center;order:0;flex:0 0 36px;margin:0 auto 0 0;width:36px;height:42px;display:flex;align-items:flex-end;justify-content:center;opacity:.98;pointer-events:none;z-index:3}
-.sme-assistant-companion img{display:block;width:36px;height:42px;object-fit:contain;overflow:visible;transform-origin:50% 85%}.sme-assistant-companion.is-greeting img{animation:smeAutomatonGreeting .42s ease-out both}.sme-assistant-companion.is-response img{animation:smeAutomatonResponse .24s ease-out both}@keyframes smeAutomatonGreeting{0%,100%{transform:translateY(0)}35%{transform:translateY(-2px) rotate(-2deg)}70%{transform:translateY(0) rotate(2deg)}}@keyframes smeAutomatonResponse{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+.sme-assistant-companion img{display:block;width:36px;height:42px;object-fit:contain;overflow:visible;transform-origin:50% 85%}.sme-assistant-companion.is-greeting img{animation:smeAutomatonGreeting 2.2s ease-in-out both}.sme-assistant-companion.is-response img{animation:smeAutomatonResponse 1.15s ease-in-out both}@keyframes smeAutomatonGreeting{0%,100%{transform:translateY(0) rotate(0)}22%{transform:translateY(-3px) rotate(-4deg)}48%{transform:translateY(-1px) rotate(3deg)}72%{transform:translateY(-2px) rotate(-2deg)}}@keyframes smeAutomatonResponse{0%,100%{transform:translateY(0)}35%{transform:translateY(-2px)}70%{transform:translateY(-1px)}}
 .sme-assistant-message.assistant.sme-latest-assistant::before,.sme-assistant-thinking::before{content:"";position:absolute;left:12px;bottom:-7px;width:12px;height:12px;background:#303a34;border-left:1px solid #4c5145;border-bottom:1px solid #4c5145;transform:rotate(-45deg);border-bottom-left-radius:2px}
 .sme-assistant-message.assistant.sme-latest-assistant,.sme-assistant-thinking{position:relative;margin-left:0;max-width:94%}
 .sme-assistant-thinking::before{background:#303a34;border-color:#625b47}
@@ -3400,7 +3400,7 @@ function smeAssistantAppend(text,who='assistant',actions=[]){
  if(smeAssistantMessages.length>SME_ASSISTANT_MEMORY_LIMIT)smeAssistantMessages.splice(0,smeAssistantMessages.length-SME_ASSISTANT_MEMORY_LIMIT);
  smeAssistantPersistConversation();
  const box=document.getElementById('smeAssistantMessages');if(!box)return;
- const item=smeAssistantMessageRow(who,messageText);box.appendChild(item);smeAssistantEnsureCompanion(box);if(who==='assistant'){smeAssistantCompanionSet('response',420);setTimeout(smeAssistantCompanionPlanRest,450)}else{smeAssistantCompanionSet('attentive');smeAssistantCompanionPlanRest()}
+ const item=smeAssistantMessageRow(who,messageText);box.appendChild(item);smeAssistantEnsureCompanion(box);if(who==='assistant'){smeAssistantCompanionSet('response',1250);setTimeout(smeAssistantCompanionPlanRest,1300)}else{smeAssistantCompanionSet('attentive');smeAssistantCompanionPlanRest()}
  if(actions.length){const actionRow=document.createElement('div');actionRow.className='sme-assistant-message-actions';actions.forEach(action=>{const b=document.createElement('button');b.type='button';b.textContent=action.label;if(action.copyText)b.dataset.assistantCopy=action.copyText;else if(action.assistantDraft){b.dataset.assistantDraft='true';b._assistantDraft=action.assistantDraft}else if(action.discardAssistantDraft)b.dataset.assistantDiscardDraft='true';else if(action.discardAssistantTaskDraft)b.dataset.assistantDiscardTaskDraft='true';else if(action.key)b.dataset.assistantGo=action.key;actionRow.appendChild(b)});item.appendChild(actionRow)}
  box.scrollTop=box.scrollHeight;
 }
@@ -3846,7 +3846,7 @@ function smeAssistantOpen(){
  if(!smeAuthenticated||!smeCurrentUser)return;
  const panel=document.getElementById('smeAssistantPanel'),launcher=document.getElementById('smeAssistantLauncher');
  panel.hidden=!panel.hidden;launcher.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)smeAssistantSetState('attentive');else if(smeAssistantCompanionTimer){clearTimeout(smeAssistantCompanionTimer);smeAssistantCompanionTimer=null}
- if(!panel.hidden){smeAssistantCompanionSet('greeting',850);setTimeout(smeAssistantCompanionPlanRest,900);smeAssistantRestoreConversation();if(!smeAssistantMessages.length){const state=smeAssistantStatus(),context=smeAssistantCurrentContext(),firstName=String(smeCurrentUser.name||smeCurrentUser.username||'').split(' ')[0];smeAssistantAppendWelcome(state,context,firstName)}smeAssistantSuggestions()}
+ if(!panel.hidden){smeAssistantCompanionSet('greeting',2300);setTimeout(smeAssistantCompanionPlanRest,2350);smeAssistantRestoreConversation();if(!smeAssistantMessages.length){const state=smeAssistantStatus(),context=smeAssistantCurrentContext(),firstName=String(smeCurrentUser.name||smeCurrentUser.username||'').split(' ')[0];smeAssistantAppendWelcome(state,context,firstName)}smeAssistantSuggestions()}
 }
 function smeAssistantPrepareBudgetDraft(raw){
  const normalized=smeAssistantNormalize(raw);
