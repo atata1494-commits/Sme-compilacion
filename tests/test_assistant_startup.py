@@ -58,7 +58,7 @@ class AssistantSuggestionsTests(unittest.TestCase):
             "function smeAssistantPrepareBudgetDraft", 1
         )[0]
         self.assertIn(
-            "smeAssistantAppendWelcome(state,context,firstName)}smeAssistantSuggestions()",
+            "smeAssistantAppendWelcome(state,context,firstName)}\n  smeAssistantSuggestions()",
             opening,
         )
 
@@ -438,7 +438,7 @@ class AssistantBackgroundResponseRecoveryTests(unittest.TestCase):
         self.assertIn("smeAssistantRecoverPendingGeneration()", SOURCE)
         self.assertIn("SmeLocalModel.getGenerationResult", SOURCE)
         self.assertIn("smeAssistantCompletePendingGeneration", SOURCE)
-        self.assertIn("if(!document.hidden){smeAssistantRefreshIndicator();void smeAssistantRecoverPendingGeneration()}", SOURCE)
+        self.assertIn("if(!document.hidden){smeAssistantRefreshIndicator();smeAssistantCompanionPlanRest();void smeAssistantRecoverPendingGeneration()}", SOURCE)
 
     def test_recovered_response_is_deduplicated_and_scoped_to_current_user(self):
         self.assertIn("smeAssistantPendingGenerationKey()", SOURCE)
