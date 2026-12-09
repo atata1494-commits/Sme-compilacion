@@ -101,3 +101,14 @@ def test_opening_chat_restores_idle_pose_without_resetting_last_activity():
     assert "smeAssistantLastActivityAt()" in opened
     assert "smeAssistantCompanionPlanRest()" in opened
     assert "smeAssistantRecordActivity()" not in opened
+
+
+
+def test_newspaper_pose_has_half_lidded_downward_eyes_and_open_two_page_paper():
+    svg = (Path(__file__).resolve().parents[1] / "public" / "sme-assistant-automaton-newspaper.svg").read_text(encoding="utf-8")
+    assert 'id="newspaper"' in svg
+    assert 'id="newspaper-grippers"' in svg
+    assert 'id="leftEyeClip"' in svg and 'id="rightEyeClip"' in svg
+    assert 'cx="174" cy="111" r="13"' in svg
+    assert 'cx="306" cy="111" r="13"' in svg
+    assert svg.count('fill="#e8d7b3"') == 2
