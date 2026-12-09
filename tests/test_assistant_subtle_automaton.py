@@ -18,8 +18,11 @@ def test_companion_stays_small_and_uses_low_motion_idle_animation():
     assert "animation:smeAutomatonGreeting .42s ease-out both" in SOURCE
     assert "animation:smeAutomatonResponse .24s ease-out both" in SOURCE
     assert "smeAssistantCompanionPlanRest" in SOURCE
-    assert "smeAssistantCompanionSet('sleep')" in SOURCE
-    assert "smeAssistantCompanionSet('reading')" in SOURCE
+    assert "smeAssistantCompanionSet(mode)" in SOURCE
+    assert "SME_ASSISTANT_ATTENTIVE_MS=30*1000" in SOURCE
+    assert "SME_ASSISTANT_STANDBY_AFTER_MS=150*1000" in SOURCE
+    assert "smeAssistantActivityKey" in SOURCE
+    assert "smeAssistantLastActivityAt" in SOURCE
     assert "@media(prefers-reduced-motion:reduce){.sme-assistant-companion img{animation:none!important}}" in SOURCE
 
 
@@ -65,13 +68,36 @@ def test_automaton_has_static_greeting_sleep_and_newspaper_poses_cached_offline(
 
 def test_companion_uses_event_driven_poses_and_no_permanent_idle_loop():
     assert "animation:smeAutomatonIdle" not in SOURCE
-    assert "smeAssistantCompanionSet('greeting',850)" in SOURCE
-    assert "smeAssistantCompanionSet('response',420)" in SOURCE
-    assert "60000" in SOURCE
-    assert "90000" in SOURCE
+    assert "smeAssistantCompanionSet('greeting',2300)" in SOURCE
+    assert "smeAssistantCompanionPlanRest" in SOURCE
+    assert "30*1000" in SOURCE
+    assert "150*1000" in SOURCE
+    assert "smeAssistantCompanionStop()" in SOURCE
 
 
 def test_base_automaton_svg_has_no_permanent_eye_or_lamp_animation():
     svg = (Path(__file__).resolve().parents[1] / "public" / "sme-assistant-automaton.svg").read_text(encoding="utf-8")
     assert "smeEyeBlink" not in svg
     assert "smeLampPulse" not in svg
+
+
+
+def test_companion_idle_state_uses_persisted_activity_and_separate_30_and_150_second_thresholds():
+    assert "sme_assistant_last_activity_at_v1" in SOURCE
+    assert "localStorage.setItem(key,String(now))" in SOURCE
+    assert "Date.now()-smeAssistantLastActivityAt()" in SOURCE
+    assert "elapsed<SME_ASSISTANT_ATTENTIVE_MS?'attentive':elapsed<SME_ASSISTANT_STANDBY_AFTER_MS?'reading':'sleep'" in SOURCE
+
+
+def test_idle_pose_timer_runs_only_while_chat_is_open_and_page_is_visible():
+    plan = SOURCE.split("function smeAssistantCompanionPlanRest()", 1)[1].split("function smeAssistantCompanionStop()", 1)[0]
+    assert "if(!panel||panel.hidden||document.visibilityState==='hidden')return" in plan
+    assert "smeAssistantCompanionStop()" in SOURCE
+    assert "else smeAssistantCompanionStop()" in SOURCE
+
+
+def test_opening_chat_restores_idle_pose_without_resetting_last_activity():
+    opened = SOURCE.split("function smeAssistantOpen()", 1)[1].split("function smeAssistantPrepareBudgetDraft", 1)[0]
+    assert "smeAssistantLastActivityAt()" in opened
+    assert "smeAssistantCompanionPlanRest()" in opened
+    assert "smeAssistantRecordActivity()" not in opened
