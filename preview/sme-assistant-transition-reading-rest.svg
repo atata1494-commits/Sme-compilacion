@@ -189,7 +189,7 @@
  <g fill="none" stroke="#e1bd79" stroke-width="9" stroke-linecap="round"><path d="M145 101Q174 120 203 101"/><path d="M277 101Q306 120 335 101"/></g>
  <path d="M240 32V11" stroke="#765b3d" stroke-width="7"/><rect x="229" y="-4" width="22" height="20" rx="8" fill="#80613f" stroke="#654626" stroke-width="3"/><circle cx="240" cy="2" r="6" fill="#f0c46e"/>
 </g>
-<g transform="translate(0 90)"><g id="standby-chest-plate">
+</g><g transform="translate(0 90)"><g id="standby-chest-plate">
  <!-- Placa rectangular grande apoyada directamente sobre el pecho, sin cuerda -->
  <rect x="150" y="258" width="180" height="118" rx="6"
        fill="#0d1412" stroke="#485b54" stroke-width="2.5"/>
