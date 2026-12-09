@@ -2412,7 +2412,7 @@ function smeApplyPermissions(){
  if(!editAllowed){
   document.querySelectorAll('main form:not(#smeUserForm):not(#smeInternalCostForm)').forEach(form=>{
    const panel=form.closest('.panel');
-   if(panel)panel.hidden=true;
+   if(panel){smeAssistantCompanionStop();panel.hidden=true;}
   });
   document.querySelectorAll('[data-edit],[data-delete],[data-edit-reception],[data-delete-reception],[data-create-work],[data-edit-diagnosis],[data-delete-diagnosis],[data-account-edit],[data-account-delete],[data-account-payment],[data-pay-toggle],[data-task-action],[data-aviso-action],[data-gasto-action]').forEach(button=>button.hidden=true);
  }
@@ -3240,7 +3240,7 @@ function smeAssistantResetConversation(){
  if(messages)messages.innerHTML='';
  if(suggestions)suggestions.innerHTML='';
  const panel=document.getElementById('smeAssistantPanel'),launcher=document.getElementById('smeAssistantLauncher');
- if(panel)panel.hidden=true;
+ if(panel){smeAssistantCompanionStop();panel.hidden=true;}
  if(launcher)launcher.setAttribute('aria-expanded','false');
  smeAssistantSetState('attentive');
 }
@@ -3857,7 +3857,7 @@ function smeAssistantNavigate(key,action='view'){
  if(key==='presupuestos'&&action==='create')smeRelatedFilter=null;
  if(key==='recepciones'&&action==='create')smeRelatedFilter=null;
  smeNavigateTo(key);
- document.getElementById('smeAssistantPanel').hidden=true;document.getElementById('smeAssistantLauncher').setAttribute('aria-expanded','false');
+ smeAssistantCompanionStop();document.getElementById('smeAssistantPanel').hidden=true;document.getElementById('smeAssistantLauncher').setAttribute('aria-expanded','false');
  return {ok:true,navigatedTo:key,action};
 }
 function smeAssistantOpen(){
