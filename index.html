@@ -3318,7 +3318,7 @@ function smeAssistantSetState(state='attentive'){
  if(panel)panel.dataset.assistantState=next;
  if(next==='thinking'||next==='listening'){
   if(smeAssistantCompanionTimer){clearTimeout(smeAssistantCompanionTimer);smeAssistantCompanionTimer=null}
-  smeAssistantCompanionSet('attentive');
+  smeAssistantCompanionSet(next==='thinking'?'thinking':'attentive');
  }else if(panel&&!panel.hidden)smeAssistantCompanionPlanRest();
 }
 function smeAssistantShowThinking(message='Estoy revisando tu consulta…'){
