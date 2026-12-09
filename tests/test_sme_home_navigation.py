@@ -158,7 +158,7 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("let smeAssistantVoiceStatusTimer=null;", self.html)
         self.assertIn("startsWith('Te escucho')", self.html)
         self.assertIn("smeAssistantVoiceStatusTimer=setTimeout", self.html)
-        self.assertIn("addEventListener('input',()=>{smeAssistantVoiceMessage('');smeAssistantRecordActivity()})", self.html)
+        self.assertIn("getElementById('smeAssistantInput')?.addEventListener('input',event=>{smeAssistantVoiceMessage('');if(String(event.target.value||'').trim()){if(smeAssistantIdleMode()==='attentive')smeAssistantRecordActivity();else smeAssistantCompanionWriting()}else smeAssistantCompanionPlanRest()})", self.html)
         self.assertIn("let baselineViewportHeight=window.innerHeight;", self.html)
         self.assertIn("const viewportReduced=vv?viewportHeight<baselineViewportHeight*.85:window.innerHeight<baselineViewportHeight*.85", self.html)
         self.assertIn("keyboardFocusPendingUntil=Date.now()+900", self.html)
