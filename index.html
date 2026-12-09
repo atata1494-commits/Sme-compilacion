@@ -248,7 +248,7 @@ form button{margin-top:10px;width:100%}
 @media(max-width:520px){#smeAssistantLauncher{right:10px;bottom:calc(72px + env(safe-area-inset-bottom))}#smeAssistantPanel{right:8px;bottom:calc(78px + env(safe-area-inset-bottom));width:calc(100vw - 16px);height:min(76dvh,680px);max-height:calc(100dvh - 102px - env(safe-area-inset-bottom))}}
 /* El panel conserva su altura de diseño; al abrir el teclado solo usa el área realmente visible. */
 #smeAssistantPanel{height:min(76vh,680px);max-height:calc(var(--sme-assistant-visible-height,100dvh) - 24px - env(safe-area-inset-bottom))}
-body.sme-keyboard-open #smeAssistantPanel{bottom:calc(var(--sme-assistant-keyboard-inset,0px) + 12px)}
+body.sme-keyboard-open #smeAssistantPanel{bottom:calc(var(--sme-assistant-keyboard-inset,0px) + 10px);height:min(92vh,680px);max-height:calc(var(--sme-assistant-visible-height,100dvh) - 18px - env(safe-area-inset-bottom))}
 body.sme-keyboard-open #smeAssistantPanel .sme-assistant-messages{min-height:0;overflow-y:auto;overscroll-behavior:contain}
 
 
@@ -320,16 +320,16 @@ body.sme-keyboard-open #smeAssistantPanel .sme-assistant-messages{min-height:0;o
 #smeAssistantPanel .sme-assistant-message{padding:9px 11px;line-height:1.43}
 #smeAssistantPanel .sme-assistant-message-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(198,161,106,.18)}
 #smeAssistantPanel .sme-assistant-message-actions button{width:auto;min-width:0;min-height:27px;padding:4px 8px;border:1px solid #62583f;border-radius:14px;background:#26332e;color:#d9c9aa;font-size:10px;line-height:1.2}
-#smeAssistantPanel #smeAssistantSuggestions{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;min-height:0;padding:3px 11px 7px;overflow:visible;box-sizing:border-box}
+#smeAssistantPanel #smeAssistantSuggestions{display:flex;flex:0 0 auto;position:relative;z-index:2;flex-wrap:nowrap;align-items:center;gap:5px;min-height:46px;padding:3px 11px 5px;overflow:hidden;box-sizing:border-box;background:#202925}
 #smeAssistantPanel #smeAssistantSuggestions>button:not(.sme-assistant-more-toggle){width:auto;min-width:0;max-width:calc(50% - 17px);min-height:25px;flex:0 1 auto;padding:4px 8px;border:1px solid #5d5947;border-radius:14px;background:rgba(43,56,50,.72);color:#d8c9aa;font-size:10px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #smeAssistantPanel #smeAssistantSuggestions>.sme-assistant-more-toggle{display:grid;place-items:center;width:25px;height:25px;min-width:25px;max-width:25px;min-height:25px;flex:0 0 25px;padding:0;border:1px solid #746548;border-radius:50%;background:transparent;color:#d8bd89;font-size:16px;font-weight:500;line-height:1}
 #smeAssistantPanel #smeAssistantSuggestions>.sme-assistant-more-menu{flex:0 0 100%;width:100%;max-width:100%;max-height:112px;gap:5px;padding:3px 0 5px}
 #smeAssistantPanel #smeAssistantSuggestions>.sme-assistant-more-menu>button{min-height:26px;padding:4px 8px;border-radius:13px;font-size:10px}
-#smeAssistantPanel .sme-assistant-compose{gap:6px;padding:8px 9px}
+#smeAssistantPanel .sme-assistant-compose{flex:0 0 auto;position:relative;z-index:2;gap:6px;padding:6px 9px}
 #smeAssistantPanel .sme-assistant-compose button[type="submit"]{width:40px;min-width:40px;flex-basis:40px}
 #smeAssistantPanel .sme-assistant-compose button.sme-assistant-mic{width:32px;min-width:32px;max-width:32px;flex-basis:32px}
 #smeAssistantPanel .sme-assistant-compose button.sme-assistant-mic svg{width:23px;height:23px;flex-basis:23px}
-#smeAssistantPanel .sme-assistant-compose input{padding:8px 10px;min-height:42px;line-height:1.25;font-size:14px}
+#smeAssistantPanel .sme-assistant-compose input{padding:7px 10px;min-height:40px;line-height:1.25;font-size:14px}
 .sme-assistant-target-highlight{outline:2px solid #d5ac54!important;outline-offset:3px;transition:outline-color .2s ease}
 /* Preparación inicial de SME y su asistente local */
 #smeStartupScreen{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at top,#293a36 0,#152522 58%,#171b18 100%);color:#eee4d1}
@@ -3390,7 +3390,7 @@ function smeAssistantEnsureCompanion(box){
  }
  const latest=box.querySelectorAll('.sme-assistant-message.assistant');
  latest.forEach(node=>node.classList.remove('sme-latest-assistant'));
- if(latest.length)latest[latest.length-1].classList.add('sme-latest-assistant');
+ if(!box.querySelector('[data-assistant-thinking]')&&latest.length)latest[latest.length-1].classList.add('sme-latest-assistant');
 }
 function smeAssistantAppend(text,who='assistant',actions=[]){
  if(who==='assistant')smeAssistantHideThinking();
