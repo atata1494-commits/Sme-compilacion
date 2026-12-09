@@ -70,42 +70,43 @@
   <circle cx="164" cy="244" r="5" fill="#dfbd7b"/><circle cx="316" cy="244" r="5" fill="#dfbd7b"/>
 </g>
 
-<!-- Articulated arms with friendly open pincers -->
+<!-- Brazos flexionados hacia el centro para sostener el periódico -->
 <g id="arms" stroke-linecap="round" stroke-linejoin="round">
-  <g id="brazo_izquierdo" transform="translate(0,-14)">
-  <path d="M151 260 L112 284 L91 323" fill="none" stroke="#9b7042" stroke-width="18"/>
+ <g id="brazo_izquierdo" transform="translate(0,-14)">
+  <path d="M151 260 L112 284 L146 326" fill="none" stroke="#9b7042" stroke-width="18"/>
   <circle cx="112" cy="284" r="15" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
-  <g id="pinza_izquierda" stroke="#654526" stroke-width="3" stroke-linejoin="round">
-    <path d="M91 323 L66 337 L55 357 L65 379 L83 392 L97 382 L82 365 L79 354 L99 344 Z" fill="url(#brass)"/>
-    <path d="M91 323 L116 337 L127 357 L117 379 L99 394 L85 384 L100 365 L103 354 L83 344 Z" fill="url(#brass)"/>
-    <rect x="77" y="330" width="28" height="16" rx="6" fill="#d0a66a"/>
-    <circle cx="91" cy="338" r="5" fill="#172c29" stroke="#d0a66a" stroke-width="2"/>
-  </g>
-  </g>
-  <g id="brazo_derecho" transform="translate(0,-14)">
-  <path d="M329 260 L368 284 L389 323" fill="none" stroke="#9b7042" stroke-width="18"/>
+ </g>
+ <g id="brazo_derecho" transform="translate(0,-14)">
+  <path d="M329 260 L368 284 L334 326" fill="none" stroke="#9b7042" stroke-width="18"/>
   <circle cx="368" cy="284" r="15" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
-  <g id="pinza_derecha" stroke="#654526" stroke-width="3" stroke-linejoin="round">
-    <path d="M389 323 L364 337 L353 357 L363 379 L381 392 L395 382 L380 365 L377 354 L397 344 Z" fill="url(#brass)"/>
-    <path d="M389 323 L414 337 L425 357 L415 379 L397 394 L383 384 L398 365 L401 354 L381 344 Z" fill="url(#brass)"/>
-    <rect x="375" y="330" width="28" height="16" rx="6" fill="#d0a66a"/>
-    <circle cx="389" cy="338" r="5" fill="#172c29" stroke="#d0a66a" stroke-width="2"/>
-  </g>
-  </g>
-  <!-- Hombros integrados: tapas anchas del mismo metal que el cuerpo, sin unión circular expuesta -->
-  <path d="M143 238 Q143 230 153 230 H169 Q178 230 178 240 V259 Q178 267 169 267 H153 Q143 267 143 259Z"
-        fill="url(#steel)" stroke="#b17b43" stroke-width="5"/>
-  <path d="M302 240 Q302 230 311 230 H327 Q337 230 337 238 V259 Q337 267 327 267 H311 Q302 267 302 259Z"
-        fill="url(#steel)" stroke="#b17b43" stroke-width="5"/>
+ </g>
+ <path d="M143 238 Q143 230 153 230 H169 Q178 230 178 240 V259 Q178 267 169 267 H153 Q143 267 143 259Z" fill="url(#steel)" stroke="#b17b43" stroke-width="5"/>
+ <path d="M302 240 Q302 230 311 230 H327 Q337 230 337 238 V259 Q337 267 327 267 H311 Q302 267 302 259Z" fill="url(#steel)" stroke="#b17b43" stroke-width="5"/>
 </g>
-<!-- Periódico sostenido delante del pecho: ilustración estática, sin animación -->
-<g id="newspaper" transform="translate(0 0)">
- <path d="M155 310 Q155 302 164 302 H316 Q325 302 325 311 L316 390 H164Z" fill="#e4d1a8" stroke="#765633" stroke-width="5"/>
- <path d="M171 318 H309" stroke="#6f593b" stroke-width="4"/>
- <path d="M171 328 H309" stroke="#a38a63" stroke-width="2"/>
- <path d="M171 340 H222 V370 H171Z" fill="#b7a17a" stroke="#806744" stroke-width="2"/>
- <path d="M230 340 H309 M230 349 H309 M230 358 H300 M230 367 H309 M171 378 H309" stroke="#806744" stroke-width="3" stroke-linecap="round"/>
+
+<!-- Periódico abierto a doble hoja, delante del pecho -->
+<g id="newspaper">
+ <path d="M240 310 Q197 298 145 306 Q137 307 139 317 L150 390 Q194 380 240 396Z"
+       fill="#e8d7b3" stroke="#765633" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M240 310 Q283 298 335 306 Q343 307 341 317 L330 390 Q286 380 240 396Z"
+       fill="#e8d7b3" stroke="#765633" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M240 310 L240 396" stroke="#806744" stroke-width="4"/>
+ <path d="M151 319 Q190 314 226 321 M153 329 Q190 324 226 331" fill="none" stroke="#806744" stroke-width="2.5"/>
+ <rect x="154" y="340" width="34" height="31" fill="#b7a17a" stroke="#806744" stroke-width="2"/>
+ <path d="M195 340 L226 341 M195 348 L226 349 M195 356 L226 357 M195 364 L226 365 M154 379 L226 381"
+       stroke="#806744" stroke-width="2.5" stroke-linecap="round"/>
+ <path d="M254 321 Q290 314 329 319 M254 331 Q290 324 327 329" fill="none" stroke="#806744" stroke-width="2.5"/>
+ <rect x="292" y="340" width="32" height="31" fill="#b7a17a" stroke="#806744" stroke-width="2"/>
+ <path d="M254 341 L284 340 M254 349 L284 348 M254 357 L284 356 M254 365 L284 364 M254 381 L326 379"
+       stroke="#806744" stroke-width="2.5" stroke-linecap="round"/>
 </g>
+
+<!-- Pinzas visibles por encima del papel, agarrando ambos bordes -->
+<g id="newspaper-grippers" fill="url(#brass)" stroke="#654526" stroke-width="3" stroke-linejoin="round">
+ <path d="M146 324 L132 332 L130 347 L141 358 L151 351 L145 341 L158 336Z"/>
+ <path d="M146 324 L161 332 L165 347 L154 358 L144 351 L151 341 L138 336Z"/>
+ <path d="M334 324 L348 332 L350 347 L339 358 L329 351 L335 341 L322 336Z"/>
+ <path d="M334 324 L319 332 L315 347 L326 358 L336 351 L329 341 L342 336Z"/>
 </g>
 
 <!-- Spring neck -->
@@ -134,8 +135,24 @@
     <g id="screw_bottom_left"><circle cx="101" cy="134" r="9" fill="url(#brass)"/><path d="M96 134 H106 M101 129 V139" stroke="#39291d" stroke-width="2.5" stroke-linecap="round"/></g>
     <g id="screw_bottom_right"><circle cx="379" cy="134" r="9" fill="url(#brass)"/><path d="M374 134 H384 M379 129 V139" stroke="#39291d" stroke-width="2.5" stroke-linecap="round"/></g>
   </g>
-  <g id="left-eye"><circle cx="174" cy="99" r="43" fill="#172522" stroke="#9c7042" stroke-width="8"/><path d="M145 101 Q174 120 203 101" fill="none" stroke="#e1bd79" stroke-width="9" stroke-linecap="round"/></g>
-  <g id="right-eye"><circle cx="306" cy="99" r="43" fill="#172522" stroke="#9c7042" stroke-width="8"/><path d="M277 101 Q306 120 335 101" fill="none" stroke="#e1bd79" stroke-width="9" stroke-linecap="round"/></g>
+  <g id="left-eye">
+ <circle cx="174" cy="99" r="43" fill="#172522" stroke="#9c7042" stroke-width="8"/>
+ <circle cx="174" cy="99" r="33" fill="url(#lens)" stroke="#d5ad69" stroke-width="3"/>
+ <circle cx="174" cy="111" r="13" fill="#101c1a" stroke="#e6c77f" stroke-width="3"/>
+ <circle cx="169" cy="106" r="4.5" fill="#fff3d1"/>
+ <defs><clipPath id="leftEyeClip"><circle cx="174" cy="99" r="32"/></clipPath></defs>
+ <path clip-path="url(#leftEyeClip)" d="M140 98 Q174 78 208 98 L208 64 L140 64Z" fill="#263a34"/>
+ <path d="M143 98 Q174 80 205 98" fill="none" stroke="#d5ad69" stroke-width="3" stroke-linecap="round"/>
+</g>
+  <g id="right-eye">
+ <circle cx="306" cy="99" r="43" fill="#172522" stroke="#9c7042" stroke-width="8"/>
+ <circle cx="306" cy="99" r="33" fill="url(#lens)" stroke="#d5ad69" stroke-width="3"/>
+ <circle cx="306" cy="111" r="13" fill="#101c1a" stroke="#e6c77f" stroke-width="3"/>
+ <circle cx="301" cy="106" r="4.5" fill="#fff3d1"/>
+ <defs><clipPath id="rightEyeClip"><circle cx="306" cy="99" r="32"/></clipPath></defs>
+ <path clip-path="url(#rightEyeClip)" d="M272 98 Q306 78 340 98 L340 64 L272 64Z" fill="#263a34"/>
+ <path d="M275 98 Q306 80 337 98" fill="none" stroke="#d5ad69" stroke-width="3" stroke-linecap="round"/>
+</g>
   <g id="status-lamp">
     <path d="M240 32 V11" stroke="#a97843" stroke-width="7"/>
     <rect x="229" y="-4" width="22" height="20" rx="8" fill="#b17b43" stroke="#654626" stroke-width="3"/>
