@@ -536,5 +536,20 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn('id="brazo_derecho"', response_svg)
 
 
+    def test_assistant_writing_uses_distinct_reading_and_standby_awakenings(self):
+        self.assertIn("companion.dataset.mode='writing-reading'", self.html)
+        self.assertIn("img.src='./sme-assistant-automaton-writing-reading.svg'", self.html)
+        self.assertIn("companion.dataset.mode='writing-sleep'", self.html)
+        self.assertIn("img.src='./sme-assistant-automaton-writing-sleep.svg'", self.html)
+        self.assertIn("smeAssistantCompanionTimer=setTimeout(()=>{smeAssistantCompanionTimer=null;companion.classList.remove('is-writing-reading','is-writing-sleep');smeAssistantCompanionPlanRest()},2400)", self.html)
+        reading_svg = (ROOT / "public" / "sme-assistant-automaton-writing-reading.svg").read_text(encoding="utf-8")
+        sleep_svg = (ROOT / "public" / "sme-assistant-automaton-writing-sleep.svg").read_text(encoding="utf-8")
+        self.assertIn('id="newspaper"', reading_svg)
+        self.assertIn('values="0 0;0 13;0 13;0 0"', reading_svg)
+        self.assertIn('id="writing-half-open-eye"', sleep_svg)
+        self.assertIn('id="standby-chest-plate"', sleep_svg)
+        self.assertIn('values="1;1;.42;.42;1"', sleep_svg)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
