@@ -273,7 +273,7 @@ class AssistantToolRegistryTests(unittest.TestCase):
         self.assertIn("Todavía no se guardó ningún presupuesto.", SOURCE)
 
     def test_assistant_message_input_is_slightly_shorter_without_changing_panel_geometry(self):
-        self.assertIn('#smeAssistantPanel .sme-assistant-compose input{padding:8px 10px;min-height:42px;line-height:1.25;font-size:14px}', SOURCE)
+        self.assertIn('#smeAssistantPanel .sme-assistant-compose input{padding:7px 10px;min-height:40px;line-height:1.25;font-size:14px}', SOURCE)
         self.assertIn('height:min(76vh,680px)', SOURCE)
         self.assertIn('width:calc(100vw - 16px)', SOURCE)
 
