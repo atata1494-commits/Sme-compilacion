@@ -14,8 +14,12 @@ def test_chat_uses_the_approved_automaton_asset_in_the_suggestions_row():
 def test_companion_stays_small_and_uses_low_motion_idle_animation():
     assert ".sme-assistant-companion{position:relative;align-self:center;order:0" in SOURCE
     assert "width:36px;height:42px" in SOURCE
-    assert "@keyframes smeAutomatonIdle" in SOURCE
-    assert "animation:smeAutomatonIdle 5.8s ease-in-out infinite" in SOURCE
+    assert "@keyframes smeAutomatonIdle" not in SOURCE
+    assert "animation:smeAutomatonGreeting .42s ease-out both" in SOURCE
+    assert "animation:smeAutomatonResponse .24s ease-out both" in SOURCE
+    assert "smeAssistantCompanionPlanRest" in SOURCE
+    assert "smeAssistantCompanionSet('sleep')" in SOURCE
+    assert "smeAssistantCompanionSet('reading')" in SOURCE
     assert "@media(prefers-reduced-motion:reduce){.sme-assistant-companion img{animation:none!important}}" in SOURCE
 
 
@@ -45,3 +49,23 @@ def test_floating_launcher_keeps_its_original_appearance_unchanged():
     assert 'r="5.7" fill="#302a20"' in launcher
     assert "STAND BY" not in launcher
     assert 'width="16" height="7"' in launcher
+
+
+def test_automaton_has_static_greeting_sleep_and_newspaper_poses_cached_offline():
+    sw = (Path(__file__).resolve().parents[1] / "public" / "sw.js").read_text(encoding="utf-8")
+    for asset in (
+        "sme-assistant-automaton-welcome.svg",
+        "sme-assistant-automaton-rest.svg",
+        "sme-assistant-automaton-newspaper.svg",
+    ):
+        assert asset in SOURCE
+        assert asset in sw
+    assert "sme-taller-v32" in sw
+
+
+def test_companion_uses_event_driven_poses_and_no_permanent_idle_loop():
+    assert "animation:smeAutomatonIdle" not in SOURCE
+    assert "smeAssistantCompanionSet('greeting',850)" in SOURCE
+    assert "smeAssistantCompanionSet('response',420)" in SOURCE
+    assert "60000" in SOURCE
+    assert "90000" in SOURCE
