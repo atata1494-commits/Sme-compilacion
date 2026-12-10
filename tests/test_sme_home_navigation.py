@@ -551,5 +551,26 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn('values="1;1;.12;.12;1"', sleep_svg)
 
 
+    def test_assistant_transitions_articulate_newspaper_and_match_rest_pose(self):
+        pickup = (ROOT / "public" / "sme-assistant-transition-attentive-reading.svg").read_text(encoding="utf-8")
+        settle = (ROOT / "public" / "sme-assistant-transition-reading-rest.svg").read_text(encoding="utf-8")
+        rest = (ROOT / "public" / "sme-assistant-automaton-rest.svg").read_text(encoding="utf-8")
+        for jaw in (
+            'id="pinza_izquierda_mandibula_exterior"',
+            'id="pinza_izquierda_mandibula_interior"',
+            'id="pinza_derecha_mandibula_interior"',
+            'id="pinza_derecha_mandibula_exterior"',
+        ):
+            self.assertIn(jaw, pickup)
+        self.assertIn('type="rotate" values="0 91 338;8 91 338;2 91 338;2 91 338"', pickup)
+        self.assertIn('type="rotate" values="0 389 338;-8 389 338;-2 389 338;-2 389 338"', pickup)
+        self.assertIn('values="1 0 0 1 0 0;1 0 0 0.92 0 34.56;1 0 0 0.829 0 164;1 0 0 0.829 0 164"', settle)
+        self.assertIn('values="0 0;0 28.7;0 191.3;0 191.3"', settle)
+        self.assertIn('transform="matrix(1 0 0 .829 0 164)"', settle)
+        self.assertIn('id="rest-body" transform="matrix(1 0 0 .829 0 164)"', rest)
+        self.assertIn('<g transform="translate(0 191.3)">', rest)
+        self.assertIn('id="standby-chest-plate" transform="matrix(1 0 0 .829 0 164)"', rest)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
