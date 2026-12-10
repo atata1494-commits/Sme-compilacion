@@ -566,10 +566,10 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn('type="rotate" values="0 389 338;-8 389 338;-2 389 338;-2 389 338"', pickup)
         self.assertIn('values="1 0 0 1 0 0;1 0 0 0.92 0 34.56;1 0 0 0.829 0 164;1 0 0 0.829 0 164"', settle)
         self.assertIn('values="0 0;0 28.7;0 191.3;0 191.3"', settle)
-        self.assertIn('transform="matrix(1 0 0 .829 0 164)"', settle)
-        self.assertIn('id="rest-body" transform="matrix(1 0 0 .829 0 164)"', rest)
+        self.assertIn('transform="matrix(1 0 0 0.829 0 164)"', settle)
+        self.assertIn('id="rest-body" transform="matrix(1 0 0 0.829 0 164)"', rest)
         self.assertIn('<g transform="translate(0 191.3)">', rest)
-        self.assertIn('id="standby-chest-plate" transform="matrix(1 0 0 .829 0 164)"', rest)
+        self.assertIn('id="standby-chest-plate" transform="matrix(1 0 0 0.829 0 164)"', rest)
 
 
 if __name__ == "__main__":
