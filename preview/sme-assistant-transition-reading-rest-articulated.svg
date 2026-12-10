@@ -60,7 +60,7 @@
 
 <!-- Body -->
 <g id="body">
-  <animateTransform attributeName="transform" additive="sum" type="translate" values="0 0;0 18;0 90;0 90" keyTimes="0;0.36;0.82;1" dur="3.2s" fill="freeze"/>
+  <animateTransform attributeName="transform" additive="sum" type="matrix" values="1 0 0 1 0 0;1 0 0 0.92 0 34.56;1 0 0 0.62 0 164;1 0 0 0.62 0 164" keyTimes="0;0.36;0.82;1" dur="3.2s" fill="freeze"/>
   <path d="M147 235 Q147 220 164 220 H316 Q333 220 333 237 V414 Q333 432 315 432 H165 Q147 432 147 414Z"
         fill="url(#steel)" stroke="#b17b43" stroke-width="7"/>
   <path d="M163 244 H317" stroke="#829188" stroke-width="3" opacity=".55"/>
@@ -178,7 +178,7 @@
    <path d="M145 101Q174 120 203 101"/><path d="M277 101Q306 120 335 101"/>
   </g>
 </g>
-<g id="standby-chest-plate" opacity="0" transform="translate(0 90)">
+<g id="standby-chest-plate" opacity="0" transform="matrix(1 0 0 0.62 0 164)">
  <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.58;0.9;1" dur="3.2s" fill="freeze"/>
  <rect x="150" y="258" width="180" height="118" rx="6" fill="#0d1412" stroke="#485b54" stroke-width="2.5"/>
  <rect x="160" y="268" width="160" height="98" rx="3" fill="none" stroke="#485b54" stroke-width="1.5" opacity=".8"/>
