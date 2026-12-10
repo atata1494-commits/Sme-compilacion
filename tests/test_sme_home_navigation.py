@@ -528,7 +528,7 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("smeAssistantSuggestions();", self.html)
         self.assertIn("smeAssistantEnsureCompanion(document.getElementById('smeAssistantMessages'));", self.html)
         self.assertIn("response:'./sme-assistant-automaton-response.svg'", self.html)
-        self.assertIn(".sme-assistant-companion{position:relative;align-self:center;order:0;flex:0 0 64px", self.html)
+        self.assertIn(".sme-assistant-companion{position:relative;align-self:center;order:0;flex:0 0 50px", self.html)
         self.assertIn("if(who==='assistant'){smeAssistantCompanionSet('response',1850);setTimeout(smeAssistantCompanionPlanRest,1900)}", self.html)
         response_svg = (ROOT / "public" / "sme-assistant-automaton-response.svg").read_text(encoding="utf-8")
         self.assertEqual(response_svg.count("<animateTransform"), 2)
