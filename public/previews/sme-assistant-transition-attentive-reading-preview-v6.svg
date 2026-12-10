@@ -124,9 +124,9 @@
         </g>
 
         <!-- El rollo viaja sujeto a esta misma muñeca: aparece al regresar desde fuera de escena. -->
-        <g id="rolled-paper" opacity="0">
+        <g id="rolled-paper" transform="translate(389 323)" opacity="0">
           <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.18;0.27;0.57;0.68" dur="6s" fill="freeze"/>
-          <g transform="translate(-18 20) rotate(90)">
+          <g transform="rotate(90)">
             <rect x="-25" y="-9" width="50" height="18" rx="8" fill="#e8d7b3" stroke="#765633" stroke-width="4"/>
             <ellipse cx="21" cy="0" rx="5" ry="8" fill="#b49a70" stroke="#765633" stroke-width="2"/>
             <path d="M-14 -4 H12 M-14 2 H12" stroke="#806744" stroke-width="2"/>
@@ -134,7 +134,7 @@
         </g>
 
         <!-- El diario abierto nace del rollo y permanece unido a la pinza derecha. -->
-        <g id="unfolded-newspaper" opacity="0" transform="scale(0.01 1)">
+        <g id="unfolded-newspaper" opacity="0" transform="translate(389 323) scale(0.01 1)">
           <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.48;0.57;1" dur="6s" fill="freeze"/>
           <animateTransform attributeName="transform" type="scale" additive="sum" values="1 1;1 1;100 1;100 1" keyTimes="0;0.48;0.68;1" dur="6s" fill="freeze"/>
           <path d="M-95 -13 Q-142 -24 -190 -16 L-180 68 Q-137 57 -95 75Z" fill="#e8d7b3" stroke="#765633" stroke-width="5" stroke-linejoin="round"/>
