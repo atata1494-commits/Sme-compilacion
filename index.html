@@ -3410,9 +3410,9 @@ function smeAssistantCompanionPlayTransition(target){
  const img=companion.querySelector('img');if(!img)return false;
  const current=companion.dataset.mode||'attentive';
  const transition=target==='reading'&&current==='attentive'
-  ?{mode:'transition-reading',src:'./preview/sme-assistant-transition-attentive-reading-articulated.svg',duration:2800}
+  ?{mode:'transition-reading',src:'./sme-assistant-transition-attentive-reading.svg',duration:2800}
   :target==='sleep'&&current==='reading'
-   ?{mode:'transition-rest',src:'./preview/sme-assistant-transition-reading-rest-articulated.svg',duration:3200}
+   ?{mode:'transition-rest',src:'./sme-assistant-transition-reading-rest.svg',duration:3200}
    :null;
  if(!transition)return false;
  if(smeAssistantCompanionTimer){clearTimeout(smeAssistantCompanionTimer);smeAssistantCompanionTimer=null}
