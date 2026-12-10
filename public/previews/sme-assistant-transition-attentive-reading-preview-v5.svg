@@ -78,8 +78,8 @@
     <path d="M0 0 L-39 24" stroke="#9b7042" stroke-width="18" fill="none"/>
     <circle cx="-39" cy="24" r="13" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
     <g id="left-forearm" transform="translate(-39 24) rotate(-61)">
-      <path d="M0 0 L0 54" stroke="#9b7042" stroke-width="18" fill="none"/>
-      <g id="left-claw" transform="translate(0 54)">
+      <path d="M0 0 L0 72" stroke="#9b7042" stroke-width="18" fill="none"/>
+      <g id="left-claw" transform="translate(0 72)">
         <animateTransform attributeName="transform" type="translate" additive="sum"
           values="0 0;0 0;12 -2;12 -2" keyTimes="0;0.66;0.84;1" dur="4.8s" fill="freeze"/>
         <g fill="url(#brass)" stroke="#654526" stroke-width="3">
@@ -96,20 +96,20 @@
     <g id="right-upper-arm" transform="rotate(32)">
       <animateTransform attributeName="transform" type="rotate"
         values="32; -8; -8; 32; 32" keyTimes="0;0.25;0.48;0.78;1" dur="4.8s" fill="freeze"/>
-      <path d="M0 0 L48 0" stroke="#9b7042" stroke-width="18" fill="none"/>
-      <circle cx="48" cy="0" r="13" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
-      <g id="right-forearm" transform="translate(48 0) rotate(-61)">
+      <path d="M0 0 L64 0" stroke="#9b7042" stroke-width="18" fill="none"/>
+      <circle cx="64" cy="0" r="13" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
+      <g id="right-forearm" transform="translate(64 0)">
         <animateTransform attributeName="transform" type="rotate"
-          values="-61; -82; -82; 23; 23" keyTimes="0;0.25;0.48;0.78;1" dur="4.8s" fill="freeze"/>
+          values="-61; -82; -82; 23; 23" additive="sum" keyTimes="0;0.25;0.48;0.78;1" dur="4.8s" fill="freeze"/>
         <path d="M0 0 L0 54" stroke="#9b7042" stroke-width="18" fill="none"/>
         <g id="right-wrist" transform="translate(0 54)">
           <!-- Pinza: dos mandíbulas enfrentadas, cierran sin cruzarse. -->
           <g id="right-claw">
-            <g transform="rotate(-20)">
+            <g>
               <animateTransform attributeName="transform" type="rotate" values="-20; -20; 0; 0" keyTimes="0;0.25;0.35;1" dur="4.8s" fill="freeze"/>
               <path d="M0 0 L-10 8 L-17 18 L-10 25 L-3 19 L-7 12 L5 5Z" fill="url(#brass)" stroke="#654526" stroke-width="3"/>
             </g>
-            <g transform="rotate(20)">
+            <g>
               <animateTransform attributeName="transform" type="rotate" values="20; 20; 0; 0" keyTimes="0;0.25;0.35;1" dur="4.8s" fill="freeze"/>
               <path d="M0 0 L10 -8 L17 -18 L10 -25 L3 -19 L7 -12 L-5 -5Z" fill="url(#brass)" stroke="#654526" stroke-width="3"/>
             </g>
