@@ -3403,12 +3403,42 @@ function smeAssistantCompanionSet(mode='attentive',duration=0){
  if(next==='greeting')companion.classList.add('is-greeting');if(next==='response')companion.classList.add('is-response');if(next==='writing')companion.classList.add('is-writing');if(next==='thinking')companion.classList.add('is-thinking');
  if(duration>0)smeAssistantCompanionTimer=setTimeout(()=>{smeAssistantCompanionTimer=null;smeAssistantCompanionPlanRest()},duration);
 }
+function smeAssistantCompanionPlayTransition(target){
+ const companion=document.querySelector('#smeAssistantSuggestions .sme-assistant-companion');
+ const panel=document.getElementById('smeAssistantPanel');
+ if(!companion||!panel||panel.hidden)return false;
+ const img=companion.querySelector('img');if(!img)return false;
+ const current=companion.dataset.mode||'attentive';
+ const transition=target==='reading'&&current==='attentive'
+  ?{mode:'transition-reading',src:'./preview/sme-assistant-transition-attentive-reading-articulated.svg',duration:2800}
+  :target==='sleep'&&current==='reading'
+   ?{mode:'transition-rest',src:'./preview/sme-assistant-transition-reading-rest-articulated.svg',duration:3200}
+   :null;
+ if(!transition)return false;
+ if(smeAssistantCompanionTimer){clearTimeout(smeAssistantCompanionTimer);smeAssistantCompanionTimer=null}
+ companion.classList.remove('is-greeting','is-response','is-writing','is-thinking','is-writing-reading','is-writing-sleep');
+ companion.dataset.mode=transition.mode;img.src=transition.src;
+ const activityAt=smeAssistantLastActivityAt();
+ smeAssistantCompanionTimer=setTimeout(()=>{
+  smeAssistantCompanionTimer=null;
+  const currentPanel=document.getElementById('smeAssistantPanel');
+  if(!currentPanel||currentPanel.hidden||document.visibilityState==='hidden')return;
+  if(smeAssistantLastActivityAt()!==activityAt)return;
+  smeAssistantCompanionSet(target);
+  smeAssistantCompanionPlanRest();
+ },transition.duration);
+ return true;
+}
 function smeAssistantCompanionPlanRest(){
  if(smeAssistantCompanionTimer){clearTimeout(smeAssistantCompanionTimer);smeAssistantCompanionTimer=null}
  const panel=document.getElementById('smeAssistantPanel');if(!panel||panel.hidden||document.visibilityState==='hidden')return;
  if(['thinking','listening'].includes(panel.dataset.assistantState))return;
  const elapsed=Math.max(0,Date.now()-smeAssistantLastActivityAt());
  const mode=elapsed<SME_ASSISTANT_ATTENTIVE_MS?'attentive':elapsed<SME_ASSISTANT_STANDBY_AFTER_MS?'reading':'sleep';
+ const companion=document.querySelector('#smeAssistantSuggestions .sme-assistant-companion');
+ const current=companion?.dataset.mode||'attentive';
+ if(mode==='reading'&&current==='attentive'&&smeAssistantCompanionPlayTransition('reading'))return;
+ if(mode==='sleep'&&current==='reading'&&smeAssistantCompanionPlayTransition('sleep'))return;
  smeAssistantCompanionSet(mode);
  const boundary=mode==='attentive'?SME_ASSISTANT_ATTENTIVE_MS:mode==='reading'?SME_ASSISTANT_STANDBY_AFTER_MS:null;
  if(boundary!==null)smeAssistantCompanionTimer=setTimeout(()=>{smeAssistantCompanionTimer=null;smeAssistantCompanionPlanRest()},Math.max(50,boundary-elapsed));
