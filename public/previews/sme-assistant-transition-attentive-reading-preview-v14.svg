@@ -138,7 +138,7 @@
 
         <!-- El diario abierto nace del rollo y permanece unido a la pinza derecha. -->
         <g id="unfolded-newspaper" transform="translate(389 323) scale(0.01 1)">
-          <animateTransform attributeName="transform" type="scale" additive="sum" values="0 0;0 0;0.99 0;0.99 0" keyTimes="0;0.45;0.58;1" dur="6s" fill="freeze"/>
+          <animateTransform attributeName="transform" type="scale" additive="sum" values="1 1;1 1;100 1;100 1" keyTimes="0;0.45;0.58;1" dur="6s" fill="freeze"/>
           <path d="M-95 -13 Q-142 -24 -190 -16 L-180 68 Q-137 57 -95 75Z" fill="#e8d7b3" stroke="#765633" stroke-width="5" stroke-linejoin="round"/>
           <path d="M-95 -13 Q-48 -24 0 -16 L-10 68 Q-53 57 -95 75Z" fill="#e8d7b3" stroke="#765633" stroke-width="5" stroke-linejoin="round"/>
           <path d="M-95 -13 V75" stroke="#806744" stroke-width="4"/>
