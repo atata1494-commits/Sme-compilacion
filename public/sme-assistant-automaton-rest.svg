@@ -13,14 +13,16 @@
 <g fill="url(#rubber)" stroke="#765b3d" stroke-width="7"><rect x="55" y="404" width="143" height="118" rx="21"/><rect x="282" y="404" width="143" height="118" rx="21"/></g>
 <g fill="#26342f" stroke="#64746a" stroke-width="3"><rect x="68" y="417" width="117" height="92" rx="13"/><rect x="295" y="417" width="117" height="92" rx="13"/></g>
 <g fill="#59645e" stroke="#17211f" stroke-width="2"><rect x="73" y="430" width="107" height="12" rx="4"/><rect x="73" y="447" width="107" height="12" rx="4"/><rect x="73" y="464" width="107" height="12" rx="4"/><rect x="73" y="481" width="107" height="12" rx="4"/><rect x="73" y="498" width="107" height="12" rx="4"/><rect x="300" y="430" width="107" height="12" rx="4"/><rect x="300" y="447" width="107" height="12" rx="4"/><rect x="300" y="464" width="107" height="12" rx="4"/><rect x="300" y="481" width="107" height="12" rx="4"/><rect x="300" y="498" width="107" height="12" rx="4"/></g>
+<g id="rest-body" transform="matrix(1 0 0 .829 0 164)">
 <path d="M147 235Q147 220 164 220H316Q333 220 333 237V414Q333 432 315 432H165Q147 432 147 414Z" fill="url(#steel)" stroke="#80613f" stroke-width="7"/>
 <path d="M163 244H317" stroke="#66756d" stroke-width="3" opacity=".55"/>
 <rect x="183" y="263" width="114" height="43" rx="10" fill="url(#brass)" stroke="#5d4228" stroke-width="4"/>
 <text x="240" y="292" text-anchor="middle" font-family="Georgia,serif" font-size="29" font-weight="bold" letter-spacing="2" fill="#20332e">SME</text>
 <path d="M198 333H282M198 348H282M198 363H282" stroke="#c49a5d" stroke-width="7" stroke-linecap="round"/>
 <rect x="214" y="381" width="52" height="17" rx="8" fill="#172522" stroke="#765b3d" stroke-width="3"/><circle cx="240" cy="389" r="5" fill="#e4b75f"/>
+</g>
 <!-- Brazos y pinzas ocultos en el estado de reposo -->
-<g transform="translate(0 64)">
+<g transform="translate(0 191.3)">
  <circle cx="76" cy="101" r="20" fill="#203a34" stroke="#765b3d" stroke-width="7"/><circle cx="404" cy="101" r="20" fill="#203a34" stroke="#765b3d" stroke-width="7"/>
  <rect x="76" y="28" width="328" height="127" rx="14" fill="url(#face)" stroke="#80613f" stroke-width="8"/>
  <path d="M94 41H386" stroke="#8a9a8f" stroke-width="3" opacity=".55"/>
@@ -28,7 +30,7 @@
  <g fill="none" stroke="#e1bd79" stroke-width="9" stroke-linecap="round"><path d="M145 101Q174 120 203 101"/><path d="M277 101Q306 120 335 101"/></g>
  <path d="M240 32V11" stroke="#765b3d" stroke-width="7"/><rect x="229" y="-4" width="22" height="20" rx="8" fill="#80613f" stroke="#654626" stroke-width="3"/><circle cx="240" cy="2" r="6" fill="#f0c46e"/>
 </g>
-<g id="standby-chest-plate">
+<g id="standby-chest-plate" transform="matrix(1 0 0 .829 0 164)">
  <!-- Placa rectangular grande apoyada directamente sobre el pecho, sin cuerda -->
  <rect x="150" y="258" width="180" height="118" rx="6"
        fill="#0d1412" stroke="#485b54" stroke-width="2.5"/>
