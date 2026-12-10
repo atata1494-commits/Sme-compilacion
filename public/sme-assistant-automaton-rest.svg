@@ -5,7 +5,9 @@
  <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b69a68"/><stop offset=".5" stop-color="#765b3d"/><stop offset="1" stop-color="#654526"/></linearGradient>
  <linearGradient id="rubber" x2="0" y2="1"><stop stop-color="#35413c"/><stop offset="1" stop-color="#111a18"/></linearGradient>
 </defs>
+  <filter id="standby-dim" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="0.58"/><feFuncG type="linear" slope="0.58"/><feFuncB type="linear" slope="0.58"/><feFuncA type="identity"/></feComponentTransfer></filter>
 <!-- Fondo transparente: el chat aporta el fondo visual. -->
+<g id="robot-scene" filter="url(#standby-dim)">
 <ellipse cx="240" cy="526" rx="168" ry="17" fill="#000" opacity=".23"/>
 <path d="M166 411L314 411L333 485L147 485Z" fill="url(#steel)" stroke="#9a7042" stroke-width="6"/>
 <rect x="190" y="430" width="100" height="40" rx="10" fill="#182724" stroke="#80613f" stroke-width="4"/>
@@ -38,6 +40,7 @@
        fill="none" stroke="#485b54" stroke-width="1.5" opacity=".8"/>
  <text x="240" y="326" text-anchor="middle" font-family="Georgia,serif"
        font-size="26" font-weight="bold" letter-spacing="1.1" fill="#87443f">STAND BY</text>
+</g>
 </g>
 
 </svg>
