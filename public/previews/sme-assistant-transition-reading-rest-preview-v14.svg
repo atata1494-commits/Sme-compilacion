@@ -61,7 +61,7 @@
 </g>
 
 <g id="upper-frame-descent">
-  <animateTransform attributeName="transform" type="translate" values="0 0; 0 126.38" keyTimes="0;1" begin="2.85s" dur="0.8s" fill="freeze"/>
+  <!-- El descenso del torso lo gobierna upper-frame-descent; no hay un segundo movimiento local. -->
 <!-- Brazos en capa posterior: segmentos rígidos detrás del torso. -->
 <g id="arms" stroke-linecap="round" stroke-linejoin="round">
   <!-- Brazo izquierdo: hombro -> brazo superior -> codo -> antebrazo -> muñeca. -->
