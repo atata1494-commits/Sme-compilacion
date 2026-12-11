@@ -1,0 +1,292 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 560" width="960" height="1120" role="img" aria-label="SME: transición mecánica: manos solidarias a los brazos y ocultas tras el torso; periódico fuera de escena; cabeza en dos etapas"><title>SME · transición articulada ESPERA → REPOSO · prueba v12 · descenso sincronizado de cabeza y torso</title>
+<defs>
+  <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#6b7771"/><stop offset=".38" stop-color="#344b46"/><stop offset="1" stop-color="#172c29"/>
+  </linearGradient>
+  <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#465d56"/><stop offset="1" stop-color="#1b302d"/>
+  </linearGradient>
+  <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e0bd7b"/><stop offset=".5" stop-color="#a97843"/><stop offset="1" stop-color="#654526"/>
+  </linearGradient>
+  <radialGradient id="lens">
+    <stop offset="0" stop-color="#fff2c9"/><stop offset=".18" stop-color="#e9c36d"/><stop offset=".48" stop-color="#b47b36"/><stop offset=".72" stop-color="#263b35"/><stop offset="1" stop-color="#101c1a"/>
+  </radialGradient>
+  <linearGradient id="rubber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#35413c"/><stop offset="1" stop-color="#111a18"/>
+  </linearGradient>
+  <clipPath id="front-hands-behind-torso">
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M0 0H480V560H0Z M147 235Q147 220 164 220H316Q333 220 333 237V414Q333 432 315 432H165Q147 432 147 414Z"/>
+</clipPath>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="8"/>
+  </filter>
+</defs>
+<!-- Ground shadow -->
+<ellipse cx="240" cy="526" rx="168" ry="17" fill="#000" opacity=".23" filter="url(#shadow)"/>
+
+<!-- Rear chassis, visible in the gap between the two tracks -->
+<g id="lower-chassis">
+  <path d="M166 411 L314 411 L333 485 L147 485Z" fill="url(#steel)" stroke="#9a7042" stroke-width="6"/>
+  <rect x="190" y="430" width="100" height="40" rx="10" fill="#182724" stroke="#b17b43" stroke-width="4"/>
+  <path d="M205 450 H275" stroke="#d0a66a" stroke-width="5" stroke-linecap="round"/>
+</g>
+
+<!-- Two separate forward-facing track units. Their front faces are visible as two independent parallel modules. -->
+<g id="left-track">
+  <path d="M55 424 Q55 404 76 404 H177 Q198 404 198 425 V501 Q198 522 177 522 H76 Q55 522 55 501Z"
+        fill="url(#rubber)" stroke="#a97843" stroke-width="7"/>
+  <path d="M68 428 Q68 417 81 417 H172 Q185 417 185 430 V496 Q185 509 172 509 H81 Q68 509 68 496Z"
+        fill="#26342f" stroke="#64746a" stroke-width="3"/>
+  <g fill="#59645e" stroke="#17211f" stroke-width="2">
+    <rect x="73" y="430" width="107" height="12" rx="4"/>
+    <rect x="73" y="447" width="107" height="12" rx="4"/>
+    <rect x="73" y="464" width="107" height="12" rx="4"/>
+    <rect x="73" y="481" width="107" height="12" rx="4"/>
+    <rect x="73" y="498" width="107" height="10" rx="4"/>
+  </g>
+</g>
+<g id="right-track">
+  <path d="M282 424 Q282 404 303 404 H404 Q425 404 425 425 V501 Q425 522 404 522 H303 Q282 522 282 501Z"
+        fill="url(#rubber)" stroke="#a97843" stroke-width="7"/>
+  <path d="M295 428 Q295 417 308 417 H399 Q412 417 412 430 V496 Q412 509 399 509 H308 Q295 509 295 496Z"
+        fill="#26342f" stroke="#64746a" stroke-width="3"/>
+  <g fill="#59645e" stroke="#17211f" stroke-width="2">
+    <rect x="300" y="430" width="107" height="12" rx="4"/>
+    <rect x="300" y="447" width="107" height="12" rx="4"/>
+    <rect x="300" y="464" width="107" height="12" rx="4"/>
+    <rect x="300" y="481" width="107" height="12" rx="4"/>
+    <rect x="300" y="498" width="107" height="10" rx="4"/>
+  </g>
+</g>
+
+<!-- Brazos en capa posterior: segmentos rígidos detrás del torso. -->
+<g id="arms" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Brazo izquierdo: hombro -> brazo superior -> codo -> antebrazo -> muñeca. -->
+  <g id="left-arm-root" transform="translate(0,0)">
+    <g id="left-shoulder-pivot" transform="rotate(0 151 260)">
+      <animateTransform attributeName="transform" type="rotate" from="0 151 260" to="-78 151 260" begin="0.62s" dur="0.95s" fill="freeze"/>
+      <path id="left-upper-arm" d="M151 260 L112 284" fill="none" stroke="#9b7042" stroke-width="18"/>
+      <g id="left-elbow-pivot" transform="rotate(0 112 284)">
+        <animateTransform attributeName="transform" type="rotate" from="0 112 284" to="92 112 284" begin="0.68s" dur="0.85s" fill="freeze"/>
+        <path id="left-forearm" d="M112 284 L146 326" fill="none" stroke="#9b7042" stroke-width="18"/>
+        <circle id="left-elbow-cap" cx="112" cy="284" r="15" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
+        <g id="left-wrist-pivot" transform="rotate(0 146 326)">
+          <circle id="left-wrist-end" cx="146" cy="326" r="7" fill="url(#brass)" stroke="#543b25" stroke-width="2" opacity="0"/>
+        </g>
+      </g>
+    </g>
+  </g>
+  <!-- Brazo derecho, espejo del izquierdo. -->
+  <g id="right-arm-root" transform="translate(0,0)">
+    <g id="right-shoulder-pivot" transform="rotate(0 329 260)">
+      <animateTransform attributeName="transform" type="rotate" from="0 329 260" to="78 329 260" begin="0.62s" dur="0.95s" fill="freeze"/>
+      <path id="right-upper-arm" d="M329 260 L368 284" fill="none" stroke="#9b7042" stroke-width="18"/>
+      <g id="right-elbow-pivot" transform="rotate(0 368 284)">
+        <animateTransform attributeName="transform" type="rotate" from="0 368 284" to="-92 368 284" begin="0.68s" dur="0.85s" fill="freeze"/>
+        <path id="right-forearm" d="M368 284 L334 326" fill="none" stroke="#9b7042" stroke-width="18"/>
+        <circle id="right-elbow-cap" cx="368" cy="284" r="15" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
+        <g id="right-wrist-pivot" transform="rotate(0 334 326)">
+          <circle id="right-wrist-end" cx="334" cy="326" r="7" fill="url(#brass)" stroke="#543b25" stroke-width="2" opacity="0"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+
+<!-- Body -->
+<g id="body-descent">
+  <!-- El torso inicia su descenso exactamente cuando la cabeza termina la pausa y continúa bajando. -->
+  <animateTransform attributeName="transform" type="translate" values="0 0; 0 164" keyTimes="0;1" begin="2.85s" dur="0.8s" fill="freeze"/>
+  <g id="body-compression">
+    <animateTransform attributeName="transform" type="scale" values="1 1; 1 0.829" keyTimes="0;1" begin="2.85s" dur="0.8s" fill="freeze"/>
+    <g id="body">
+  <path d="M147 235 Q147 220 164 220 H316 Q333 220 333 237 V414 Q333 432 315 432 H165 Q147 432 147 414Z"
+        fill="url(#steel)" stroke="#b17b43" stroke-width="7"/>
+  <path d="M163 244 H317" stroke="#829188" stroke-width="3" opacity=".55"/>
+  <rect x="183" y="263" width="114" height="43" rx="10" fill="url(#brass)" stroke="#5d4228" stroke-width="4"/>
+  <text x="240" y="292" text-anchor="middle" font-family="Georgia,serif" font-size="29" font-weight="bold" letter-spacing="2" fill="#20332e">SME</text>
+  <path d="M198 333 H282 M198 348 H282 M198 363 H282" stroke="#c49a5d" stroke-width="7" stroke-linecap="round"/>
+  <rect x="214" y="381" width="52" height="17" rx="8" fill="#172522" stroke="#a97843" stroke-width="3"/>
+  <circle cx="240" cy="389" r="5" fill="#e4b75f"/>
+  <circle cx="164" cy="244" r="5" fill="#dfbd7b"/><circle cx="316" cy="244" r="5" fill="#dfbd7b"/>
+</g>
+  </g>
+</g>
+
+
+
+<!-- Cubiertas de hombro en primer plano: fijas al torso. -->
+<g id="shoulder-covers">
+    <path d="M143 238 Q143 230 153 230 H169 Q178 230 178 240 V259 Q178 267 169 267 H153 Q143 267 143 259Z" fill="url(#steel)" stroke="#b17b43" stroke-width="5"/>
+    <path d="M302 240 Q302 230 311 230 H327 Q337 230 337 238 V259 Q337 267 327 267 H311 Q302 267 302 259Z" fill="url(#steel)" stroke="#b17b43" stroke-width="5"/>
+</g>
+
+<!-- Manos en primer plano: duplican los pivotes de los brazos ocultos para seguirlos sin quedar flotando. -->
+<g id="front-gripper-rig" clip-path="url(#front-hands-behind-torso)" fill="url(#brass)" stroke="#654526" stroke-width="3" stroke-linejoin="round">
+ <g id="left-front-hand">
+  <g transform="rotate(0 151 260)">
+   <animateTransform attributeName="transform" type="rotate" from="0 151 260" to="-78 151 260" begin="0.62s" dur="0.95s" fill="freeze"/>
+   <g transform="rotate(0 112 284)">
+    <animateTransform attributeName="transform" type="rotate" from="0 112 284" to="92 112 284" begin="0.68s" dur="0.85s" fill="freeze"/>
+    <g id="left-gripper-root" transform="rotate(0 146 326)">
+     <g id="left-gripper-outer-jaw" transform="rotate(0 146 324)">
+      <animateTransform attributeName="transform" type="rotate" from="0 146 324" to="-24 146 324" begin="0.25s" dur="0.3s" fill="freeze"/>
+      <path d="M146 324 L132 332 L130 347 L141 358 L151 351 L145 341 L158 336Z"/>
+     </g>
+     <g id="left-gripper-inner-jaw" transform="rotate(0 146 324)">
+      <animateTransform attributeName="transform" type="rotate" from="0 146 324" to="24 146 324" begin="0.25s" dur="0.3s" fill="freeze"/>
+      <path d="M146 324 L161 332 L165 347 L154 358 L144 351 L151 341 L138 336Z"/>
+     </g>
+    </g>
+   </g>
+  </g>
+ </g>
+ <g id="right-front-hand">
+  <g transform="rotate(0 329 260)">
+   <animateTransform attributeName="transform" type="rotate" from="0 329 260" to="78 329 260" begin="0.62s" dur="0.95s" fill="freeze"/>
+   <g transform="rotate(0 368 284)">
+    <animateTransform attributeName="transform" type="rotate" from="0 368 284" to="-92 368 284" begin="0.68s" dur="0.85s" fill="freeze"/>
+    <g id="right-gripper-root" transform="rotate(0 334 326)">
+     <g id="right-gripper-outer-jaw" transform="rotate(0 334 324)">
+      <animateTransform attributeName="transform" type="rotate" from="0 334 324" to="24 334 324" begin="0.25s" dur="0.3s" fill="freeze"/>
+      <path d="M334 324 L348 332 L350 347 L339 358 L329 351 L335 341 L322 336Z"/>
+     </g>
+     <g id="right-gripper-inner-jaw" transform="rotate(0 334 324)">
+      <animateTransform attributeName="transform" type="rotate" from="0 334 324" to="-24 334 324" begin="0.25s" dur="0.3s" fill="freeze"/>
+      <path d="M334 324 L319 332 L315 347 L326 358 L336 351 L329 341 L342 336Z"/>
+     </g>
+    </g>
+   </g>
+  </g>
+ </g>
+</g>
+
+<!-- Caída del periódico: primero se libera de las pinzas y sale por debajo del cuadro. -->
+<g id="newspaper-drop-motion">
+  <animateTransform attributeName="transform" type="translate" values="0 0; 18 180; 45 520; 70 720" keyTimes="0;0.35;0.78;1" begin="0.55s" dur="1.35s" calcMode="spline" keySplines="0.25 0.1 0.25 1;0.4 0 0.8 1;0.3 0 0.8 1" fill="freeze"/>
+  <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.55;0.9;1" begin="0.55s" dur="1.35s" fill="freeze"/>
+  <g id="newspaper-rotation">
+   <animateTransform attributeName="transform" type="rotate" values="0 240 350; 12 240 350; 26 240 350" keyTimes="0;0.6;1" begin="0.55s" dur="1.35s" fill="freeze"/>
+<!-- Periódico abierto a doble hoja, en primer plano; oculta la parte de las pinzas que queda detrás de la hoja. -->
+<g id="newspaper">
+ <path d="M240 310 Q197 298 145 306 Q137 307 139 317 L150 390 Q194 380 240 396Z"
+       fill="#e8d7b3" stroke="#765633" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M240 310 Q283 298 335 306 Q343 307 341 317 L330 390 Q286 380 240 396Z"
+       fill="#e8d7b3" stroke="#765633" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M240 310 L240 396" stroke="#806744" stroke-width="4"/>
+ <path d="M151 319 Q190 314 226 321 M153 329 Q190 324 226 331" fill="none" stroke="#806744" stroke-width="2.5"/>
+ <rect x="154" y="340" width="34" height="31" fill="#b7a17a" stroke="#806744" stroke-width="2"/>
+ <path d="M195 340 L226 341 M195 348 L226 349 M195 356 L226 357 M195 364 L226 365 M154 379 L226 381"
+       stroke="#806744" stroke-width="2.5" stroke-linecap="round"/>
+ <path d="M254 321 Q290 314 329 319 M254 331 Q290 324 327 329" fill="none" stroke="#806744" stroke-width="2.5"/>
+ <rect x="292" y="340" width="32" height="31" fill="#b7a17a" stroke="#806744" stroke-width="2"/>
+ <path d="M254 341 L284 340 M254 349 L284 348 M254 357 L284 356 M254 365 L284 364 M254 381 L326 379"
+       stroke="#806744" stroke-width="2.5" stroke-linecap="round"/>
+</g>
+  </g>
+</g>
+<!-- Spring neck -->
+<g id="neck" transform="translate(0 224) scale(1 1) translate(0 -224)">
+  <animate attributeName="transform" values="translate(0 224) scale(1 1) translate(0 -224);translate(0 224) scale(1 0.18) translate(0 -224)" keyTimes="0;1" begin="1.85s" dur="0.7s" fill="freeze"/>
+  <animate attributeName="opacity" values="1;1;0" keyTimes="0;0.7;1" begin="1.85s" dur="0.7s" fill="freeze"/>
+  <rect x="204" y="148" width="72" height="13" rx="6" fill="url(#brass)" stroke="#654526" stroke-width="3"/>
+  <rect x="204" y="211" width="72" height="13" rx="6" fill="url(#brass)" stroke="#654526" stroke-width="3"/>
+  <path d="M240 213 C186 207 186 199 240 193 C294 187 294 179 240 173 C186 167 186 159 240 153"
+        fill="none" stroke="#a97843" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M240 213 C186 207 186 199 240 193 C294 187 294 179 240 173 C186 167 186 159 240 153"
+        fill="none" stroke="#263a34" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+
+<!-- Head -->
+<g id="head">
+  <animateTransform attributeName="transform" type="translate" values="0 0; 0 65; 0 65; 0 191.3" keyTimes="0;0.38;0.58;1" calcMode="spline" keySplines="0.35 0 0.2 1;0.1 0 0.9 1;0.3 0 0.2 1" begin="1.75s" dur="1.9s" fill="freeze"/>
+  <g id="side_modules">
+    <circle cx="76" cy="101" r="20" fill="#203a34" stroke="#a97843" stroke-width="7"/>
+    <circle cx="76" cy="101" r="8" fill="#d3aa69"/>
+    <circle cx="404" cy="101" r="20" fill="#203a34" stroke="#a97843" stroke-width="7"/>
+    <circle cx="404" cy="101" r="8" fill="#d3aa69"/>
+  </g>
+  <rect x="76" y="28" width="328" height="127" rx="14" fill="url(#face)" stroke="#b17b43" stroke-width="8"/>
+  <path d="M94 41 H386" stroke="#8a9a8f" stroke-width="3" opacity=".55"/>
+  <g id="head_corner_screws" stroke="#4c3522" stroke-width="2.5">
+    <g id="screw_top_left"><circle cx="101" cy="54" r="9" fill="url(#brass)"/><path d="M96 54 H106 M101 49 V59" stroke="#39291d" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g id="screw_top_right"><circle cx="379" cy="54" r="9" fill="url(#brass)"/><path d="M374 54 H384 M379 49 V59" stroke="#39291d" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g id="screw_bottom_left"><circle cx="101" cy="134" r="9" fill="url(#brass)"/><path d="M96 134 H106 M101 129 V139" stroke="#39291d" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g id="screw_bottom_right"><circle cx="379" cy="134" r="9" fill="url(#brass)"/><path d="M374 134 H384 M379 129 V139" stroke="#39291d" stroke-width="2.5" stroke-linecap="round"/></g>
+  </g>
+  <g id="left-eye">
+ <circle cx="174" cy="99" r="43" fill="#172522" stroke="#9c7042" stroke-width="8"/>
+ <circle cx="174" cy="99" r="33" fill="url(#lens)" stroke="#d5ad69" stroke-width="3"/>
+ <circle cx="174" cy="111" r="13" fill="#101c1a" stroke="#e6c77f" stroke-width="3"/>
+ <circle cx="169" cy="106" r="4.5" fill="#fff3d1"/>
+ <defs><clipPath id="leftEyeClip"><circle cx="174" cy="99" r="32"/></clipPath></defs>
+ <path clip-path="url(#leftEyeClip)" d="M140 98 Q174 78 208 98 L208 64 L140 64Z" fill="#263a34"/>
+ <path d="M143 98 Q174 80 205 98" fill="none" stroke="#d5ad69" stroke-width="3" stroke-linecap="round"/>
+</g>
+  <g id="right-eye">
+ <circle cx="306" cy="99" r="43" fill="#172522" stroke="#9c7042" stroke-width="8"/>
+ <circle cx="306" cy="99" r="33" fill="url(#lens)" stroke="#d5ad69" stroke-width="3"/>
+ <circle cx="306" cy="111" r="13" fill="#101c1a" stroke="#e6c77f" stroke-width="3"/>
+ <circle cx="301" cy="106" r="4.5" fill="#fff3d1"/>
+ <defs><clipPath id="rightEyeClip"><circle cx="306" cy="99" r="32"/></clipPath></defs>
+ <path clip-path="url(#rightEyeClip)" d="M272 98 Q306 78 340 98 L340 64 L272 64Z" fill="#263a34"/>
+ <path d="M275 98 Q306 80 337 98" fill="none" stroke="#d5ad69" stroke-width="3" stroke-linecap="round"/>
+</g>
+  <g id="status-lamp">
+    <path d="M240 32 V11" stroke="#a97843" stroke-width="7"/>
+    <rect x="229" y="-4" width="22" height="20" rx="8" fill="#b17b43" stroke="#654626" stroke-width="3"/>
+    <circle cx="240" cy="2" r="6" fill="#f0c46e"/>
+  </g>
+</g>
+
+<!-- Último acople: el estado final coincide exactamente con el SVG estático de REPOSO. -->
+<svg id="exact-rest-terminal" x="0" y="0" width="480" height="560" viewBox="0 0 480 560" aria-hidden="true" opacity="0">
+  <animate attributeName="opacity" from="0" to="1" begin="4.0s" dur="0.3s" fill="freeze"/>
+  <defs>
+ <linearGradient id="rest-steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6b7771"/><stop offset=".38" stop-color="#344b46"/><stop offset="1" stop-color="#172c29"/></linearGradient>
+ <linearGradient id="rest-face" x2="0" y2="1"><stop stop-color="#465d56"/><stop offset="1" stop-color="#1b302d"/></linearGradient>
+ <linearGradient id="rest-brass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b69a68"/><stop offset=".5" stop-color="#765b3d"/><stop offset="1" stop-color="#654526"/></linearGradient>
+ <linearGradient id="rest-rubber" x2="0" y2="1"><stop stop-color="#35413c"/><stop offset="1" stop-color="#111a18"/></linearGradient>
+</defs>
+  <filter id="rest-standby-dim" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="0.58"/><feFuncG type="linear" slope="0.58"/><feFuncB type="linear" slope="0.58"/><feFuncA type="identity"/></feComponentTransfer></filter>
+<!-- Fondo transparente: el chat aporta el fondo visual. -->
+<g id="rest-robot-scene" filter="url(#rest-standby-dim)">
+<ellipse cx="240" cy="526" rx="168" ry="17" fill="#000" opacity=".23"/>
+<path d="M166 411L314 411L333 485L147 485Z" fill="url(#rest-steel)" stroke="#9a7042" stroke-width="6"/>
+<rect x="190" y="430" width="100" height="40" rx="10" fill="#182724" stroke="#80613f" stroke-width="4"/>
+<path d="M205 450H275" stroke="#9b8058" stroke-width="5" stroke-linecap="round"/>
+<g fill="url(#rest-rubber)" stroke="#765b3d" stroke-width="7"><rect x="55" y="404" width="143" height="118" rx="21"/><rect x="282" y="404" width="143" height="118" rx="21"/></g>
+<g fill="#26342f" stroke="#64746a" stroke-width="3"><rect x="68" y="417" width="117" height="92" rx="13"/><rect x="295" y="417" width="117" height="92" rx="13"/></g>
+<g fill="#59645e" stroke="#17211f" stroke-width="2"><rect x="73" y="430" width="107" height="12" rx="4"/><rect x="73" y="447" width="107" height="12" rx="4"/><rect x="73" y="464" width="107" height="12" rx="4"/><rect x="73" y="481" width="107" height="12" rx="4"/><rect x="73" y="498" width="107" height="12" rx="4"/><rect x="300" y="430" width="107" height="12" rx="4"/><rect x="300" y="447" width="107" height="12" rx="4"/><rect x="300" y="464" width="107" height="12" rx="4"/><rect x="300" y="481" width="107" height="12" rx="4"/><rect x="300" y="498" width="107" height="12" rx="4"/></g>
+<g id="rest-rest-body" transform="matrix(1 0 0 .829 0 164)">
+<path d="M147 235Q147 220 164 220H316Q333 220 333 237V414Q333 432 315 432H165Q147 432 147 414Z" fill="url(#rest-steel)" stroke="#80613f" stroke-width="7"/>
+<path d="M163 244H317" stroke="#66756d" stroke-width="3" opacity=".55"/>
+<rect x="183" y="263" width="114" height="43" rx="10" fill="url(#rest-brass)" stroke="#5d4228" stroke-width="4"/>
+<text x="240" y="292" text-anchor="middle" font-family="Georgia,serif" font-size="29" font-weight="bold" letter-spacing="2" fill="#20332e">SME</text>
+<path d="M198 333H282M198 348H282M198 363H282" stroke="#c49a5d" stroke-width="7" stroke-linecap="round"/>
+<rect x="214" y="381" width="52" height="17" rx="8" fill="#172522" stroke="#765b3d" stroke-width="3"/><circle cx="240" cy="389" r="5" fill="#e4b75f"/>
+</g>
+<!-- Brazos y pinzas ocultos en el estado de reposo -->
+<g transform="translate(0 191.3)">
+ <circle cx="76" cy="101" r="20" fill="#203a34" stroke="#765b3d" stroke-width="7"/><circle cx="404" cy="101" r="20" fill="#203a34" stroke="#765b3d" stroke-width="7"/>
+ <rect x="76" y="28" width="328" height="127" rx="14" fill="url(#rest-face)" stroke="#80613f" stroke-width="8"/>
+ <path d="M94 41H386" stroke="#8a9a8f" stroke-width="3" opacity=".55"/>
+ <g fill="url(#rest-brass)" stroke="#4c3522" stroke-width="2"><circle cx="101" cy="54" r="9"/><circle cx="379" cy="54" r="9"/><circle cx="101" cy="134" r="9"/><circle cx="379" cy="134" r="9"/></g>
+ <g fill="none" stroke="#e1bd79" stroke-width="9" stroke-linecap="round"><path d="M145 101Q174 120 203 101"/><path d="M277 101Q306 120 335 101"/></g>
+ <path d="M240 32V11" stroke="#765b3d" stroke-width="7"/><rect x="229" y="-4" width="22" height="20" rx="8" fill="#80613f" stroke="#654626" stroke-width="3"/><circle cx="240" cy="2" r="6" fill="#f0c46e"/>
+</g>
+<g id="rest-standby-chest-plate" transform="matrix(1 0 0 .829 0 164)">
+ <!-- Placa rectangular grande apoyada directamente sobre el pecho, sin cuerda -->
+ <rect x="150" y="258" width="180" height="118" rx="6"
+       fill="#0d1412" stroke="#485b54" stroke-width="2.5"/>
+ <rect x="160" y="268" width="160" height="98" rx="3"
+       fill="none" stroke="#485b54" stroke-width="1.5" opacity=".8"/>
+ <text x="240" y="326" text-anchor="middle" font-family="Georgia,serif"
+       font-size="26" font-weight="bold" letter-spacing="1.1" fill="#87443f">STAND BY</text>
+</g>
+</g>
+
+
+</svg>
+</svg>
