@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 560" width="960" height="1120" role="img" aria-label="SME: transición mecánica: manos solidarias a los brazos y ocultas tras el torso; periódico fuera de escena; cabeza en dos etapas"><title>SME · transición articulada ESPERA → REPOSO · prueba v12 · descenso sincronizado de cabeza y torso</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 560" width="960" height="1120" role="img" aria-label="SME: preview v13; cubiertas de hombro se repliegan con los brazos y puntos de codo desaparecen"><title>SME · transición articulada ESPERA → REPOSO · prueba v13 · repliegue de hombros y puntos de pivote</title>
 <defs>
   <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#6b7771"/><stop offset=".38" stop-color="#344b46"/><stop offset="1" stop-color="#172c29"/>
@@ -70,7 +70,7 @@
       <g id="left-elbow-pivot" transform="rotate(0 112 284)">
         <animateTransform attributeName="transform" type="rotate" from="0 112 284" to="92 112 284" begin="0.68s" dur="0.85s" fill="freeze"/>
         <path id="left-forearm" d="M112 284 L146 326" fill="none" stroke="#9b7042" stroke-width="18"/>
-        <circle id="left-elbow-cap" cx="112" cy="284" r="15" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
+        <circle id="left-elbow-cap" cx="112" cy="284" r="15" fill="url(#brass)" stroke="#543b25" stroke-width="4"><animate attributeName="opacity" values="1;1;0" keyTimes="0;0.55;1" begin="0.62s" dur="0.95s" fill="freeze"/></circle>
         <g id="left-wrist-pivot" transform="rotate(0 146 326)">
           <circle id="left-wrist-end" cx="146" cy="326" r="7" fill="url(#brass)" stroke="#543b25" stroke-width="2" opacity="0"/>
         </g>
@@ -85,7 +85,7 @@
       <g id="right-elbow-pivot" transform="rotate(0 368 284)">
         <animateTransform attributeName="transform" type="rotate" from="0 368 284" to="-92 368 284" begin="0.68s" dur="0.85s" fill="freeze"/>
         <path id="right-forearm" d="M368 284 L334 326" fill="none" stroke="#9b7042" stroke-width="18"/>
-        <circle id="right-elbow-cap" cx="368" cy="284" r="15" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
+        <circle id="right-elbow-cap" cx="368" cy="284" r="15" fill="url(#brass)" stroke="#543b25" stroke-width="4"><animate attributeName="opacity" values="1;1;0" keyTimes="0;0.55;1" begin="0.62s" dur="0.95s" fill="freeze"/></circle>
         <g id="right-wrist-pivot" transform="rotate(0 334 326)">
           <circle id="right-wrist-end" cx="334" cy="326" r="7" fill="url(#brass)" stroke="#543b25" stroke-width="2" opacity="0"/>
         </g>
@@ -119,10 +119,18 @@
 
 
 
-<!-- Cubiertas de hombro en primer plano: fijas al torso. -->
+<!-- Cubiertas de hombro: acompañan el giro de los brazos y desaparecen al replegarse. -->
 <g id="shoulder-covers">
+  <g id="left-shoulder-cover">
+    <animateTransform attributeName="transform" type="rotate" from="0 151 260" to="-78 151 260" begin="0.62s" dur="0.95s" fill="freeze"/>
+    <animate attributeName="opacity" values="1;1;0" keyTimes="0;0.55;1" begin="0.62s" dur="0.95s" fill="freeze"/>
     <path d="M143 238 Q143 230 153 230 H169 Q178 230 178 240 V259 Q178 267 169 267 H153 Q143 267 143 259Z" fill="url(#steel)" stroke="#b17b43" stroke-width="5"/>
+  </g>
+  <g id="right-shoulder-cover">
+    <animateTransform attributeName="transform" type="rotate" from="0 329 260" to="78 329 260" begin="0.62s" dur="0.95s" fill="freeze"/>
+    <animate attributeName="opacity" values="1;1;0" keyTimes="0;0.55;1" begin="0.62s" dur="0.95s" fill="freeze"/>
     <path d="M302 240 Q302 230 311 230 H327 Q337 230 337 238 V259 Q337 267 327 267 H311 Q302 267 302 259Z" fill="url(#steel)" stroke="#b17b43" stroke-width="5"/>
+  </g>
 </g>
 
 <!-- Manos en primer plano: duplican los pivotes de los brazos ocultos para seguirlos sin quedar flotando. -->
