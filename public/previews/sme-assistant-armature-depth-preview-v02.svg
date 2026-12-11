@@ -102,10 +102,8 @@
 
 <!-- Cubiertas de hombro en primer plano: fijas al torso. -->
 <g id="shoulder-covers">
-  <g id="shoulder-covers">
     <path d="M143 238 Q143 230 153 230 H169 Q178 230 178 240 V259 Q178 267 169 267 H153 Q143 267 143 259Z" fill="url(#steel)" stroke="#b17b43" stroke-width="5"/>
     <path d="M302 240 Q302 230 311 230 H327 Q337 230 337 238 V259 Q337 267 327 267 H311 Q302 267 302 259Z" fill="url(#steel)" stroke="#b17b43" stroke-width="5"/>
-  </g>
 </g>
 
 <!-- Periódico abierto a doble hoja, delante del pecho -->
