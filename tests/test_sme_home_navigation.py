@@ -562,11 +562,15 @@ class SmeHomeNavigationTests(unittest.TestCase):
             'id="pinza_derecha_mandibula_exterior"',
         ):
             self.assertIn(jaw, pickup)
-        self.assertIn('type="rotate" values="0 91 338;8 91 338;2 91 338;2 91 338"', pickup)
-        self.assertIn('type="rotate" values="0 389 338;-8 389 338;-2 389 338;-2 389 338"', pickup)
-        self.assertIn('values="1 0 0 1 0 0;1 0 0 0.92 0 34.56;1 0 0 0.829 0 164;1 0 0 0.829 0 164"', settle)
-        self.assertIn('values="0 0;0 28.7;0 191.3;0 191.3"', settle)
-        self.assertIn('transform="matrix(1 0 0 0.829 0 164)"', settle)
+        self.assertIn('attributeName="transform" type="rotate" additive="sum" values="0 91 323;0 91 323;-66 91 323;-42 91 323;-42 91 323"', pickup)
+        self.assertIn('attributeName="transform" type="rotate" additive="sum" values="0 389 323;-90 389 323;-90 389 323;66 389 323;40 389 323;40 389 323"', pickup)
+        self.assertIn('id="body-descent"', settle)
+        self.assertIn('attributeName="transform" type="translate" values="0 0; 0 164"', settle)
+        self.assertIn('id="body-compression"', settle)
+        self.assertIn('attributeName="transform" type="scale" values="1 1; 1 0.829"', settle)
+        head = settle.split('<!-- Head -->', 1)[1].split('</svg>', 1)[0]
+        self.assertIn('attributeName="transform" type="translate" values="0 0; 0 65; 0 191.3"', head)
+        self.assertNotIn('type="rotate"', head)
         self.assertIn('id="rest-body" transform="matrix(1 0 0 .829 0 164)"', rest)
         self.assertIn('<g transform="translate(0 191.3)">', rest)
         self.assertIn('id="standby-chest-plate" transform="matrix(1 0 0 .829 0 164)"', rest)
