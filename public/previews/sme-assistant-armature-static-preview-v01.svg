@@ -77,8 +77,8 @@
     <g id="left-shoulder-pivot" transform="rotate(0 151 260)">
       <path id="left-upper-arm" d="M151 260 L112 284" fill="none" stroke="#9b7042" stroke-width="18"/>
       <g id="left-elbow-pivot" transform="rotate(0 112 284)">
-        <circle id="left-elbow-cap" cx="112" cy="284" r="15" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
         <path id="left-forearm" d="M112 284 L146 326" fill="none" stroke="#9b7042" stroke-width="18"/>
+        <circle id="left-elbow-cap" cx="112" cy="284" r="15" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
         <g id="left-wrist-pivot" transform="rotate(0 146 326)">
           <circle id="left-wrist-end" cx="146" cy="326" r="7" fill="url(#brass)" stroke="#543b25" stroke-width="2" opacity="0"/>
         </g>
@@ -90,8 +90,8 @@
     <g id="right-shoulder-pivot" transform="rotate(0 329 260)">
       <path id="right-upper-arm" d="M329 260 L368 284" fill="none" stroke="#9b7042" stroke-width="18"/>
       <g id="right-elbow-pivot" transform="rotate(0 368 284)">
-        <circle id="right-elbow-cap" cx="368" cy="284" r="15" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
         <path id="right-forearm" d="M368 284 L334 326" fill="none" stroke="#9b7042" stroke-width="18"/>
+        <circle id="right-elbow-cap" cx="368" cy="284" r="15" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
         <g id="right-wrist-pivot" transform="rotate(0 334 326)">
           <circle id="right-wrist-end" cx="334" cy="326" r="7" fill="url(#brass)" stroke="#543b25" stroke-width="2" opacity="0"/>
         </g>
@@ -125,18 +125,18 @@
 <!-- Pinzas con dos mandíbulas independientes por mano. Pivotes neutros, sin deformar la geometría original. -->
 <g id="newspaper-grippers" fill="url(#brass)" stroke="#654526" stroke-width="3" stroke-linejoin="round">
   <g id="left-gripper-root" transform="translate(0 14)">
-    <g id="left-gripper-outer-jaw" transform="rotate(0 146 341)">
+    <g id="left-gripper-outer-jaw" transform="rotate(0 146 324)">
       <path d="M146 324 L132 332 L130 347 L141 358 L151 351 L145 341 L158 336Z"/>
     </g>
-    <g id="left-gripper-inner-jaw" transform="rotate(0 146 341)">
+    <g id="left-gripper-inner-jaw" transform="rotate(0 146 324)">
       <path d="M146 324 L161 332 L165 347 L154 358 L144 351 L151 341 L138 336Z"/>
     </g>
   </g>
   <g id="right-gripper-root" transform="translate(0 14)">
-    <g id="right-gripper-outer-jaw" transform="rotate(0 334 341)">
+    <g id="right-gripper-outer-jaw" transform="rotate(0 334 324)">
       <path d="M334 324 L348 332 L350 347 L339 358 L329 351 L335 341 L322 336Z"/>
     </g>
-    <g id="right-gripper-inner-jaw" transform="rotate(0 334 341)">
+    <g id="right-gripper-inner-jaw" transform="rotate(0 334 324)">
       <path d="M334 324 L319 332 L315 347 L326 358 L336 351 L329 341 L342 336Z"/>
     </g>
   </g>
