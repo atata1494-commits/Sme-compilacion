@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 560" width="960" height="1120">
+<defs>
+  <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#6b7771"/><stop offset=".38" stop-color="#344b46"/><stop offset="1" stop-color="#172c29"/>
+  </linearGradient>
+  <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#465d56"/><stop offset="1" stop-color="#1b302d"/>
+  </linearGradient>
+  <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e0bd7b"/><stop offset=".5" stop-color="#a97843"/><stop offset="1" stop-color="#654526"/>
+  </linearGradient>
+  <radialGradient id="lens">
+    <stop offset="0" stop-color="#fff2c9"/><stop offset=".18" stop-color="#e9c36d"/><stop offset=".48" stop-color="#b47b36"/><stop offset=".72" stop-color="#263b35"/><stop offset="1" stop-color="#101c1a"/>
+  </radialGradient>
+  <linearGradient id="rubber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#35413c"/><stop offset="1" stop-color="#111a18"/>
+  </linearGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="8"/>
+  </filter>
+</defs>
+<!-- Ground shadow -->
+<ellipse cx="240" cy="526" rx="168" ry="17" fill="#000" opacity=".23" filter="url(#shadow)"/>
+
+<!-- Rear chassis, visible in the gap between the two tracks -->
+<g id="lower-chassis">
+  <path d="M166 411 L314 411 L333 485 L147 485Z" fill="url(#steel)" stroke="#9a7042" stroke-width="6"/>
+  <rect x="190" y="430" width="100" height="40" rx="10" fill="#182724" stroke="#b17b43" stroke-width="4"/>
+  <path d="M205 450 H275" stroke="#d0a66a" stroke-width="5" stroke-linecap="round"/>
+</g>
+
+<!-- Two separate forward-facing track units. Their front faces are visible as two independent parallel modules. -->
+<g id="left-track">
+  <path d="M55 424 Q55 404 76 404 H177 Q198 404 198 425 V501 Q198 522 177 522 H76 Q55 522 55 501Z"
+        fill="url(#rubber)" stroke="#a97843" stroke-width="7"/>
+  <path d="M68 428 Q68 417 81 417 H172 Q185 417 185 430 V496 Q185 509 172 509 H81 Q68 509 68 496Z"
+        fill="#26342f" stroke="#64746a" stroke-width="3"/>
+  <g fill="#59645e" stroke="#17211f" stroke-width="2">
+    <rect x="73" y="430" width="107" height="12" rx="4"/>
+    <rect x="73" y="447" width="107" height="12" rx="4"/>
+    <rect x="73" y="464" width="107" height="12" rx="4"/>
+    <rect x="73" y="481" width="107" height="12" rx="4"/>
+    <rect x="73" y="498" width="107" height="10" rx="4"/>
+  </g>
+</g>
+<g id="right-track">
+  <path d="M282 424 Q282 404 303 404 H404 Q425 404 425 425 V501 Q425 522 404 522 H303 Q282 522 282 501Z"
+        fill="url(#rubber)" stroke="#a97843" stroke-width="7"/>
+  <path d="M295 428 Q295 417 308 417 H399 Q412 417 412 430 V496 Q412 509 399 509 H308 Q295 509 295 496Z"
+        fill="#26342f" stroke="#64746a" stroke-width="3"/>
+  <g fill="#59645e" stroke="#17211f" stroke-width="2">
+    <rect x="300" y="430" width="107" height="12" rx="4"/>
+    <rect x="300" y="447" width="107" height="12" rx="4"/>
+    <rect x="300" y="464" width="107" height="12" rx="4"/>
+    <rect x="300" y="481" width="107" height="12" rx="4"/>
+    <rect x="300" y="498" width="107" height="10" rx="4"/>
+  </g>
+</g>
+
+<!-- Body -->
+<g id="body">
+  <path d="M147 235 Q147 220 164 220 H316 Q333 220 333 237 V414 Q333 432 315 432 H165 Q147 432 147 414Z"
+        fill="url(#steel)" stroke="#b17b43" stroke-width="7"/>
+  <path d="M163 244 H317" stroke="#829188" stroke-width="3" opacity=".55"/>
+  <rect x="183" y="263" width="114" height="43" rx="10" fill="url(#brass)" stroke="#5d4228" stroke-width="4"/>
+  <text x="240" y="292" text-anchor="middle" font-family="Georgia,serif" font-size="29" font-weight="bold" letter-spacing="2" fill="#20332e">SME</text>
+  <path d="M198 333 H282 M198 348 H282 M198 363 H282" stroke="#c49a5d" stroke-width="7" stroke-linecap="round"/>
+  <rect x="214" y="381" width="52" height="17" rx="8" fill="#172522" stroke="#a97843" stroke-width="3"/>
+  <circle cx="240" cy="389" r="5" fill="#e4b75f"/>
+  <circle cx="164" cy="244" r="5" fill="#dfbd7b"/><circle cx="316" cy="244" r="5" fill="#dfbd7b"/>
+</g>
+
+<!-- Brazos flexionados hacia el centro para sostener el periódico -->
+<g id="arms"
+ <animateTransform attributeName="transform" type="translate"
+  values="0 0;0 26" keyTimes="0;1" dur="1.6s"
+  calcMode="spline" keySplines="0.35 0 0.2 1"
+  begin="0.8s" repeatCount="1" fill="freeze"/> stroke-linecap="round" stroke-linejoin="round">
+ <g id="brazo_izquierdo" transform="translate(0,-14)">
+  <path d="M151 260 L124 284 L137 334" fill="none" stroke="#9b7042" stroke-width="18"/>
+  <circle cx="124" cy="284" r="15" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
+ </g>
+ <g id="brazo_derecho" transform="translate(0,-14)">
+  <path d="M329 260 L356 284 L343 334" fill="none" stroke="#9b7042" stroke-width="18"/>
+  <circle cx="356" cy="284" r="15" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
+ </g>
+ <path d="M143 238 Q143 230 153 230 H169 Q178 230 178 240 V259 Q178 267 169 267 H153 Q143 267 143 259Z" fill="url(#steel)" stroke="#b17b43" stroke-width="5"/>
+ <path d="M302 240 Q302 230 311 230 H327 Q337 230 337 238 V259 Q337 267 327 267 H311 Q302 267 302 259Z" fill="url(#steel)" stroke="#b17b43" stroke-width="5"/>
+</g>
+
+<!-- Pinzas interiores: quedan detrás de las hojas y sujetan el papel desde adentro. -->
+<g id="newspaper-inner-grippers"
+ <animateTransform attributeName="transform" type="translate"
+  values="0 0;0 26" keyTimes="0;1" dur="1.6s"
+  calcMode="spline" keySplines="0.35 0 0.2 1"
+  begin="0.8s" repeatCount="1" fill="freeze"/> fill="url(#brass)" stroke="#654526" stroke-width="3" stroke-linejoin="round">
+ <path d="M146 324 L161 332 L165 347 L154 358 L144 351 L151 341 L138 336Z"/>
+ <path d="M334 324 L319 332 L315 347 L326 358 L336 351 L329 341 L342 336Z"/>
+</g>
+
+<!-- Periódico abierto a doble hoja, delante del pecho -->
+<g id="newspaper">
+ <animateTransform attributeName="transform" type="translate"
+  values="0 0;0 26" keyTimes="0;1" dur="1.6s"
+  calcMode="spline" keySplines="0.35 0 0.2 1"
+  begin="0.8s" repeatCount="1" fill="freeze"/>
+ <path d="M240 310 Q197 298 145 306 Q137 307 139 317 L150 390 Q194 380 240 396Z"
+       fill="#e8d7b3" stroke="#765633" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M240 310 Q283 298 335 306 Q343 307 341 317 L330 390 Q286 380 240 396Z"
+       fill="#e8d7b3" stroke="#765633" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M240 310 L240 396" stroke="#806744" stroke-width="4"/>
+ <path d="M151 319 Q190 314 226 321 M153 329 Q190 324 226 331" fill="none" stroke="#806744" stroke-width="2.5"/>
+ <rect x="154" y="340" width="34" height="31" fill="#b7a17a" stroke="#806744" stroke-width="2"/>
+ <path d="M195 340 L226 341 M195 348 L226 349 M195 356 L226 357 M195 364 L226 365 M154 379 L226 381"
+       stroke="#806744" stroke-width="2.5" stroke-linecap="round"/>
+ <path d="M254 321 Q290 314 329 319 M254 331 Q290 324 327 329" fill="none" stroke="#806744" stroke-width="2.5"/>
+ <rect x="292" y="340" width="32" height="31" fill="#b7a17a" stroke="#806744" stroke-width="2"/>
+ <path d="M254 341 L284 340 M254 349 L284 348 M254 357 L284 356 M254 365 L284 364 M254 381 L326 379"
+       stroke="#806744" stroke-width="2.5" stroke-linecap="round"/>
+</g>
+
+<!-- Medias pinzas exteriores: dedos diagonales que apenas abrazan el borde del papel. -->
+<g id="newspaper-outer-grippers"
+ <animateTransform attributeName="transform" type="translate"
+  values="0 0;0 26" keyTimes="0;1" dur="1.6s"
+  calcMode="spline" keySplines="0.35 0 0.2 1"
+  begin="0.8s" repeatCount="1" fill="freeze"/> fill="url(#brass)" stroke="#654526" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+ <!-- Medias pinzas robustas, apenas más tendidas hacia los costados. -->
+ <path d="M124 325 Q130 321 135 327 L157 347 Q161 351 155 356 L151 355 Q147 354 145 350 L124 334 Q121 330 124 325Z"/>
+ <path d="M356 325 Q350 321 345 327 L323 347 Q319 351 325 356 L329 355 Q333 354 335 350 L356 334 Q359 330 356 325Z"/>
+</g>
+
+<!-- Spring neck -->
+<g id="neck">
+  <rect x="204" y="148" width="72" height="13" rx="6" fill="url(#brass)" stroke="#654526" stroke-width="3"/>
+  <rect x="204" y="211" width="72" height="13" rx="6" fill="url(#brass)" stroke="#654526" stroke-width="3"/>
+  <path d="M240 213 C186 207 186 199 240 193 C294 187 294 179 240 173 C186 167 186 159 240 153"
+        fill="none" stroke="#a97843" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M240 213 C186 207 186 199 240 193 C294 187 294 179 240 173 C186 167 186 159 240 153"
+        fill="none" stroke="#263a34" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+
+<!-- Head -->
+<g id="head">
+ <animateTransform attributeName="transform" type="translate"
+  values="0 0;0 -5" keyTimes="0;1" dur="1.6s"
+  calcMode="spline" keySplines="0.35 0 0.2 1"
+  begin="0.8s" repeatCount="1" fill="freeze"/>
+  <g id="side_modules">
+    <circle cx="76" cy="101" r="20" fill="#203a34" stroke="#a97843" stroke-width="7"/>
+    <circle cx="76" cy="101" r="8" fill="#d3aa69"/>
+    <circle cx="404" cy="101" r="20" fill="#203a34" stroke="#a97843" stroke-width="7"/>
+    <circle cx="404" cy="101" r="8" fill="#d3aa69"/>
+  </g>
+  <rect x="76" y="28" width="328" height="127" rx="14" fill="url(#face)" stroke="#b17b43" stroke-width="8"/>
+  <path d="M94 41 H386" stroke="#8a9a8f" stroke-width="3" opacity=".55"/>
+  <g id="head_corner_screws" stroke="#4c3522" stroke-width="2.5">
+    <g id="screw_top_left"><circle cx="101" cy="54" r="9" fill="url(#brass)"/><path d="M96 54 H106 M101 49 V59" stroke="#39291d" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g id="screw_top_right"><circle cx="379" cy="54" r="9" fill="url(#brass)"/><path d="M374 54 H384 M379 49 V59" stroke="#39291d" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g id="screw_bottom_left"><circle cx="101" cy="134" r="9" fill="url(#brass)"/><path d="M96 134 H106 M101 129 V139" stroke="#39291d" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g id="screw_bottom_right"><circle cx="379" cy="134" r="9" fill="url(#brass)"/><path d="M374 134 H384 M379 129 V139" stroke="#39291d" stroke-width="2.5" stroke-linecap="round"/></g>
+  </g>
+  <g id="left-eye">
+ <circle cx="174" cy="99" r="43" fill="#172522" stroke="#9c7042" stroke-width="8"/>
+ <circle cx="174" cy="99" r="33" fill="url(#lens)" stroke="#d5ad69" stroke-width="3"/>
+
+ <defs><clipPath id="leftEyeClip"><circle cx="174" cy="99" r="32"/></clipPath></defs>
+ <path clip-path="url(#leftEyeClip)" d="M140 98 Q174 78 208 98 L208 64 L140 64Z" fill="#263a34"/>
+ <path d="M143 98 Q174 80 205 98" fill="none" stroke="#d5ad69" stroke-width="3" stroke-linecap="round"/>
+ <g id="left-pupil-attention">
+  <animateTransform attributeName="transform" type="translate" values="0 0;0 -12"
+   keyTimes="0;1" dur="1.6s" calcMode="spline" keySplines="0.35 0 0.2 1"
+   begin="0.8s" repeatCount="1" fill="freeze"/>
+  <circle cx="174" cy="111" r="13" fill="#101c1a" stroke="#e6c77f" stroke-width="3"/>
+  <circle cx="169" cy="106" r="4.5" fill="#fff3d1"/>
+ </g>
+</g>
+  <g id="right-eye">
+ <circle cx="306" cy="99" r="43" fill="#172522" stroke="#9c7042" stroke-width="8"/>
+ <circle cx="306" cy="99" r="33" fill="url(#lens)" stroke="#d5ad69" stroke-width="3"/>
+
+ <defs><clipPath id="rightEyeClip"><circle cx="306" cy="99" r="32"/></clipPath></defs>
+ <path clip-path="url(#rightEyeClip)" d="M272 98 Q306 78 340 98 L340 64 L272 64Z" fill="#263a34"/>
+ <path d="M275 98 Q306 80 337 98" fill="none" stroke="#d5ad69" stroke-width="3" stroke-linecap="round"/>
+ <g id="right-pupil-attention">
+  <animateTransform attributeName="transform" type="translate" values="0 0;0 -12"
+   keyTimes="0;1" dur="1.6s" calcMode="spline" keySplines="0.35 0 0.2 1"
+   begin="0.8s" repeatCount="1" fill="freeze"/>
+  <circle cx="306" cy="111" r="13" fill="#101c1a" stroke="#e6c77f" stroke-width="3"/>
+  <circle cx="301" cy="106" r="4.5" fill="#fff3d1"/>
+ </g>
+</g>
+  <g id="status-lamp">
+    <path d="M240 32 V11" stroke="#a97843" stroke-width="7"/>
+    <rect x="229" y="-4" width="22" height="20" rx="8" fill="#b17b43" stroke="#654626" stroke-width="3"/>
+    <circle cx="240" cy="2" r="6" fill="#f0c46e"/>
+  </g>
+</g>
+</svg>
