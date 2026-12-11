@@ -11,16 +11,17 @@ def test_chat_uses_the_approved_automaton_asset_in_the_suggestions_row():
     assert SOURCE.count('src="./sme-assistant-automaton.svg"') == 2
 
 
-def test_companion_stays_small_and_uses_low_motion_idle_animation():
+def test_companion_keeps_current_size_and_low_motion_idle_animation():
     assert ".sme-assistant-companion{position:relative;align-self:center;order:0" in SOURCE
-    assert "width:36px;height:42px" in SOURCE
+    assert "width:50px;height:58px" in SOURCE
     assert "@keyframes smeAutomatonIdle" not in SOURCE
-    assert "animation:smeAutomatonGreeting .42s ease-out both" in SOURCE
-    assert "animation:smeAutomatonResponse .24s ease-out both" in SOURCE
+    assert "animation:smeAutomatonGreeting 5s ease-in-out both" in SOURCE
+    assert ".sme-assistant-companion.is-response img{animation:smeCompanionSwap .16s ease both}" in SOURCE
     assert "smeAssistantCompanionPlanRest" in SOURCE
-    assert "smeAssistantCompanionSet(mode)" in SOURCE
+    assert "smeAssistantCompanionSet(mode" in SOURCE
     assert "SME_ASSISTANT_ATTENTIVE_MS=30*1000" in SOURCE
-    assert "SME_ASSISTANT_STANDBY_AFTER_MS=150*1000" in SOURCE
+    assert "SME_ASSISTANT_STANDBY_AFTER_MS=210*1000" in SOURCE
+    assert "SME_ASSISTANT_GREETING_INTERVAL_MS=6*60*60*1000" in SOURCE
     assert "smeAssistantActivityKey" in SOURCE
     assert "smeAssistantLastActivityAt" in SOURCE
     assert "@media(prefers-reduced-motion:reduce){.sme-assistant-companion img{animation:none!important}}" in SOURCE
@@ -68,10 +69,10 @@ def test_automaton_has_static_greeting_sleep_and_newspaper_poses_cached_offline(
 
 def test_companion_uses_event_driven_poses_and_no_permanent_idle_loop():
     assert "animation:smeAutomatonIdle" not in SOURCE
-    assert "smeAssistantCompanionSet('greeting',2300)" in SOURCE
+    assert "smeAssistantCompanionSet('greeting',5200)" in SOURCE
     assert "smeAssistantCompanionPlanRest" in SOURCE
     assert "30*1000" in SOURCE
-    assert "150*1000" in SOURCE
+    assert "210*1000" in SOURCE
     assert "smeAssistantCompanionStop()" in SOURCE
 
 
@@ -81,8 +82,7 @@ def test_base_automaton_svg_has_no_permanent_eye_or_lamp_animation():
     assert "smeLampPulse" not in svg
 
 
-
-def test_companion_idle_state_uses_persisted_activity_and_separate_30_and_150_second_thresholds():
+def test_companion_idle_state_uses_persisted_activity_and_30_then_210_second_thresholds():
     assert "sme_assistant_last_activity_at_v1" in SOURCE
     assert "localStorage.setItem(key,String(now))" in SOURCE
     assert "Date.now()-smeAssistantLastActivityAt()" in SOURCE
@@ -102,6 +102,22 @@ def test_opening_chat_restores_idle_pose_without_resetting_last_activity():
     assert "smeAssistantCompanionPlanRest()" in opened
     assert "smeAssistantRecordActivity()" not in opened
 
+
+def test_writing_pose_is_temporary_and_returns_to_the_current_idle_state():
+    writing = SOURCE.split("function smeAssistantCompanionWriting()", 1)[1].split("function smeAssistantIdleMode()", 1)[0]
+    assert "if(idleMode==='attentive'){smeAssistantCompanionPlanRest();return}" in writing
+    assert "companion.dataset.mode='writing-reading'" in writing
+    assert "companion.dataset.mode='writing-sleep'" in writing
+    assert "smeAssistantCompanionTimer=setTimeout" in writing
+    assert "smeAssistantCompanionPlanRest()" in writing
+    assert "},2400)" in writing
+
+
+def test_clearing_unsent_text_replans_idle_pose_instead_of_leaving_writing_pose_active():
+    input_handler = SOURCE.split("document.getElementById('smeAssistantInput')?.addEventListener('input'", 1)[1].split("document.getElementById('smeAssistantVoiceHelpToggle')", 1)[0]
+    assert "if(String(event.target.value||'').trim())" in input_handler
+    assert "else smeAssistantCompanionPlanRest()" in input_handler
+    assert "smeAssistantCompanionWriting()" in input_handler
 
 
 def test_newspaper_pose_has_half_lidded_downward_eyes_and_open_two_page_paper():
