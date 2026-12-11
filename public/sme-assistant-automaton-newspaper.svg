@@ -73,15 +73,21 @@
 <!-- Brazos flexionados hacia el centro para sostener el periódico -->
 <g id="arms" stroke-linecap="round" stroke-linejoin="round">
  <g id="brazo_izquierdo" transform="translate(0,-14)">
-  <path d="M151 260 L112 284 L146 326" fill="none" stroke="#9b7042" stroke-width="18"/>
-  <circle cx="112" cy="284" r="15" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
+  <path d="M151 260 L124 284 L137 334" fill="none" stroke="#9b7042" stroke-width="18"/>
+  <circle cx="124" cy="284" r="15" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
  </g>
  <g id="brazo_derecho" transform="translate(0,-14)">
-  <path d="M329 260 L368 284 L334 326" fill="none" stroke="#9b7042" stroke-width="18"/>
-  <circle cx="368" cy="284" r="15" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
+  <path d="M329 260 L356 284 L343 334" fill="none" stroke="#9b7042" stroke-width="18"/>
+  <circle cx="356" cy="284" r="15" fill="url(#brass)" stroke="#543b25" stroke-width="4"/>
  </g>
  <path d="M143 238 Q143 230 153 230 H169 Q178 230 178 240 V259 Q178 267 169 267 H153 Q143 267 143 259Z" fill="url(#steel)" stroke="#b17b43" stroke-width="5"/>
  <path d="M302 240 Q302 230 311 230 H327 Q337 230 337 238 V259 Q337 267 327 267 H311 Q302 267 302 259Z" fill="url(#steel)" stroke="#b17b43" stroke-width="5"/>
+</g>
+
+<!-- Pinzas interiores: quedan detrás de las hojas y sujetan el papel desde adentro. -->
+<g id="newspaper-inner-grippers" fill="url(#brass)" stroke="#654526" stroke-width="3" stroke-linejoin="round">
+ <path d="M146 324 L161 332 L165 347 L154 358 L144 351 L151 341 L138 336Z"/>
+ <path d="M334 324 L319 332 L315 347 L326 358 L336 351 L329 341 L342 336Z"/>
 </g>
 
 <!-- Periódico abierto a doble hoja, delante del pecho -->
@@ -101,12 +107,11 @@
        stroke="#806744" stroke-width="2.5" stroke-linecap="round"/>
 </g>
 
-<!-- Pinzas visibles por encima del papel, agarrando ambos bordes -->
-<g id="newspaper-grippers" fill="url(#brass)" stroke="#654526" stroke-width="3" stroke-linejoin="round">
- <path d="M146 324 L132 332 L130 347 L141 358 L151 351 L145 341 L158 336Z"/>
- <path d="M146 324 L161 332 L165 347 L154 358 L144 351 L151 341 L138 336Z"/>
- <path d="M334 324 L348 332 L350 347 L339 358 L329 351 L335 341 L322 336Z"/>
- <path d="M334 324 L319 332 L315 347 L326 358 L336 351 L329 341 L342 336Z"/>
+<!-- Medias pinzas exteriores: dedos diagonales que apenas abrazan el borde del papel. -->
+<g id="newspaper-outer-grippers" fill="url(#brass)" stroke="#654526" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+ <!-- Medias pinzas robustas, apenas más tendidas hacia los costados. -->
+ <path d="M124 325 Q130 321 135 327 L157 347 Q161 351 155 356 L151 355 Q147 354 145 350 L124 334 Q121 330 124 325Z"/>
+ <path d="M356 325 Q350 321 345 327 L323 347 Q319 351 325 356 L329 355 Q333 354 335 350 L356 334 Q359 330 356 325Z"/>
 </g>
 
 <!-- Spring neck -->
