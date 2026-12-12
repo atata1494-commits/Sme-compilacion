@@ -541,7 +541,7 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("img.src='./sme-assistant-automaton-writing-reading.svg'", self.html)
         self.assertIn("companion.dataset.mode='writing-sleep'", self.html)
         self.assertIn("img.src='./sme-assistant-automaton-writing-sleep.svg'", self.html)
-        self.assertIn("smeAssistantCompanionTimer=setTimeout(()=>{smeAssistantCompanionTimer=null;companion.classList.remove('is-writing-reading','is-writing-sleep');smeAssistantCompanionPlanRest()},2400)", self.html)
+        self.assertIn("smeAssistantCompanionTimer=setTimeout(()=>{smeAssistantCompanionTimer=null;companion.classList.remove('is-writing-reading','is-writing-sleep');smeAssistantCompanionPlanRest()},idleMode==='sleep'?6300:2400)", self.html)
         reading_svg = (ROOT / "public" / "sme-assistant-automaton-writing-reading.svg").read_text(encoding="utf-8")
         sleep_svg = (ROOT / "public" / "sme-assistant-automaton-writing-sleep.svg").read_text(encoding="utf-8")
         self.assertIn('id="newspaper"', reading_svg)
