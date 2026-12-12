@@ -4948,7 +4948,7 @@ gestion:['Gestión','Presupuestos, caja, cuentas corrientes, agenda y tiempos de
 mas:['Más','Usuarios y respaldos quedan en una zona separada para que no ocupen espacio en las secciones de uso diario. La restauración completa requiere autorización del administrador principal.'],
 respaldos:['Respaldos y restauración','Usá JSON para una copia transportable que combina registros nuevos. Usá SQLite para una recuperación integral: restaurar esta copia reemplaza la base actual después de una validación y confirmación del administrador principal. Guardá una copia fuera del teléfono.']};const item=map[page]||['Ayuda de SME','Consultá esta ayuda para orientarte. Las acciones disponibles dependen de los permisos de tu cuenta; si necesitás una función que no aparece, consultá al administrador.'];smeShowInfoDialog(item[0],'<p>'+esc(item[1])+'</p>'+(page==='mas'?'<p>Usuarios, permisos y respaldos.</p>':page==='registros'?'<p>Clientes, vehículos y órdenes de trabajo.</p>':page==='taller'?'<p>Recepción, diagnóstico y coordinación.</p>':page==='gestion'?'<p>Presupuestos, tiempos de mano de obra, caja, cuentas y agenda.</p>':page==='respaldos'?'<p>Copias portables, recuperación completa y respaldos locales automáticos.</p>':'' )+'<div class="sme-detailed-tour-help"><button type="button" class="sme-help-tour-link" id="smeReplayDetailedTour">Ver recorrido completo de SME</button></div>')}
 function smeDetailedTourKey(){return 'sme_detailed_tour_v2_'+String(smeCurrentUser?.id||smeCurrentUser?.username||'usuario')}
-function smeReadDetailedTourState(){try{return JSON.parse(localStorage.getItem(smeDetailedTourKey())||'{}')}catch(_){return {}}}
+function smeReadDetailedTourState(){try{const state=JSON.parse(localStorage.getItem(smeDetailedTourKey())||'{}');if(!state.migratedFromV1){const oldKey='sme_detailed_tour_v1_'+String(smeCurrentUser?.id||smeCurrentUser?.username||'usuario');let previous={};try{previous=JSON.parse(localStorage.getItem(oldKey)||'{}')}catch(_){}state.loginCount=Math.max(Number(state.loginCount)||0,Number(previous.loginCount)||0);state.prompted=false;state.migratedFromV1=true;localStorage.setItem(smeDetailedTourKey(),JSON.stringify(state))}return state}catch(_){return {}}}
 function smeWriteDetailedTourState(state){try{localStorage.setItem(smeDetailedTourKey(),JSON.stringify(state))}catch(_){}}
 function smeBuildDetailedTourSteps(){
  const steps=[
@@ -4958,6 +4958,7 @@ function smeBuildDetailedTourSteps(){
   {key:'vehiculos',page:'registros',title:'Vehículos',text:'La ficha del vehículo permite identificar la unidad, su titular y los antecedentes asociados. La patente es una referencia clave para encontrarla sin confusiones.',selectors:['#app [data-go="vehiculos"]']},
   {key:'trabajos',page:'registros',title:'Órdenes de trabajo',text:'Las órdenes documentan el motivo de ingreso, las tareas, observaciones, responsables y estado del trabajo. Son el seguimiento operativo de cada intervención.',selectors:['#app [data-go="trabajos"]']},
   {key:'taller',page:'taller',title:'Taller · trabajo diario',text:'Taller reúne las herramientas que acompañan el ingreso, la revisión y la coordinación del trabajo. Los módulos visibles dependen de los permisos de cada cuenta.',selectors:['#nav [data-page="taller"]']},
+  {key:'repuestosHub',page:'taller',title:'Repuestos e inventario',text:'Esta zona reúne la consulta de repuestos, pedidos y reposición. Mantené las cantidades y prioridades actualizadas para que el taller pueda anticipar faltantes.',selectors:['#app [data-go="repuestosHub"]','#app [data-go="pedidosRepuestos"]']},
   {key:'recepciones',page:'taller',title:'Recepciones',text:'Registrá cómo llega el vehículo, el motivo informado y su estado de ingreso. Dejá asentadas las observaciones para que el equipo tenga una referencia clara.',selectors:['#app [data-go="recepciones"]']},
   {key:'diagnosticos',page:'taller',title:'Diagnósticos',text:'Documentá verificaciones, síntomas y conclusiones técnicas. Diferenciá lo observado de lo que todavía necesita comprobación.',selectors:['#app [data-go="diagnosticos"]']},
   {key:'tareas',page:'taller',title:'Tareas del equipo',text:'Consultá las tareas asignadas y su avance. Sirven para ordenar pendientes y que cada integrante sepa qué tiene que atender.',selectors:['#app [data-go="tareas"]']},
@@ -4973,18 +4974,19 @@ function smeBuildDetailedTourSteps(){
   {key:'agenda',page:'gestion',title:'Agenda',text:'Organizá turnos, fechas y recordatorios para anticipar ingresos y compromisos del taller.',selectors:['#app [data-go="agenda"]']},
   {key:'mas',page:'mas',title:'Más · administración y respaldo',text:'En Más se encuentran herramientas de administración que no forman parte de la operación diaria. El acceso a cada función depende del perfil asignado.',selectors:['#nav [data-page="mas"]']},
   {key:'usuarios',page:'mas',title:'Usuarios y permisos',text:'Cada integrante debe trabajar con su propia cuenta. Los permisos determinan qué puede consultar o modificar cada persona; el administrador principal conserva las acciones reservadas.',selectors:['#app [data-go="usuarios"]']},
+  {key:'conflictos',page:'mas',title:'Conflictos de sincronización',text:'Si aparece un conflicto, compará los datos de ambas versiones antes de decidir cuál conservar. No confirmes una resolución si no identificaste qué información podría reemplazarse.',selectors:['#app [data-go="conflictos"]']},
+  {key:'conocimientos',page:'mas',title:'Conocimientos del asistente',text:'El conocimiento operativo se revisa antes de incorporarse como referencia. Las propuestas no aprobadas no deben tratarse como instrucciones confirmadas.',selectors:['#app [data-go="conocimientos"]']},
   {key:'respaldos',page:'mas',title:'Respaldos y restauración',text:'Generá copias y conservá al menos una fuera del teléfono. Restaurar una copia integral puede reemplazar los datos actuales, por eso requiere revisión y autorización.',selectors:['#app [data-go="respaldos"]']},
   {key:'ayuda',page:null,title:'Ayuda contextual',text:'El signo de pregunta abre orientación relacionada con la pantalla en la que estás. Desde esa ayuda podés volver a iniciar este recorrido completo cuando lo necesites.',selectors:['#smeHelpButton']},
-  {key:'asistente',page:null,title:'Asistente SME',text:'El asistente puede orientarte sobre las funciones y la información disponible en la aplicación. Podés escribirle con tus propias palabras; sus sugerencias no reemplazan tu revisión ni ejecutan acciones por su cuenta.',selectors:['#smeAssistantLauncher']}
+  {key:'asistente',page:null,title:'Asistente SME',text:'El asistente puede orientarte sobre las funciones y la información disponible en la aplicación. Podés escribirle con tus propias palabras; sus sugerencias no reemplazan tu revisión ni ejecutan acciones por su cuenta.',selectors:['#smeAssistantLauncher','#smeAssistantRestore']}
  ];
- const moduleKeys=new Set(['clientes','vehiculos','trabajos','recepciones','diagnosticos','tareas','asistencias','avisos','terceros','gastos','presupuestos','tiempos','caja','cuentas','agenda','usuarios']);
+ const moduleKeys=new Set(['clientes','vehiculos','trabajos','repuestosHub','pedidosRepuestos','conflictos','recepciones','diagnosticos','tareas','asistencias','avisos','terceros','gastos','presupuestos','tiempos','caja','cuentas','agenda','usuarios']);
  return steps.filter(step=>{
   if(step.key==='ayuda'||step.key==='asistente'||['inicio','registros','taller','gestion','mas'].includes(step.key))return true;
   if(step.key==='respaldos')return smeCanBackup('view');
   return !moduleKeys.has(step.key)||smeCan(step.key,'view');
- }).filter(step=>step.key!=='usuarios'||smeCan('usuarios','view'));
+ }).filter(step=>step.key!=='usuarios'||smeCan('usuarios','view')).filter(step=>step.key!=='conocimientos'||smeAssistantIsPrimaryOwner());
 }
-let smeDetailedTourIndex=0;
 function smeCloseDetailedTour(completed=false){
  const state=smeReadDetailedTourState();
  if(completed){state.completed=true;state.completedAt=new Date().toISOString()}
