@@ -4984,7 +4984,7 @@ function smeBuildDetailedTourSteps(){
  return steps.filter(step=>{
   if(step.key==='ayuda'||step.key==='asistente'||['inicio','registros','taller','gestion','mas'].includes(step.key))return true;
   if(step.key==='respaldos')return smeCanBackup('view');
-  return !moduleKeys.has(step.key)||smeCan(step.key,'view');
+  return !moduleKeys.has(step.key)||smeCan(step.key==='repuestosHub'?'pedidosRepuestos':step.key,'view');
  }).filter(step=>step.key!=='usuarios'||smeCan('usuarios','view')).filter(step=>step.key!=='conocimientos'||smeAssistantIsPrimaryOwner());
 }
 function smeCloseDetailedTour(completed=false){
