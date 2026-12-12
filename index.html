@@ -4947,38 +4947,58 @@ taller:['Taller','Recepción, diagnóstico y coordinación diaria del equipo est
 gestion:['Gestión','Presupuestos, caja, cuentas corrientes, agenda y tiempos de mano de obra están agrupados acá; la tarifa la decide el taller y las referencias no cambian precios automáticamente.'],
 mas:['Más','Usuarios y respaldos quedan en una zona separada para que no ocupen espacio en las secciones de uso diario. La restauración completa requiere autorización del administrador principal.'],
 respaldos:['Respaldos y restauración','Usá JSON para una copia transportable que combina registros nuevos. Usá SQLite para una recuperación integral: restaurar esta copia reemplaza la base actual después de una validación y confirmación del administrador principal. Guardá una copia fuera del teléfono.']};const item=map[page]||['Ayuda de SME','Consultá esta ayuda para orientarte. Las acciones disponibles dependen de los permisos de tu cuenta; si necesitás una función que no aparece, consultá al administrador.'];smeShowInfoDialog(item[0],'<p>'+esc(item[1])+'</p>'+(page==='mas'?'<p>Usuarios, permisos y respaldos.</p>':page==='registros'?'<p>Clientes, vehículos y órdenes de trabajo.</p>':page==='taller'?'<p>Recepción, diagnóstico y coordinación.</p>':page==='gestion'?'<p>Presupuestos, tiempos de mano de obra, caja, cuentas y agenda.</p>':page==='respaldos'?'<p>Copias portables, recuperación completa y respaldos locales automáticos.</p>':'' )+'<div class="sme-detailed-tour-help"><button type="button" class="sme-help-tour-link" id="smeReplayDetailedTour">Ver recorrido completo de SME</button></div>')}
-function smeDetailedTourKey(){return 'sme_detailed_tour_v1_'+String(smeCurrentUser?.id||smeCurrentUser?.username||'usuario')}
+function smeDetailedTourKey(){return 'sme_detailed_tour_v2_'+String(smeCurrentUser?.id||smeCurrentUser?.username||'usuario')}
 function smeReadDetailedTourState(){try{return JSON.parse(localStorage.getItem(smeDetailedTourKey())||'{}')}catch(_){return {}}}
 function smeWriteDetailedTourState(state){try{localStorage.setItem(smeDetailedTourKey(),JSON.stringify(state))}catch(_){}}
-const smeDetailedTourSteps=[
- ['Un repaso más completo','Bien, ya conocés algo de SME y estás en ambiente. Hagamos un repaso tranquilo para que puedas ubicar cada herramienta, entender para qué sirve y despejar algunas incertidumbres. Este recorrido es independiente de la bienvenida inicial.'],
- ['Clientes y vehículos','En Registros vas a encontrar clientes, empresas y vehículos. Desde cada ficha podés consultar la información relacionada y seguir el historial, según los permisos de tu usuario. Antes de guardar, verificá identidad, patente y titular.'],
- ['Recepción y órdenes de trabajo','En Taller se organiza el ingreso de vehículos, las recepciones, los diagnósticos y las órdenes de trabajo. La orden reúne el motivo de ingreso, lo que se revisó, las tareas y su estado. Conviene dejar asentado lo observado y separar lo confirmado de lo pendiente.'],
- ['Presupuestos y gestión','En Gestión están los presupuestos, los tiempos de mano de obra, caja, cuentas y agenda. Revisá conceptos, importes y totales antes de compartir o registrar. Las referencias ayudan a consultar; no reemplazan el criterio ni las decisiones del taller.'],
- ['Equipo, tareas y respaldos','Las tareas, avisos, autorizaciones y control horario ayudan a coordinar el trabajo. En Más se administran usuarios, permisos y respaldos. Cada persona debe usar su propia cuenta y las acciones disponibles dependen de sus permisos. Las copias de seguridad deben conservarse también fuera del teléfono.'],
- ['El asistente de SME','El asistente es un compañero de trabajo dentro de la aplicación. Podés escribirle con tus propias palabras, corregir lo que dijiste y pedirle ayuda para orientarte o trabajar con información de SME. También puede señalar asuntos pendientes y enlazar registros cuando tu usuario tenga permiso. Si algo no queda claro, podés explicárselo de otra manera.']
-];
+function smeBuildDetailedTourSteps(){
+ const steps=[
+  {key:'inicio',page:'inicio',title:'Inicio · panorama del taller',text:'Esta es la pantalla principal. El resumen reúne la actividad del taller y los avisos importantes. Desde acá podés detectar qué requiere atención sin entrar módulo por módulo.',selectors:['#nav [data-page="inicio"]','.home-overview']},
+  {key:'registros',page:'registros',title:'Registros · clientes y vehículos',text:'En Registros mantenés los datos de clientes, empresas y vehículos. Es la base para identificar correctamente a quién pertenece cada unidad y consultar su historial.',selectors:['#nav [data-page="registros"]']},
+  {key:'clientes',page:'registros',title:'Clientes',text:'Cada ficha concentra los datos de contacto y la relación con sus vehículos y trabajos. Revisá los datos antes de guardar para evitar duplicados.',selectors:['#app [data-go="clientes"]']},
+  {key:'vehiculos',page:'registros',title:'Vehículos',text:'La ficha del vehículo permite identificar la unidad, su titular y los antecedentes asociados. La patente es una referencia clave para encontrarla sin confusiones.',selectors:['#app [data-go="vehiculos"]']},
+  {key:'trabajos',page:'registros',title:'Órdenes de trabajo',text:'Las órdenes documentan el motivo de ingreso, las tareas, observaciones, responsables y estado del trabajo. Son el seguimiento operativo de cada intervención.',selectors:['#app [data-go="trabajos"]']},
+  {key:'taller',page:'taller',title:'Taller · trabajo diario',text:'Taller reúne las herramientas que acompañan el ingreso, la revisión y la coordinación del trabajo. Los módulos visibles dependen de los permisos de cada cuenta.',selectors:['#nav [data-page="taller"]']},
+  {key:'recepciones',page:'taller',title:'Recepciones',text:'Registrá cómo llega el vehículo, el motivo informado y su estado de ingreso. Dejá asentadas las observaciones para que el equipo tenga una referencia clara.',selectors:['#app [data-go="recepciones"]']},
+  {key:'diagnosticos',page:'taller',title:'Diagnósticos',text:'Documentá verificaciones, síntomas y conclusiones técnicas. Diferenciá lo observado de lo que todavía necesita comprobación.',selectors:['#app [data-go="diagnosticos"]']},
+  {key:'tareas',page:'taller',title:'Tareas del equipo',text:'Consultá las tareas asignadas y su avance. Sirven para ordenar pendientes y que cada integrante sepa qué tiene que atender.',selectors:['#app [data-go="tareas"]']},
+  {key:'asistencias',page:'taller',title:'Control horario',text:'Consultá los registros de jornada y las funciones de fichaje habilitadas para tu usuario. Los datos quedan asociados a cada cuenta.',selectors:['#app [data-go="asistencias"]']},
+  {key:'avisos',page:'taller',title:'Avisos internos',text:'Comunicá faltantes, roturas, necesidades de mantenimiento, demoras y situaciones que el equipo deba conocer. Los avisos ayudan a que los temas no queden solo de palabra.',selectors:['#app [data-go="avisos"]']},
+  {key:'terceros',page:'taller',title:'Trabajos externos',text:'Registrá o consultá intervenciones realizadas por terceros, sus costos y el seguimiento correspondiente cuando tu cuenta tenga acceso.',selectors:['#app [data-go="terceros"]']},
+  {key:'gastos',page:'taller',title:'Autorizaciones de gastos',text:'Revisá las solicitudes de gastos y su estado. La autorización debe respetar los permisos y el circuito definido por el taller.',selectors:['#app [data-go="gastos"]']},
+  {key:'gestion',page:'gestion',title:'Gestión · administración',text:'Gestión reúne las herramientas comerciales y administrativas: presupuestos, tiempos, caja, cuentas y agenda. Permite conectar el trabajo técnico con su seguimiento económico.',selectors:['#nav [data-page="gestion"]']},
+  {key:'presupuestos',page:'gestion',title:'Presupuestos',text:'Prepará presupuestos con conceptos separados de repuestos y mano de obra. Revisá cantidades, precios y totales antes de compartir o registrar una propuesta.',selectors:['#app [data-go="presupuestos"]']},
+  {key:'tiempos',page:'gestion',title:'Tiempos de mano de obra',text:'Consultá referencias de duración para estimar trabajos y mantener criterios consistentes. La referencia orienta: el tiempo final depende del vehículo y del alcance real.',selectors:['#app [data-go="tiempos"]']},
+  {key:'caja',page:'gestion',title:'Caja y movimientos',text:'Registrá y consultá ingresos y egresos para seguir el movimiento de dinero del taller. Verificá el concepto y el importe antes de confirmar.',selectors:['#app [data-go="caja"]']},
+  {key:'cuentas',page:'gestion',title:'Cuentas corrientes',text:'Consultá saldos y movimientos pendientes de clientes o proveedores según las funciones habilitadas. Sirve para dar seguimiento a cobros y pagos.',selectors:['#app [data-go="cuentas"]']},
+  {key:'agenda',page:'gestion',title:'Agenda',text:'Organizá turnos, fechas y recordatorios para anticipar ingresos y compromisos del taller.',selectors:['#app [data-go="agenda"]']},
+  {key:'mas',page:'mas',title:'Más · administración y respaldo',text:'En Más se encuentran herramientas de administración que no forman parte de la operación diaria. El acceso a cada función depende del perfil asignado.',selectors:['#nav [data-page="mas"]']},
+  {key:'usuarios',page:'mas',title:'Usuarios y permisos',text:'Cada integrante debe trabajar con su propia cuenta. Los permisos determinan qué puede consultar o modificar cada persona; el administrador principal conserva las acciones reservadas.',selectors:['#app [data-go="usuarios"]']},
+  {key:'respaldos',page:'mas',title:'Respaldos y restauración',text:'Generá copias y conservá al menos una fuera del teléfono. Restaurar una copia integral puede reemplazar los datos actuales, por eso requiere revisión y autorización.',selectors:['#app [data-go="respaldos"]']},
+  {key:'ayuda',page:null,title:'Ayuda contextual',text:'El signo de pregunta abre orientación relacionada con la pantalla en la que estás. Desde esa ayuda podés volver a iniciar este recorrido completo cuando lo necesites.',selectors:['#smeHelpButton']},
+  {key:'asistente',page:null,title:'Asistente SME',text:'El asistente puede orientarte sobre las funciones y la información disponible en la aplicación. Podés escribirle con tus propias palabras; sus sugerencias no reemplazan tu revisión ni ejecutan acciones por su cuenta.',selectors:['#smeAssistantLauncher']}
+ ];
+ const moduleKeys=new Set(['clientes','vehiculos','trabajos','recepciones','diagnosticos','tareas','asistencias','avisos','terceros','gastos','presupuestos','tiempos','caja','cuentas','agenda','usuarios']);
+ return steps.filter(step=>{
+  if(step.key==='ayuda'||step.key==='asistente'||['inicio','registros','taller','gestion','mas'].includes(step.key))return true;
+  if(step.key==='respaldos')return smeCanBackup('view');
+  return !moduleKeys.has(step.key)||smeCan(step.key,'view');
+ }).filter(step=>step.key!=='usuarios'||smeCan('usuarios','view'));
+}
 let smeDetailedTourIndex=0;
 function smeCloseDetailedTour(completed=false){
  const state=smeReadDetailedTourState();
  if(completed){state.completed=true;state.completedAt=new Date().toISOString()}
  smeWriteDetailedTourState(state);
+ smeVisualTourMode='welcome';
+ smeCloseVisualTour();
+}
+function smeShowDetailedTourStep(index){smeVisualTourMode='detailed';smeShowWelcomeTourStep(index)}
+function smeStartDetailedTour(){
  smeCloseInfoDialog();
+ const state=smeReadDetailedTourState();state.prompted=true;smeWriteDetailedTourState(state);
+ smeVisualTourMode='detailed';smeVisualTourSteps=smeBuildDetailedTourSteps();
+ smeShowWelcomeTourStep(0);
 }
-function smeShowDetailedTourStep(index){
- smeDetailedTourIndex=Math.max(0,Math.min(smeDetailedTourSteps.length-1,Number(index)||0));
- const [heading,copy]=smeDetailedTourSteps[smeDetailedTourIndex];
- const last=smeDetailedTourIndex===smeDetailedTourSteps.length-1;
- const body='<p>'+esc(copy)+'</p><p class="muted">Paso '+(smeDetailedTourIndex+1)+' de '+smeDetailedTourSteps.length+'</p>';
- smeShowInfoDialog(heading,body,last?'Finalizar':'Siguiente','Ahora no, quizás más adelante');
- const overlay=document.querySelector('.sme-info-overlay');
- overlay?.querySelector('[data-info-primary]')?.addEventListener('click',()=>{
-  if(last){smeCloseDetailedTour(true);return}
-  smeShowDetailedTourStep(smeDetailedTourIndex+1);
- });
- overlay?.querySelector('[data-info-secondary]')?.addEventListener('click',()=>smeCloseDetailedTour(false));
-}
-function smeStartDetailedTour(){smeCloseInfoDialog();smeShowDetailedTourStep(0)}
 function smeOfferFifthEntryTour(){
  if(!smeAuthenticated||!smeCurrentUser)return;
  const state=smeReadDetailedTourState();
@@ -4991,10 +5011,7 @@ function smeOfferFifthEntryTour(){
   const latest=smeReadDetailedTourState();
   if(latest.prompted)return;
   latest.prompted=true;smeWriteDetailedTourState(latest);
-  smeShowInfoDialog('Ya conocés un poco más de SME','<p>Bien, ya viste algo de la aplicación y estás en ambiente. Ahora podemos hacer un repaso más completo para que conozcas mejor sus herramientas y despejes dudas.</p><p>El recorrido es opcional y podés volver a abrirlo desde Ayuda cuando quieras.</p>','Hacer el recorrido','Ahora no, quizás más adelante');
-  const overlay=document.querySelector('.sme-info-overlay');
-  overlay?.querySelector('[data-info-primary]')?.addEventListener('click',smeStartDetailedTour);
-  overlay?.querySelector('[data-info-secondary]')?.addEventListener('click',smeCloseInfoDialog);
+  smeStartDetailedTour();
  };
  setTimeout(show,900);
 }
@@ -5004,9 +5021,9 @@ document.addEventListener('click',event=>{
 function smeWelcomeKey(){return 'sme_welcome_state_v3_'+String(smeCurrentUser?.id||smeCurrentUser?.username||'usuario')}
 function smeReadWelcomeState(){try{return JSON.parse(localStorage.getItem(smeWelcomeKey())||'{}')}catch(_){return {}}}
 function smeWriteWelcomeState(state){try{localStorage.setItem(smeWelcomeKey(),JSON.stringify(state))}catch(_){}}
-function smeFinishWelcome(){const state=smeReadWelcomeState();state.completed=true;state.skipped=false;smeWriteWelcomeState(state);smeCloseVisualTour();smeCloseInfoDialog();smeNavigateTo('inicio')}
-function smeSkipWelcome(){const state=smeReadWelcomeState();state.skipped=true;state.completed=false;if(!Number.isFinite(Number(state.skippedAt)))state.skippedAt=Number(state.loginCount)||1;smeWriteWelcomeState(state);smeCloseVisualTour();smeCloseInfoDialog()}
-let smeVisualTourSteps=[],smeVisualTourIndex=0,smeVisualTourOverlay=null,smeVisualTourTarget=null,smeVisualTourTargets=[],smeVisualTourCard=null;
+function smeFinishWelcome(){if(smeVisualTourMode==='detailed'){smeCloseDetailedTour(true);smeCloseInfoDialog();smeNavigateTo('inicio');return}const state=smeReadWelcomeState();state.completed=true;state.skipped=false;smeWriteWelcomeState(state);smeCloseVisualTour();smeCloseInfoDialog();smeNavigateTo('inicio')}
+function smeSkipWelcome(){if(smeVisualTourMode==='detailed'){smeCloseDetailedTour(false);smeCloseInfoDialog();return}const state=smeReadWelcomeState();state.skipped=true;state.completed=false;if(!Number.isFinite(Number(state.skippedAt)))state.skippedAt=Number(state.loginCount)||1;smeWriteWelcomeState(state);smeCloseVisualTour();smeCloseInfoDialog()}
+let smeVisualTourSteps=[],smeVisualTourIndex=0,smeVisualTourOverlay=null,smeVisualTourTarget=null,smeVisualTourTargets=[],smeVisualTourCard=null,smeVisualTourMode='welcome';
 function smeCloseVisualTour(){
  smeVisualTourTargets.forEach(el=>{if(el&&el.classList)el.classList.remove('sme-tour-spotlight');if(el&&el.remove&&el.classList?.contains('sme-tour-arrow'))el.remove()});
  smeVisualTourTargets=[];smeVisualTourTarget=null;
@@ -5062,7 +5079,7 @@ function smeBuildVisualTour(){
 }
 function smeShowWelcomeTourStep(step){
  smeCloseInfoDialog();smeCloseVisualTour();
- smeVisualTourSteps=smeBuildVisualTour();smeVisualTourIndex=Math.max(0,Math.min(step,smeVisualTourSteps.length-1));
+ if(smeVisualTourMode==='detailed')smeVisualTourSteps=smeBuildDetailedTourSteps();else smeVisualTourSteps=smeBuildVisualTour();smeVisualTourIndex=Math.max(0,Math.min(step,smeVisualTourSteps.length-1));
  if(!smeVisualTourSteps.length){smeFinishWelcome();return}
  const s=smeVisualTourSteps[smeVisualTourIndex];
  if(s.page!==page)smeNavigateTo(s.page);
@@ -5082,7 +5099,9 @@ function smeRenderVisualTourStep(){
   '.sme-tour-note{position:fixed;z-index:10002;box-sizing:border-box;width:min(250px,calc(100vw - 32px));padding:2px 0;color:#fff;font-size:clamp(11px,3.1vw,14px);line-height:1.25;font-weight:650;text-align:left;text-shadow:0 2px 5px #000,0 0 9px #000;pointer-events:none;overflow-wrap:anywhere}'+
   '.sme-tour-note b{display:block;color:#e6c58d;font-size:clamp(13px,3.7vw,16px);font-weight:850;margin-bottom:3px}'+
   '@media(max-height:700px){.sme-tour-note{font-size:11px;line-height:1.18;width:min(225px,calc(100vw - 28px))}.sme-tour-note b{font-size:13px;margin-bottom:2px}.sme-tour-hint{font-size:10px;padding:4px}}'+
-  '.sme-tour-hint{position:fixed;z-index:10003;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:12px;font-weight:700;text-shadow:0 2px 6px #000;pointer-events:none;padding:8px}'+
+  '.sme-tour-hint{position:fixed;z-index:10003;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:11px;font-weight:700;text-shadow:0 2px 6px #000;pointer-events:none;padding:4px}'+
+  '.sme-tour-controls{position:fixed;z-index:10004;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid #786548;border-radius:12px;background:#202a26;color:#e9dfce;box-shadow:0 5px 22px #0009;font-size:11px}'+
+  '.sme-tour-controls>div{display:flex;gap:6px}.sme-tour-controls button{border:1px solid #8b7655;border-radius:8px;background:#303b34;color:#f0e5d0;padding:8px 10px;font:600 12px system-ui}.sme-tour-controls button:last-child{background:#b38a50;color:#171d19;border-color:#d2ae72}.sme-tour-controls button:disabled{opacity:.35}'+
   '.sme-tour-spotlight{position:relative!important;z-index:10001!important;pointer-events:none!important}';
  document.head.appendChild(style);document.documentElement.classList.add('sme-tour-active');document.body.classList.add('sme-tour-active');
  const ns='http://www.w3.org/2000/svg',vw=window.innerWidth,vh=window.innerHeight;
@@ -5184,7 +5203,9 @@ function smeRenderVisualTourStep(){
    note.remove();
   }
  });
- const hint=document.createElement('div');hint.className='sme-tour-hint';hint.textContent=(smeVisualTourIndex+1)+' / '+smeVisualTourSteps.length+'  ·  Deslizá a la izquierda para seguir';document.body.appendChild(hint);
+ const hint=document.createElement('div');hint.className='sme-tour-hint';hint.textContent=(smeVisualTourIndex+1)+' / '+smeVisualTourSteps.length+'  ·  Recorrido guiado';document.body.appendChild(hint);
+ const controls=document.createElement('div');controls.className='sme-tour-controls';controls.innerHTML='<button type="button" data-tour-exit>Salir</button><span>'+ (smeVisualTourIndex+1)+' de '+smeVisualTourSteps.length+'</span><div><button type="button" data-tour-prev '+(smeVisualTourIndex===0?'disabled':'')+'>Anterior</button><button type="button" data-tour-next>'+(smeVisualTourIndex===smeVisualTourSteps.length-1?'Finalizar':'Siguiente')+'</button></div>';document.body.appendChild(controls);
+ controls.querySelector('[data-tour-exit]').addEventListener('click',smeSkipWelcome);controls.querySelector('[data-tour-prev]').addEventListener('click',()=>{if(smeVisualTourIndex>0)smeShowWelcomeTourStep(smeVisualTourIndex-1)});controls.querySelector('[data-tour-next]').addEventListener('click',()=>{if(smeVisualTourIndex>=smeVisualTourSteps.length-1)smeFinishWelcome();else smeShowWelcomeTourStep(smeVisualTourIndex+1)});
  let touchStartX=0,touchStartY=0,touchActive=false;
  const blockEvent=e=>{if(e.cancelable)e.preventDefault();e.stopPropagation()};
  ['pointerdown','pointerup','click','dblclick','wheel','contextmenu'].forEach(type=>svg.addEventListener(type,blockEvent,{passive:false}));
