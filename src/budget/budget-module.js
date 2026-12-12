@@ -314,27 +314,27 @@ export function renderBudgetModule(ctx) {
         const rows=items.length?items:[{description:'',quantity:'1',unitPrice:'',subtotal:'0'}];
         list.innerHTML=rows.map((item,index)=>lineRowMarkup(group.kind,item,index)).join('');bindMoneyInputs(list);
       };
-      const sync = group => {
+      const sync = (group,persistDraft=false) => {
         const items=rowsFor(group),sum=lineItemsTotal(items),json=form.elements[group.kind+'ItemsJson'],aggregate=form.elements[group.kind==='labor'?'laborAmount':'partsAmount'];
-        if(json)json.value=JSON.stringify(items);if(aggregate)aggregate.value=String(sum);
+        if(json){json.value=JSON.stringify(items);if(persistDraft)json.dispatchEvent(new Event('input',{bubbles:true}))}if(aggregate)aggregate.value=String(sum);
         group.root.querySelectorAll('[data-budget-line]').forEach(row=>{
           const quantity=quantityValue(row.querySelector('[data-line-field="quantity"]')?.value),price=parseMoney(row.querySelector('[data-line-field="unitPrice"]')?.value),subtotal=row.querySelector('[data-line-subtotal]');
           if(subtotal)subtotal.textContent=amount(quantity*price);
         });
         const totalLabel=group.root.querySelector('[data-line-total]');if(totalLabel)totalLabel.textContent=amount(sum);
       };
-      const syncAll=()=>{groups.forEach(sync);paintTotal()};
-      form.addEventListener('input',event=>{if(event.target?.matches?.('[data-line-field]'))syncAll()});
+      const syncAll=(persistDraft=false)=>{groups.forEach(group=>sync(group,persistDraft));paintTotal()};
+      form.addEventListener('input',event=>{if(event.target?.matches?.('[data-line-field]'))syncAll(true)});
       form.addEventListener('click',event=>{
         const group=groups.find(item=>item.root.contains(event.target));if(!group)return;
         if(event.target.closest('[data-line-add]')){
-          const items=rowsFor(group);if(!items.length)items.push({description:'',quantity:'1',unitPrice:'',subtotal:'0'});items.push({description:'',quantity:'1',unitPrice:'',subtotal:'0'});render(group,items);syncAll();
+          const items=rowsFor(group);if(!items.length)items.push({description:'',quantity:'1',unitPrice:'',subtotal:'0'});items.push({description:'',quantity:'1',unitPrice:'',subtotal:'0'});render(group,items);syncAll(true);
           group.root.querySelector('[data-budget-line]:last-child [data-line-field="description"]')?.focus();
         }else if(event.target.closest('[data-line-remove]')){
           const row=event.target.closest('[data-budget-line]'),rows=group.root.querySelectorAll('[data-budget-line]');
           if(rows.length>1)row.remove();
           else{row.querySelector('[data-line-field="description"]').value='';row.querySelector('[data-line-field="quantity"]').value='1';row.querySelector('[data-line-field="unitPrice"]').value='';}
-          syncAll();
+          syncAll(true);
         }
       });
       form.addEventListener('sme:draft-restored',()=>{
