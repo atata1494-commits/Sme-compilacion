@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 560" width="720" height="840">
+<defs>
+ <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6b7771"/><stop offset=".38" stop-color="#344b46"/><stop offset="1" stop-color="#172c29"/></linearGradient>
+ <linearGradient id="face" x2="0" y2="1"><stop stop-color="#465d56"/><stop offset="1" stop-color="#1b302d"/></linearGradient>
+ <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b69a68"/><stop offset=".5" stop-color="#765b3d"/><stop offset="1" stop-color="#654526"/></linearGradient>
+ <linearGradient id="rubber" x2="0" y2="1"><stop stop-color="#35413c"/><stop offset="1" stop-color="#111a18"/></linearGradient>
+</defs>
+  <filter id="standby-dim" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="0.58"/><feFuncG type="linear" slope="0.58"/><feFuncB type="linear" slope="0.58"/><feFuncA type="identity"/></feComponentTransfer></filter>
+<!-- Fondo transparente: el chat aporta el fondo visual. -->
+<g id="robot-scene" filter="url(#standby-dim)">
+<ellipse cx="240" cy="526" rx="168" ry="17" fill="#000" opacity=".23"/>
+<path d="M166 411L314 411L333 485L147 485Z" fill="url(#steel)" stroke="#9a7042" stroke-width="6"/>
+<rect x="190" y="430" width="100" height="40" rx="10" fill="#182724" stroke="#80613f" stroke-width="4"/>
+<path d="M205 450H275" stroke="#9b8058" stroke-width="5" stroke-linecap="round"/>
+<g fill="url(#rubber)" stroke="#765b3d" stroke-width="7"><rect x="55" y="404" width="143" height="118" rx="21"/><rect x="282" y="404" width="143" height="118" rx="21"/></g>
+<g fill="#26342f" stroke="#64746a" stroke-width="3"><rect x="68" y="417" width="117" height="92" rx="13"/><rect x="295" y="417" width="117" height="92" rx="13"/></g>
+<g fill="#59645e" stroke="#17211f" stroke-width="2"><rect x="73" y="430" width="107" height="12" rx="4"/><rect x="73" y="447" width="107" height="12" rx="4"/><rect x="73" y="464" width="107" height="12" rx="4"/><rect x="73" y="481" width="107" height="12" rx="4"/><rect x="73" y="498" width="107" height="12" rx="4"/><rect x="300" y="430" width="107" height="12" rx="4"/><rect x="300" y="447" width="107" height="12" rx="4"/><rect x="300" y="464" width="107" height="12" rx="4"/><rect x="300" y="481" width="107" height="12" rx="4"/><rect x="300" y="498" width="107" height="12" rx="4"/></g>
+<g id="rest-body" transform="matrix(1 0 0 .829 0 164)">
+<path d="M147 235Q147 220 164 220H316Q333 220 333 237V414Q333 432 315 432H165Q147 432 147 414Z" fill="url(#steel)" stroke="#80613f" stroke-width="7"/>
+<path d="M163 244H317" stroke="#66756d" stroke-width="3" opacity=".55"/>
+<rect x="183" y="263" width="114" height="43" rx="10" fill="url(#brass)" stroke="#5d4228" stroke-width="4"/>
+<text x="240" y="292" text-anchor="middle" font-family="Georgia,serif" font-size="29" font-weight="bold" letter-spacing="2" fill="#20332e">SME</text>
+<path d="M198 333H282M198 348H282M198 363H282" stroke="#c49a5d" stroke-width="7" stroke-linecap="round"/>
+<rect x="214" y="381" width="52" height="17" rx="8" fill="#172522" stroke="#765b3d" stroke-width="3"/><circle cx="240" cy="389" r="5" fill="#e4b75f"/>
+</g>
+<!-- Brazos y pinzas ocultos en el estado de reposo -->
+<g id="rest-head-wake" transform="translate(0 191.3)">
+ <animateTransform attributeName="transform" type="translate" values="0 191.3;0 186.3" keyTimes="0;1" dur="6s" calcMode="spline" keySplines="0.35 0 0.2 1" begin="0.25s" fill="freeze"/>
+ <circle cx="76" cy="101" r="20" fill="#203a34" stroke="#765b3d" stroke-width="7"/><circle cx="404" cy="101" r="20" fill="#203a34" stroke="#765b3d" stroke-width="7"/>
+ <rect x="76" y="28" width="328" height="127" rx="14" fill="url(#face)" stroke="#80613f" stroke-width="8"/>
+ <path d="M94 41H386" stroke="#8a9a8f" stroke-width="3" opacity=".55"/>
+ <g fill="url(#brass)" stroke="#4c3522" stroke-width="2"><circle cx="101" cy="54" r="9"/><circle cx="379" cy="54" r="9"/><circle cx="101" cy="134" r="9"/><circle cx="379" cy="134" r="9"/></g>
+ <g id="rest-eyes-wake" fill="none" stroke="#e1bd79" stroke-width="5.5" stroke-linecap="round">
+ <!-- Arco inferior izquierdo: geometría fija, idéntica durante toda la animación. -->
+ <path id="left-eye-lower-arc" d="M145 101Q174 120 203 101"/>
+ <!-- Barra independiente: asciende y se ensancha desde el centro, sin superar los extremos del arco. -->
+ <g id="left-eye-rising-bar-position" transform="translate(174 110.5)">
+  <!-- El grupo exterior solo desplaza la barra hacia arriba. -->
+  <animateTransform attributeName="transform" type="translate" values="174 110.5;174 101" keyTimes="0;1" dur="5s" begin="0.25s" calcMode="spline" keySplines="0.35 0 0.2 1" fill="freeze"/>
+  <g id="left-eye-rising-bar-width">
+   <!-- El grupo interior ensancha desde el centro, siempre dentro de x=145..203. -->
+   <animateTransform attributeName="transform" type="scale" values="0 1;1 1" keyTimes="0;1" dur="5s" begin="0.25s" calcMode="spline" keySplines="0.35 0 0.2 1" fill="freeze"/>
+   <line x1="-29" y1="0" x2="29" y2="0" stroke-linecap="butt"/>
+  </g>
+ </g>
+ <!-- Ojo derecho intacto, sin animación. -->
+ <path d="M277 101Q306 120 335 101"/>
+ </g>
+ <g id="left-eye-aperture" opacity="0"><animate attributeName="opacity" values="0;1" keyTimes="0.55;1" dur="4s" begin="0.25s" fill="freeze"/>
+ 
+ <ellipse cx="174" cy="103" rx="7" ry="9" fill="#101c1a"/><circle cx="171" cy="99" r="2.8" fill="#fff3d1"/>
+ </g>
+ <path d="M240 32V11" stroke="#765b3d" stroke-width="7"/><rect x="229" y="-4" width="22" height="20" rx="8" fill="#80613f" stroke="#654626" stroke-width="3"/><circle cx="240" cy="2" r="6" fill="#f0c46e"/>
+</g>
+<g id="standby-chest-plate" transform="matrix(1 0 0 .829 0 164)">
+ <!-- Placa rectangular grande apoyada directamente sobre el pecho, sin cuerda -->
+ <rect x="150" y="258" width="180" height="118" rx="6"
+       fill="#0d1412" stroke="#485b54" stroke-width="2.5"/>
+ <rect x="160" y="268" width="160" height="98" rx="3"
+       fill="none" stroke="#485b54" stroke-width="1.5" opacity=".8"/>
+ <text x="240" y="326" text-anchor="middle" font-family="Georgia,serif"
+       font-size="26" font-weight="bold" letter-spacing="1.1" fill="#87443f" opacity="1">STAND BY
+ <animate attributeName="opacity" values="1;1;0" keyTimes="0;0.45;1" dur="6s" begin="0.25s" fill="freeze"/>
+ </text>
+</g>
+</g>
+
+</svg>
