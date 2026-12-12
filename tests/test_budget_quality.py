@@ -162,5 +162,35 @@ class BudgetQualityTests(unittest.TestCase):
         self.assertIn("currencyFields.has(name)?parseMoney(form.elements[name]?.value)", MODULE)
 
 
+    def test_formal_budget_supports_itemized_labor_and_parts(self):
+        self.assertIn('data-budget-lines="labor"', MODULE)
+        self.assertIn('data-budget-lines="parts"', MODULE)
+        self.assertIn('data-line-field="description"', MODULE)
+        self.assertIn('data-line-field="quantity"', MODULE)
+        self.assertIn('data-line-field="unitPrice"', MODULE)
+        self.assertIn('name="laborAmount"', MODULE)
+        self.assertIn('name="partsAmount"', MODULE)
+        self.assertIn("manoObraItems:laborItems,repuestosItems:partsItems", MODULE)
+        self.assertIn("lineItemsTotal", MODULE)
+
+    def test_pdf_and_customer_share_include_itemized_budget_and_official_logo(self):
+        self.assertIn("sme-budget-watermark", MODULE)
+        self.assertIn("data:image/svg+xml;charset=utf-8", MODULE)
+        self.assertIn("lineItemsText(q.manoObraItems", MODULE)
+        self.assertIn("lineItemsText(q.repuestosItems", MODULE)
+        self.assertIn("const lineDetails = q.tipo === 'Orientativo' ? '' :", MODULE)
+
+    def test_selecting_work_order_copies_only_its_job_description(self):
+        self.assertIn("workDescription=String(order.trabajo||order.problema||'').trim()", MODULE)
+        self.assertIn("description.value=workDescription", MODULE)
+        self.assertNotIn("order.repuestos", MODULE[MODULE.index("work.addEventListener('change'"):MODULE.index("const paintInstallments",MODULE.index("work.addEventListener('change'"))])
+
+    def test_form_clear_button_discards_only_unsaved_form_data(self):
+        self.assertIn("Limpiar formulario", SHELL)
+        self.assertIn("smeStyledConfirm('Limpiar formulario'", SHELL)
+        self.assertIn("localStorage.removeItem(smeDraftKey(form))", SHELL)
+        self.assertIn("Los registros ya guardados no se eliminarán", SHELL)
+
+
 if __name__ == "__main__":
     unittest.main()
