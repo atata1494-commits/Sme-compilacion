@@ -576,5 +576,23 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn('id="standby-chest-plate" transform="matrix(1 0 0 .829 0 164)"', rest)
 
 
+    def test_context_help_covers_sync_conflicts_and_operational_modules(self):
+        self.assertIn("function smeShowContextHelp()", self.html)
+        self.assertIn("conflictos:['Conflictos de sincronización'", self.html)
+        for key in ("repuestosHub", "repuestosPedidos", "repuestosReposicion", "repuestosListas", "conocimientos", "tiempos", "movimientos", "eventos"):
+            self.assertIn(key + ":[", self.html)
+        self.assertIn("Verificá ambos valores", self.html) if "Verificá ambos valores" in self.html else self.assertIn("compará ambos valores", self.html)
+
+    def test_context_help_actions_are_discreet_not_dominant(self):
+        self.assertIn(".sme-help-tour-link", self.html)
+        self.assertIn("font-size:12px!important", self.html)
+        self.assertIn(".sme-info-actions [data-info-primary]", self.html)
+        self.assertIn("padding:7px 11px;font-size:12px", self.html)
+
+    def test_dashboard_vehicle_metric_opens_vehicle_module_not_work_orders(self):
+        self.assertIn("dashboardMetric('🚘','Vehículos en trabajo',new Set(j.map(x=>String(x.vehiculoId||'')).filter(Boolean)).size,'vehiculos')", self.html)
+        self.assertIn("dashboardMetric('🔧','Órdenes activas',j.length,'trabajos')", self.html)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
