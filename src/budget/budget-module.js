@@ -262,6 +262,7 @@ export function renderBudgetModule(ctx) {
   function bindQuickForm() {
     const form=root.querySelector('#sme-budget-quick-form');if(!form)return;
     bindMoneyInputs(form);
+    form.addEventListener('sme:clear',()=>{form.querySelectorAll('input[type="hidden"]').forEach(input=>{input.value=''});});
     initializeLaborAssist('quick');
     bindScopeSuggestions('quick');
     const min=form.elements.quickPrice,max=form.elements.quickPriceMax,useRange=form.elements.usePriceRange,range=form.querySelector('[data-price-range-fields]');
@@ -330,9 +331,10 @@ export function renderBudgetModule(ctx) {
           const items=rowsFor(group);if(!items.length)items.push({description:'',quantity:'1',unitPrice:'',subtotal:'0'});items.push({description:'',quantity:'1',unitPrice:'',subtotal:'0'});render(group,items);syncAll();
           group.root.querySelector('[data-budget-line]:last-child [data-line-field="description"]')?.focus();
         }else if(event.target.closest('[data-line-remove]')){
-          const current=rowsFor(group),rows=[...group.root.querySelectorAll('[data-budget-line]')],index=rows.indexOf(event.target.closest('[data-budget-line]'));
-          if(current.length>1)current.splice(Math.min(index,current.length-1),1);else current.splice(0,current.length,{description:'',quantity:'1',unitPrice:'',subtotal:'0'});
-          render(group,current);syncAll();
+          const row=event.target.closest('[data-budget-line]'),rows=group.root.querySelectorAll('[data-budget-line]');
+          if(rows.length>1)row.remove();
+          else{row.querySelector('[data-line-field="description"]').value='';row.querySelector('[data-line-field="quantity"]').value='1';row.querySelector('[data-line-field="unitPrice"]').value='';}
+          syncAll();
         }
       });
       form.addEventListener('sme:draft-restored',()=>{
