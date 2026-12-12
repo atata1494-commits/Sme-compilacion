@@ -3391,7 +3391,7 @@ function smeAssistantCompanionWriting(){
   // Entreabre mínimamente el ojo izquierdo; el cartel de Stand By se atenúa.
   companion.dataset.mode='writing-sleep';companion.classList.add('is-writing-sleep');img.src='./sme-assistant-automaton-writing-sleep.svg';
  }
- smeAssistantCompanionTimer=setTimeout(()=>{smeAssistantCompanionTimer=null;companion.classList.remove('is-writing-reading','is-writing-sleep');smeAssistantCompanionPlanRest()},2400);
+ smeAssistantCompanionTimer=setTimeout(()=>{smeAssistantCompanionTimer=null;companion.classList.remove('is-writing-reading','is-writing-sleep');smeAssistantCompanionPlanRest()},idleMode==='sleep'?6300:2400);
 }
 function smeAssistantIdleMode(){
  const elapsed=Math.max(0,Date.now()-smeAssistantLastActivityAt());
