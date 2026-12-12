@@ -546,9 +546,9 @@ class SmeHomeNavigationTests(unittest.TestCase):
         sleep_svg = (ROOT / "public" / "sme-assistant-automaton-writing-sleep.svg").read_text(encoding="utf-8")
         self.assertIn('id="newspaper"', reading_svg)
         self.assertIn('values="0 0;0 26"', reading_svg)
-        self.assertIn('id="writing-half-open-eye"', sleep_svg)
+        self.assertIn('id="left-eye-aperture"', sleep_svg)
         self.assertIn('id="standby-chest-plate"', sleep_svg)
-        self.assertIn('values="1;1;.12;.12;1"', sleep_svg)
+        self.assertIn('values="0;1"', sleep_svg)
 
 
     def test_assistant_transitions_articulate_newspaper_and_match_rest_pose(self):
