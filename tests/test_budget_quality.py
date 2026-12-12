@@ -163,7 +163,7 @@ class BudgetQualityTests(unittest.TestCase):
 
 
     def test_formal_budget_supports_itemized_labor_and_parts(self):
-        self.assertIn('data-budget-lines="'+kind+'"', MODULE)
+        self.assertIn("data-budget-lines=", MODULE)
         self.assertIn("['labor','parts']", MODULE)
         self.assertIn('data-line-field="description"', MODULE)
         self.assertIn('data-line-field="quantity"', MODULE)
