@@ -79,9 +79,13 @@ export function renderBudgetModule(ctx) {
     const count = Number(q.ofrecerCuotasFormal ? q.cantidadCuotasFormal : q.cantidadCuotasQuick) || 0;
     const installments = (q.ofrecerCuotasFormal || q.ofrecerCuotasQuick) && count > 1
       ? '\n\nAlternativa de pago: ' + count + ' cuotas estimadas de ' + amount(total/count) + ((q.condicionesCuotasFormal || q.condicionesCuotasQuick) ? '. Condición: ' + (q.condicionesCuotasFormal || q.condicionesCuotasQuick) : '') + '.' : '';
+    const lineDetails = q.tipo === 'Orientativo' ? '' :
+      (parseMoney(q.manoObra)>0 ? '\n\nMano de obra:\n' + lineItemsText(q.manoObraItems,q.manoObra,'Mano de obra') : '') +
+      (parseMoney(q.repuestos)>0 ? '\n\nRepuestos y materiales:\n' + lineItemsText(q.repuestosItems,q.repuestos,'Repuesto') : '') +
+      (parseMoney(q.otrosConceptos)>0 ? '\n\nOtros conceptos: ' + amount(q.otrosConceptos) : '');
     return 'Hola, te comparto ' + (q.tipo === 'Orientativo' ? 'una consulta orientativa' : 'el presupuesto de reparación') + ' para ' +
       (q.trabajoOrientativo || q.detalle || 'el trabajo consultado') + (q.vehiculoReferencia ? ' en '+q.vehiculoReferencia : (q.vehiculoId ? ' para '+vehicleName(q.vehiculoId) : '')) +
-      '.\n\nImporte: ' + price + (scope ? '\n\nAlcance: '+scope : '') +
+      '.\n\nImporte: ' + price + (scope ? '\n\nAlcance: '+scope : '') + lineDetails +
       (q.tipo === 'Orientativo' ? '\n\nEs una referencia inicial, no un presupuesto definitivo. El alcance y los repuestos deben confirmarse.' : '') +
       installments + '\n\nServicios Mecánicos Enzo';
   };
