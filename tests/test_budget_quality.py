@@ -185,6 +185,13 @@ class BudgetQualityTests(unittest.TestCase):
         self.assertIn("description.value=workDescription", MODULE)
         self.assertNotIn("order.repuestos", MODULE[MODULE.index("work.addEventListener('change'"):MODULE.index("const paintInstallments",MODULE.index("work.addEventListener('change'"))])
 
+    def test_multi_row_budget_draft_rebuilds_dynamic_rows_before_input_events(self):
+        start = SHELL.index("function smeRestoreFormDrafts(){")
+        end = SHELL.index("function smeNavigateTo", start)
+        restore = SHELL[start:end]
+        self.assertLess(restore.index("sme:draft-restored"), restore.index("restored.forEach(el=>"))
+        self.assertIn("JSON.parse(form.elements[group.kind+'ItemsJson']?.value||'[]')", MODULE)
+
     def test_form_clear_button_discards_only_unsaved_form_data(self):
         self.assertIn("Limpiar formulario", SHELL)
         self.assertIn("smeStyledConfirm('Limpiar formulario'", SHELL)
