@@ -571,7 +571,7 @@ function smeRestoreFormDrafts(){
     const controls=[...form.querySelectorAll('input:not([type=hidden]):not([type=button]):not([type=submit]),select,textarea')];
     const hasValues=controls.some(el=>el.type==='checkbox'||el.type==='radio'?el.checked:String(el.value||'').trim()!=='');
     if(hasValues&&!await smeStyledConfirm('Limpiar formulario','Se vaciarán los datos que todavía no guardaste. Los registros ya guardados no se eliminarán. ¿Querés continuar?'))return;
-    controls.forEach(el=>{if(el.readOnly||el.type==='password'||el.type==='file')return;if(el.type==='checkbox'||el.type==='radio')el.checked=false;else if(el.tagName==='SELECT')el.selectedIndex=0;else el.value='';el.dispatchEvent(new Event(el.type==='checkbox'||el.type==='radio'||el.tagName==='SELECT'?'change':'input',{bubbles:true}))});
+    controls.forEach(el=>{if(el.type==='password'||el.type==='file')return;if(el.readOnly){el.value='';return}if(el.type==='checkbox'||el.type==='radio')el.checked=false;else if(el.tagName==='SELECT')el.selectedIndex=0;else el.value='';el.dispatchEvent(new Event(el.type==='checkbox'||el.type==='radio'||el.tagName==='SELECT'?'change':'input',{bubbles:true}))});
     form.dispatchEvent(new Event('sme:clear'));
     try{localStorage.removeItem(smeDraftKey(form))}catch(error){console.warn('No se pudo borrar el borrador del formulario:',error)}
     form.querySelector('.sme-draft-note')?.remove();const errorBox=form.querySelector('[data-form-error],[data-budget-error]');if(errorBox)errorBox.textContent='';
