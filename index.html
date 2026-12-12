@@ -542,21 +542,40 @@ function smeRestoreFormDrafts(){
  const forms=[...document.querySelectorAll('#app form')];
  forms.forEach(form=>{
   try{
-   const raw=localStorage.getItem(smeDraftKey(form));if(!raw)return;
-   const draft=JSON.parse(raw);if(!draft||!draft.values)return;
-   const restored=[];
-   for(const el of form.elements){
-    if(!el.name||el.type==='password'||el.type==='file'||el.type==='submit'||el.type==='button')continue;
-    if(el.type==='checkbox'||el.type==='radio'){
-     const k=el.name+'::'+(el.value||'on');
-     if(Object.prototype.hasOwnProperty.call(draft.values,k)){el.checked=!!draft.values[k];restored.push(el)}
-    }else if(Object.prototype.hasOwnProperty.call(draft.values,el.name)){el.value=draft.values[el.name];restored.push(el)}
+   const raw=localStorage.getItem(smeDraftKey(form));
+   if(raw){
+    const draft=JSON.parse(raw);
+    if(draft&&draft.values){
+     const restored=[];
+     for(const el of form.elements){
+      if(!el.name||el.type==='password'||el.type==='file'||el.type==='submit'||el.type==='button')continue;
+      if(el.type==='checkbox'||el.type==='radio'){
+       const k=el.name+'::'+(el.value||'on');
+       if(Object.prototype.hasOwnProperty.call(draft.values,k)){el.checked=!!draft.values[k];restored.push(el)}
+      }else if(Object.prototype.hasOwnProperty.call(draft.values,el.name)){el.value=draft.values[el.name];restored.push(el)}
+     }
+     restored.forEach(el=>{try{if(el.matches&&el.matches(SME_MONEY_INPUT_SELECTOR)&&!el.readOnly&&el.value)el.value=formatMoneyInput(el.value);el.dispatchEvent(new Event(el.type==='checkbox'||el.type==='radio'||el.tagName==='SELECT'?'change':'input',{bubbles:true}))}catch(_){}});
+     const note=document.createElement('p');note.className='muted sme-draft-note';note.textContent='Borrador recuperado automáticamente. Revisá los datos antes de guardar.';form.prepend(note);
+    }
    }
-   // Recalculate totals, refresh matching searches and reveal conditional options after restoring all saved values.
-   restored.forEach(el=>{try{if(el.matches&&el.matches(SME_MONEY_INPUT_SELECTOR)&&!el.readOnly&&el.value)el.value=formatMoneyInput(el.value);el.dispatchEvent(new Event(el.type==='checkbox'||el.type==='radio'||el.tagName==='SELECT'?'change':'input',{bubbles:true}))}catch(_){}});
-   const note=document.createElement('p');note.className='muted sme-draft-note';note.textContent='Borrador recuperado automáticamente. Revisá los datos antes de guardar.';form.prepend(note);
   }catch(error){console.warn('No se pudo recuperar un borrador SME:',error)}
- })
+  form.dispatchEvent(new Event('sme:draft-restored'));
+  if(!form.dataset.smeClearButtonBound&&!form.closest('#smeAuthOverlay')&&form.querySelector('button[type=submit],button:not([type])')&&form.querySelector('input:not([type=hidden]):not([type=search]):not([type=button]):not([type=submit]),select,textarea')){
+   form.dataset.smeClearButtonBound='1';
+   const clearButton=document.createElement('button');clearButton.type='button';clearButton.className='secondary sme-clear-form-button';clearButton.textContent='Limpiar formulario';
+   const submitButton=form.querySelector('button[type=submit],button:not([type])');submitButton.parentNode.insertBefore(clearButton,submitButton);
+   clearButton.addEventListener('click',async()=>{
+    const controls=[...form.querySelectorAll('input:not([type=hidden]):not([type=button]):not([type=submit]),select,textarea')];
+    const hasValues=controls.some(el=>el.type==='checkbox'||el.type==='radio'?el.checked:String(el.value||'').trim()!=='');
+    if(hasValues&&!await smeStyledConfirm('Limpiar formulario','Se vaciarán los datos que todavía no guardaste. Los registros ya guardados no se eliminarán. ¿Querés continuar?'))return;
+    controls.forEach(el=>{if(el.readOnly||el.type==='password'||el.type==='file')return;if(el.type==='checkbox'||el.type==='radio')el.checked=false;else if(el.tagName==='SELECT')el.selectedIndex=0;else el.value='';el.dispatchEvent(new Event(el.type==='checkbox'||el.type==='radio'||el.tagName==='SELECT'?'change':'input',{bubbles:true}))});
+    form.dispatchEvent(new Event('sme:clear'));
+    try{localStorage.removeItem(smeDraftKey(form))}catch(error){console.warn('No se pudo borrar el borrador del formulario:',error)}
+    form.querySelector('.sme-draft-note')?.remove();const errorBox=form.querySelector('[data-form-error],[data-budget-error]');if(errorBox)errorBox.textContent='';
+    clearButton.textContent='Formulario limpio';form.querySelector('input:not([type=hidden]):not([type=button]):not([type=submit]),textarea,select')?.focus();
+   });
+  }
+ });
 }
 function smeNavigateTo(nextPage){
  if(nextPage==='inicio'){
