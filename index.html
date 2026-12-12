@@ -5082,7 +5082,7 @@ function smeShowWelcomeTourStep(step){
  if(smeVisualTourMode==='detailed')smeVisualTourSteps=smeBuildDetailedTourSteps();else smeVisualTourSteps=smeBuildVisualTour();smeVisualTourIndex=Math.max(0,Math.min(step,smeVisualTourSteps.length-1));
  if(!smeVisualTourSteps.length){smeFinishWelcome();return}
  const s=smeVisualTourSteps[smeVisualTourIndex];
- if(s.page!==page)smeNavigateTo(s.page);
+ if(s.page&&s.page!==page)smeNavigateTo(s.page);
  requestAnimationFrame(()=>requestAnimationFrame(()=>smeRenderVisualTourStep()));
 }
 function smeRenderVisualTourStep(){
