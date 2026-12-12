@@ -541,6 +541,7 @@ document.addEventListener('change',smeCaptureFormDraft,true);
 function smeRestoreFormDrafts(){
  const forms=[...document.querySelectorAll('#app form')];
  forms.forEach(form=>{
+  let draftRestored=false;
   try{
    const raw=localStorage.getItem(smeDraftKey(form));
    if(raw){
@@ -554,12 +555,14 @@ function smeRestoreFormDrafts(){
        if(Object.prototype.hasOwnProperty.call(draft.values,k)){el.checked=!!draft.values[k];restored.push(el)}
       }else if(Object.prototype.hasOwnProperty.call(draft.values,el.name)){el.value=draft.values[el.name];restored.push(el)}
      }
+     // Rebuild dynamic controls from their serialized values before dispatching input events.
+     form.dispatchEvent(new Event('sme:draft-restored'));draftRestored=true;
      restored.forEach(el=>{try{if(el.matches&&el.matches(SME_MONEY_INPUT_SELECTOR)&&!el.readOnly&&el.value)el.value=formatMoneyInput(el.value);el.dispatchEvent(new Event(el.type==='checkbox'||el.type==='radio'||el.tagName==='SELECT'?'change':'input',{bubbles:true}))}catch(_){}});
      const note=document.createElement('p');note.className='muted sme-draft-note';note.textContent='Borrador recuperado automáticamente. Revisá los datos antes de guardar.';form.prepend(note);
     }
    }
   }catch(error){console.warn('No se pudo recuperar un borrador SME:',error)}
-  form.dispatchEvent(new Event('sme:draft-restored'));
+  if(!draftRestored)form.dispatchEvent(new Event('sme:draft-restored'));
   if(!form.dataset.smeClearButtonBound&&!form.closest('#smeAuthOverlay')&&form.querySelector('button[type=submit],button:not([type])')&&form.querySelector('input:not([type=hidden]):not([type=search]):not([type=button]):not([type=submit]),select,textarea')){
    form.dataset.smeClearButtonBound='1';
    const clearButton=document.createElement('button');clearButton.type='button';clearButton.className='secondary sme-clear-form-button';clearButton.textContent='Limpiar formulario';
