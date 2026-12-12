@@ -265,13 +265,16 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("title:'Inicio: lo principal del día'", self.html)
 
         self.assertIn("sme-tour-spotlight", self.html)
-        # El recorrido nuevo avanza con gestos táctiles, no con botones inferiores.
+        # El recorrido ofrece controles explícitos y también conserva los gestos táctiles.
         self.assertIn("sme-tour-hint", self.html)
+        self.assertIn("sme-tour-controls", self.html)
+        self.assertIn("data-tour-next", self.html)
+        self.assertIn("data-tour-prev", self.html)
+        self.assertIn("data-tour-exit", self.html)
         self.assertIn("touchstart", self.html)
         self.assertIn("touchend", self.html)
         self.assertIn("smeShowWelcomeTourStep(smeVisualTourIndex+1)", self.html)
         self.assertIn("smeShowWelcomeTourStep(smeVisualTourIndex-1)", self.html)
-        self.assertNotIn("data-tour-next", self.html)
         # La compactación existe solo durante el recorrido y se revierte al cerrarlo.
         self.assertIn("document.body.classList.add('sme-tour-layout')", self.html)
         self.assertIn("document.body.classList.remove('sme-tour-layout')", self.html)
@@ -281,6 +284,17 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("Number(state.skippedAt)||1)+2", self.html)
         self.assertIn("reminderShown", self.html)
         self.assertIn("Omitir por ahora", self.html)
+
+    def test_fifth_entry_and_help_open_a_complete_spotlight_tour(self):
+        self.assertIn("function smeBuildDetailedTourSteps()", self.html)
+        for key in ("inicio", "registros", "clientes", "vehiculos", "trabajos", "taller", "recepciones", "diagnosticos", "tareas", "asistencias", "avisos", "terceros", "gastos", "gestion", "presupuestos", "tiempos", "caja", "cuentas", "agenda", "mas", "usuarios", "respaldos", "ayuda", "asistente"):
+            self.assertIn("key:'" + key + "'", self.html)
+        self.assertIn("smeVisualTourMode==='detailed'", self.html)
+        self.assertIn("smeStartDetailedTour();", self.html)
+        self.assertIn("state.loginCount<5||state.prompted", self.html)
+        self.assertIn("sme-tour-controls", self.html)
+        self.assertIn("smeVisualTourMode==='detailed'?[s.title,s.text]", self.html)
+        self.assertIn("smeCanBackup('view')", self.html)
 
     def test_visual_tour_descriptions_do_not_overlap_spotlights_or_each_other(self):
         self.assertIn("const targetBoxes=targets.map(t=>", self.html)
