@@ -287,7 +287,7 @@ class SmeHomeNavigationTests(unittest.TestCase):
 
     def test_fifth_entry_and_help_open_a_complete_spotlight_tour(self):
         self.assertIn("function smeBuildDetailedTourSteps()", self.html)
-        for key in ("inicio", "registros", "clientes", "vehiculos", "trabajos", "taller", "recepciones", "diagnosticos", "tareas", "asistencias", "avisos", "terceros", "gastos", "gestion", "presupuestos", "tiempos", "caja", "cuentas", "agenda", "mas", "usuarios", "respaldos", "ayuda", "asistente"):
+        for key in ("inicio", "registros", "clientes", "vehiculos", "trabajos", "taller", "repuestosHub", "recepciones", "diagnosticos", "tareas", "asistencias", "avisos", "terceros", "gastos", "gestion", "presupuestos", "tiempos", "caja", "cuentas", "agenda", "mas", "usuarios", "respaldos", "conflictos", "conocimientos", "ayuda", "asistente"):
             self.assertIn("key:'" + key + "'", self.html)
         self.assertIn("smeVisualTourMode==='detailed'", self.html)
         self.assertIn("smeStartDetailedTour();", self.html)
@@ -295,6 +295,8 @@ class SmeHomeNavigationTests(unittest.TestCase):
         self.assertIn("sme-tour-controls", self.html)
         self.assertIn("smeVisualTourMode==='detailed'?[s.title,s.text]", self.html)
         self.assertIn("smeCanBackup('view')", self.html)
+        self.assertIn("migratedFromV1", self.html)
+        self.assertIn("smeAssistantIsPrimaryOwner()", self.html)
 
     def test_visual_tour_descriptions_do_not_overlap_spotlights_or_each_other(self):
         self.assertIn("const targetBoxes=targets.map(t=>", self.html)
